@@ -59,11 +59,11 @@ const fallbackActionLabel = Astro.props.fallbackActionLabel || 'Europa-Park guid
               },
             ]}
             aria-current={isCurrentPage ? 'page' : undefined}
-            aria-label={locale.toUpperCase() + ' ' + ariaLabel}
+            aria-label={equivalent ? undefined : locale.toUpperCase() + ' ' + ariaLabel}
             data-language-locale={locale}
             data-language-equivalent={String(equivalent)}
           >
-            <span class="language-switcher__code" aria-hidden="true">{locale.toUpperCase()}</span>
+            <span class="language-switcher__code">{locale.toUpperCase()}</span>
             <span
               class="language-switcher__name"
               lang={localeDefinition.bcp47}
