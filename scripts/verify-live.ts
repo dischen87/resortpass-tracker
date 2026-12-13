@@ -10,7 +10,8 @@
  *   bun scripts/verify-live.ts [baseUrl]
  */
 
-export {};
+import {localeCodes} from '../src/i18n/locales';
+import {getRoutePath} from '../src/i18n/routes';
 
 const BASE = (process.argv[2] || 'https://www.resortpass-europapark.ch').replace(/\/$/, '');
 
@@ -54,6 +55,21 @@ async function checkSoftFourOhFour() {
       indexable ? 'served 200 AND index,follow — every invented URL is a duplicate' : 'not indexable',
     );
   }
+}
+
+async function checkPrivatePages() {
+  const failures:string[] = [];
+  for (const lang of localeCodes) {
+    await Promise.all((['confirm','unsubscribe','communityNew'] as const).map(async route=>{
+      const path = getRoutePath(route,lang)!;
+      const {status,response} = await head(path);
+      if (status !== 200 || !response.headers.get('cache-control')?.includes('no-store') ||
+          response.headers.get('referrer-policy') !== 'no-referrer') failures.push(path);
+      await response.body?.cancel();
+    }));
+  }
+  record('Localized email and community pages are private', failures.length===0,
+    failures.length ? failures.join(', ') : 'no-store and no-referrer on all localized paths');
 }
 
 async function checkRedirects() {
@@ -274,6 +290,7 @@ async function checkMcp() {
 const checks = [
   checkSoftFourOhFour,
   checkRedirects,
+  checkPrivatePages,
   checkRenderedContent,
   checkProviderEndpoints,
   checkMachineReadable,

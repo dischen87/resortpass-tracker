@@ -1,5 +1,6 @@
 import { getRoutePath, type RouteKey } from '../src/i18n/routes';
-import type { LocaleCode } from '../src/i18n/locales';
+import type { Metric } from './editorial-dashboard';
+import { isLocaleCode, type LocaleCode } from '../src/i18n/locales';
 import { type Observation, opportunities } from './editorial-search';
 
 export interface Answer {
@@ -74,7 +75,7 @@ export function answerIndex(answers:Answer[]) {
   };
 }
 
-export function queue(rows: ReturnType<typeof opportunities>, answers:Answer[]) {
+export function queue(rows: ReturnType<typeof opportunities>, answers:Answer[], searches:Metric[] = []) {
   const lookup = answerIndex(answers);
   type Item = {
     topic: string; variant:string; intent:string; lang:LocaleCode; target:string|null;
@@ -112,6 +113,21 @@ export function queue(rows: ReturnType<typeof opportunities>, answers:Answer[]) 
     if (count) item.frequency[r.source] = (item.frequency[r.source] ?? 0) + r.count;
     if (r.clickGap !== null) item.clickGap = Math.max(item.clickGap ?? 0,r.clickGap);
     if (r.date > item.last) item.last = r.date;
+    groups.set(key,item);
+  }
+  // A top result is a routing signal only. Keep it separate from actual questions.
+  for (const {lang,route,count,day} of searches) {
+    if (!isLocaleCode(lang)) continue;
+    const page = answers.find(a=>a.locale===lang && a.route===route);
+    const topic = 'search|' + (page?.route ?? 'unknown');
+    const key = lang+'|'+topic;
+    const item:Item = groups.get(key) ?? {
+      topic,lang,variant:'any',intent:'unknown',target:page ? getRoutePath(page.route,lang) ?? null : null,
+      entity:page?.route ?? null,last:day,frequency:{},queries:[],status:page?'review':'missing',
+      draft:null,source:null,evidence:null,clickGap:null,
+    };
+    item.frequency.search = (item.frequency.search ?? 0) + count;
+    if (day>item.last) item.last=day;
     groups.set(key,item);
   }
   const priority = (x:Item) => Number(['availability','reserve','change','price','compare'].includes(x.intent));

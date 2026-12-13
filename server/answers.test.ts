@@ -69,3 +69,22 @@ test('Search accepts a short POST only and returns just authored material', asyn
   await search(' ',400);
   await search('x'.repeat(201),400);
 });
+
+test('A specific variant uses the same sale window as MCP and never includes private fields', async () => {
+  const timestamp = new Date().toISOString();
+  const live = answersApp(SITE_URL,undefined,()=>({
+    gold:{available:false,lastCheck:timestamp,secret:'never-return-this'},
+    silver:{available:true,lastCheck:'2020-03-04T13:50:00.000Z'},
+  }));
+  const gold = await (await live.request('/de?id=resortpass-gold')).json() as any;
+  expect(gold.availability).toBe('sold_out');
+  expect(gold.observed_at).toBe(timestamp);
+  expect(JSON.stringify(gold)).not.toContain('never-return-this');
+  const silver = await (await live.request('/de?id=resortpass-silver')).json() as any;
+  expect(silver.availability).toBe('unknown');
+  expect(silver.fresh).toBe(false);
+  const broken = answersApp(SITE_URL,undefined,()=>{throw Error('offline')});
+  const fallback = await (await broken.request('/he?id=resortpass-gold')).json() as any;
+  expect(fallback.availability).toBe('unknown');
+  expect(fallback.observed_at).toBeNull();
+});

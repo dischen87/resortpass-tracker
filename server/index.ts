@@ -66,7 +66,7 @@ app.route('/api/metrics',metricsApp(SITE_URL,count));
 app.use('/api/*', async (c, next) => {
   const api = c.req.path.split('/')[2];
   if (['subscribe','confirm','unsubscribe','community','status'].includes(api)) c.header('Cache-Control','no-store');
-  if ((api !== 'answers' && api !== 'mcp') || c.req.header('x-resortpass-test') === '1') return next();
+  if ((api !== 'answers' && api !== 'mcp') || c.req.header('x-resortpass-test') === '1' || c.req.header('dnt') === '1') return next();
   count('agent_product_requested','unknown',api);
   await next();
   let failed = !c.res.ok;
@@ -76,7 +76,7 @@ app.use('/api/*', async (c, next) => {
   }
   count(failed ? 'agent_product_error' : 'agent_product_served','unknown',api);
 });
-app.route('/api/answers',answersApp(SITE_URL));
+app.route('/api/answers',answersApp(SITE_URL,count,getLatestStatus));
 
 // Public read-only MCP tools use only our two observations and editorial content.
 app.route('/api/mcp', createResortPassMcpApp({ siteUrl: SITE_URL, readStatus: getLatestStatus }));

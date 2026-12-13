@@ -128,6 +128,12 @@ export async function run(job:Job) {
 
   const retained = uniqueRows([...prior.observations,...incoming]).filter(r=>r.date>=shiftDay(today,-420));
   const latest = Object.fromEntries(sources.map(source=>[source,retained.filter(r=>r.source===source).map(r=>r.date).sort().at(-1) ?? null]));
+  let metrics = null, ai:AiResponse[]=[];
+  try { metrics=readMetrics(dbPath,today); }
+  catch { errors.push('metrics'); }
+  if (!metrics?.length) missing.push('metrics-complete-days');
+  const searches = (metrics ?? []).filter(m=>m.event==='internal_search' && m.day>=shiftDay(today,-28));
+  for (const row of searches) if (!latest.search || row.day>latest.search) latest.search=row.day;
   for (const source of sources) if (!latest[source]) missing.push(source);
   const latestGsc = latest.gsc;
   // Keep only the three GSC comparison windows in the cache, not hundreds of
@@ -141,12 +147,8 @@ export async function run(job:Job) {
   const current = compare.filter(r=>r.date===latestGsc);
   const hasPages = current.some(o=>o.page);
   const tasks = queue([...current.filter(r=>r.page || !hasPages),
-    ...opportunities(observations.filter(r=>r.source!=='gsc' && r.date>=shiftDay(today,-28)))],answers);
+    ...opportunities(observations.filter(r=>r.source!=='gsc' && r.date>=shiftDay(today,-28)))],answers,searches);
 
-  let metrics = null, ai:AiResponse[]=[];
-  try { metrics=readMetrics(dbPath,today); }
-  catch { errors.push('metrics'); }
-  if (!metrics?.length) missing.push('metrics-complete-days');
   const tests = Bun.file(dir+'/ai-tests.json');
   if (await tests.exists()) {
     try { ai=readAi(await tests.json()); }

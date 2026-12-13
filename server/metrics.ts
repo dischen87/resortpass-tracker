@@ -6,8 +6,8 @@ import { localeCodes, type LocaleCode } from '../src/i18n/locales';
 import { routeRegistry, type RouteKey } from '../src/i18n/routes';
 
 type Event = typeof browserEvents[number] | 'request_accepted' | 'alert_confirmed' |
-  'agent_product_requested' | 'agent_product_served' | 'agent_product_error';
-export type Count = (event: Event, lang: LocaleCode | 'unknown', route: RouteKey | 'mcp' | 'answers', channel?: Channel) => void;
+  'internal_search' | 'agent_product_requested' | 'agent_product_served' | 'agent_product_error';
+export type Count = (event: Event, lang: LocaleCode | 'unknown', route: RouteKey | 'mcp' | 'answers' | 'unknown', channel?: Channel) => void;
 export function createCounter(db: Database): Count {
   db.exec(`CREATE TABLE IF NOT EXISTS journey_metrics (
     day TEXT NOT NULL, event TEXT NOT NULL, lang TEXT NOT NULL, route TEXT NOT NULL, channel TEXT NOT NULL,
@@ -22,7 +22,7 @@ export function createCounter(db: Database): Count {
 }
 
 export function isTestOrBot(headers: Headers) {
-  return headers.get('x-resortpass-test') === '1' ||
+  return headers.get('x-resortpass-test') === '1' || headers.get('dnt') === '1' ||
     /bot|crawler|spider|headless|lighthouse|chatgpt-user|claude-user|perplexity-user/i.test(headers.get('user-agent') ?? '');
 }
 

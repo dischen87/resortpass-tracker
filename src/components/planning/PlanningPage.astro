@@ -122,6 +122,10 @@ const {
 const siteUrl = 'https://www.resortpass-europapark.ch';
 const languageTag = getLocaleDefinition(lang).bcp47;
 const profile = authorProfile(lang);
+// A local jump must keep the current selection, even after editing a field.
+const destination = actionPath(routeKey,lang);
+const [targetPath, section] = destination.split('#');
+const primaryAction = section && normalizeRoutePath(Astro.url.pathname) === targetPath ? '#' + section : destination;
 const canonical = `${siteUrl}${Astro.url.pathname}`;
 const allSources = [primarySource, ...sources].filter(
   (source, index, list) => list.findIndex((candidate) => candidate.url === source.url) === index,
@@ -198,7 +202,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
             <h1 class="planning-hero__title"><BrandSafeText text={heading} /></h1>
             <p class="mt-4 text-sm">{profile.jobTitle} · <a class="font-bold underline underline-offset-4" href={profile.url}><bdi>{profile.name}</bdi></a></p>
             {Astro.props.actionLabel && (
-              <a href={actionPath(routeKey,lang)} class="btn-primary mt-5">
+              <a href={primaryAction} class="btn-primary mt-5">
                 <Icon name="tabler:adjustments-horizontal" class="h-5 w-5" aria-hidden="true" />
                 {Astro.props.actionLabel}
               </a>
@@ -422,6 +426,16 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
     })} />
   )}
 </Layout>
+
+<script>
+  function revealQuestion() {
+    if (!/^#faq-\d+$/.test(location.hash)) return;
+    const item = document.getElementById(location.hash.slice(1));
+    if (item instanceof HTMLDetailsElement) item.open = true;
+  }
+  revealQuestion();
+  window.addEventListener('hashchange', revealQuestion);
+</script>
 
 <style>
   .planning-hero {

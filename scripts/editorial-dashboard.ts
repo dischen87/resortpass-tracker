@@ -110,7 +110,7 @@ export function dashboard(summary:{
     ${table('A · Websuche vor und nach der Änderung',['Von','Bis','Datentage','Klicks','Impressionen','CTR %','Position'],
       summary.search.flatMap(p=>[p.before,p.after].map(w=>[w.from,w.to,w.availableDays,w.clicks,w.impressions,w.ctr===null?null:(w.ctr*100).toFixed(2),w.position?.toFixed(2)])))}
     ${table('B · Übergaben und getrennte KI-Tests',['Von','Bis','Tage mit Ereignis','Ansicht','KI-Einstieg','Übernahme','Status','Rechner','Start','Annahme','Bestätigung','Kalender','Video','API/MCP','Antwort','Fehler','KI-Tests','Marke','Zitat','Korrekt','Ziel','Übernahme im Test'],periodRows)}
-    ${table('Redaktionsaufträge',['Sprache','Fragen','Vorschlag','Stand','Letzter Tag','Impressionen','Antwortentwurf zur Prüfung','Beleg'],
-      queue.map(q=>[q.lang,q.queries.join(' · '),q.target,q.status,q.last,q.frequency.gsc,q.draft,q.evidence ?? q.source]))}
+    ${table('Redaktionsaufträge',['Sprache','Fragen','Vorschlag','Stand','Letzter Tag','Impressionen','Suchen','Antwortentwurf zur Prüfung','Beleg'],
+      queue.map(q=>[q.lang,q.queries.join(' · ') || q.topic,q.target,q.status,q.last,q.frequency.gsc,q.frequency.search,q.draft,q.evidence ?? q.source]))}
     ${table('Ereignisse je Tag',['UTC','Sprache','Seite','Kanal','Ereignis','Anzahl'],(metrics ?? []).map(m=>[m.day,m.lang,m.route,m.channel,m.event,m.count]))}</html>`;
 }

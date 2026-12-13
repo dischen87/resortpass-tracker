@@ -1,3 +1,5 @@
+import { answersApp } from '../server/answers';
+import { createCounter } from '../server/metrics';
 import { verifyTrackerSample } from './editorial-evidence';
 import { trackerSample, trackerEvidence } from '../src/data/tracker-evidence';
 import { expect, test } from 'bun:test';
@@ -159,4 +161,44 @@ test('Historical evidence uses one closed month for both variants and all langua
     expect(answer).toContain('UTC');
     expect(answer).not.toContain('{n}');
   }
+});
+
+test('search to daily queue keeps only the published result topic or unknown, never private query text', async () => {
+  const directory=mkdtempSync(join(tmpdir(),'resortpass-search-'));
+  const dbPath=join(directory,'test.db');
+  const db=new Database(dbPath);
+  try {
+    const origin='https://tracker.invalid';
+    const app=answersApp(origin,createCounter(db));
+    const search=(query:string,headers:Record<string,string>={})=>app.request('/de/search',{
+      method:'POST',headers:{'content-type':'application/json',origin,...headers},
+      body:JSON.stringify({query,route:'injected',email:'private@example.test'}),
+    });
+    const known='ResortPass Silver private@example.test';
+    const [first]=await (await search(known)).json();
+    expect(first.route).toBeTruthy();
+    await search(known);
+    const unknown='xyzuqqx private@example.test';
+    expect(await (await search(unknown)).json()).toEqual([]);
+    const ignored:Record<string,string>[]=[{dnt:'1'},{'user-agent':'Googlebot'},{'x-resortpass-test':'1'},{origin:'https://outside.invalid'}];
+    for (const headers of ignored) {
+      await search(known,headers);
+    }
+    expect((await search('x')).status).toBe(400);
+    const rows=db.query('SELECT event,lang,route,count FROM journey_metrics ORDER BY count DESC').all();
+    expect(rows).toEqual([
+      {event:'internal_search',lang:'de',route:first.route,count:2},
+      {event:'internal_search',lang:'de',route:'unknown',count:1},
+    ]);
+    db.exec("UPDATE journey_metrics SET day='2026-12-12'");
+    const job={directory,dbPath,now,answers:getAnswers('de'),urls:[],skipGsc:true,start:'2026-12-14'};
+    expect((await run(job)).latest.search).toBe('2026-12-12');
+    expect((await run(job)).questions).toBe(2);
+    const {tasks}:{tasks:ReturnType<typeof queue>}=await Bun.file(join(directory,'review.json')).json();
+    expect(tasks.find(t=>t.topic==='search|unknown')).toMatchObject({queries:[],draft:null,target:null,frequency:{search:1}});
+    expect(tasks.find(t=>t.entity===first.route)).toMatchObject({queries:[],draft:null,frequency:{search:2}});
+    for (const file of ['test.db','review.json','state.json','summary.json','dashboard.html','runs.jsonl']) {
+      expect(await Bun.file(join(directory,file)).text()).not.toMatch(/xyzuqqx|private@example|injected/);
+    }
+  } finally { db.close(); rmSync(directory,{recursive:true,force:true}); }
 });

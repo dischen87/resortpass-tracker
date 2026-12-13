@@ -190,6 +190,14 @@ const clientCopy = {
     const locale = getLocaleDefinition(statusLang).bcp47;
     const prefersReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    function revealPass() {
+      if (!['#card-gold','#card-silver'].includes(location.hash)) return;
+      const details = document.getElementById(location.hash.slice(1))?.querySelector('details');
+      if (details) details.open = true;
+    }
+    revealPass();
+    window.addEventListener('hashchange', revealPass);
+
     function updateCard(type: 'silver' | 'gold', snapshot: StatusSnapshot) {
       const pass = snapshot[type];
       const card = document.getElementById(`card-${type}`);
