@@ -1,10 +1,15 @@
+import { passTarget } from '../src/data/pass-target';
 import { Hono } from 'hono';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import * as z from 'zod/v4';
 import { getPlanningPack } from '../src/content/planning';
 import { guideSourceUrls } from '../src/data/guide-sources';
-import { EDITORIAL_CHECKED_AT } from '../src/data/review-dates';
+import { actionPath, findAnswers } from '../src/data/answers';
+import { authorProfile } from '../src/data/entity-graph';
+import { comparePasses, passFacts, passRates, type PassSelection } from '../src/data/pass-comparison';
+import { parseVisit, rustToday } from '../src/lib/handoff';
+import { checkedAtFor, EDITORIAL_CHECKED_AT } from '../src/data/review-dates';
 import { normalizeCheckTimestamp } from '../src/data/status-format';
 import { localeCodes, type LocaleCode } from '../src/i18n/locales';
 import { getRoutePath, guideRouteKeys, type GuideRouteKey } from '../src/i18n/routes';
@@ -30,14 +35,32 @@ const passOutput = z.discriminatedUnion('state', [
   z.object({ ...observationFields, state: z.literal('sold_out'), available: z.literal(false), fresh: z.literal(true) }).strict(),
   z.object({ ...observationFields, state: z.literal('unknown'), available: z.null(), fresh: z.literal(false) }).strict(),
 ]);
+const links = { source_url:z.url(), human_url:z.url(), action_url:z.url() };
+const prices = z.object({tickets:z.number().nullable(),silver:z.number().nullable(),gold:z.number().nullable()}).strict();
+const compareInputs = {
+  visits:z.number().int().min(1).max(30), adults:z.number().int().min(1).max(10),
+  rulantica:z.number().int().min(0).max(10), scenario:z.enum(['low','high']),
+  silverDays:z.enum(['yes','no','unknown']).default('unknown'),
+};
 const guideOutput = z.object({
   topic: z.enum(guideRouteKeys), title: z.string().min(1), description: z.string().min(1), excerpt: z.string().min(1),
+  ...links, entity_id:z.enum(guideRouteKeys), author_profile_url:z.url(), author:z.string(), role:z.string(),
   url: z.url(), editorialCheckedAt: z.iso.date(), sourceUrl: z.url(),
 }).strict();
 
 /** Success contracts; MCP isError responses intentionally have text and no structuredContent. */
 const outputSchemas = {
+  compare_passes: z.object({
+    ...links, language:z.enum(localeCodes), selection:z.object(compareInputs).strict(),
+    evidence_urls:z.array(z.url()), verified_at:z.iso.date(), disclaimer:z.string(), required_inputs:z.array(z.string()),
+    silver:passOutput, gold:passOutput,
+    pricing:z.object({
+      currency:z.literal('EUR'), priceType:z.literal('estimate'), total:z.null(), totals:prices,
+      thresholds:prices.omit({tickets:true}), difference:z.number().nullable(), lowest:z.array(z.enum(['tickets','silver','gold'])),
+    }).strict(),
+  }).strict(),
   get_status: z.object({
+    ...links, language:z.enum(localeCodes),
     silver: passOutput, gold: passOutput, generatedAt: z.iso.datetime(), url: z.url(),
     source: z.string().min(1), officialShopUrl: z.url(), disclaimer: z.string().min(1),
   }).strict(),
@@ -47,6 +70,7 @@ const outputSchemas = {
     disclaimer: z.string().min(1),
   }).strict(),
   plan_visit: z.object({
+    ...links,
     language: z.enum(localeCodes), requestedDays: z.number().int().min(1).max(3),
     recommendedDays: z.number().int().min(1).max(3), includesRulantica: z.boolean(),
     dates: z.object({ start: z.iso.date(), endExclusive: z.iso.date() }).strict().optional(),
@@ -66,16 +90,12 @@ export function publicMcpPass(value: ObservedPass, now: number) {
   const ageMs = lastCheck ? now - Date.parse(lastCheck) : null;
   const fresh = ageMs !== null && ageMs >= -60_000 && ageMs <= 45 * 60_000 && typeof value?.available === 'boolean';
   return {
-    state: fresh ? (value!.available ? 'available' : 'sold_out') : 'unknown',
+    state: (fresh ? (value!.available ? 'available' : 'sold_out') : 'unknown') as 'available'|'sold_out'|'unknown',
     available: fresh ? value!.available : null,
     lastCheck,
     ageMinutes: ageMs === null ? null : Math.max(0, Math.round(ageMs / 60_000)),
     fresh,
   };
-}
-
-function normalizeSearch(value: string) {
-  return value.normalize('NFKD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase();
 }
 
 export function createResortPassMcpServer(options: McpOptions) {
@@ -85,17 +105,20 @@ export function createResortPassMcpServer(options: McpOptions) {
 
   server.registerTool('get_status', {
     title: 'ResortPass availability',
-    description: 'Read the tracker’s own current ResortPass Silver/Gold sale observations, check times and freshness. Use for whether a pass is on sale. Unknown or stale is not sold out. No personal reservations, subscriptions, purchases, wait times or crowd data.',
-    inputSchema: z.object({ language }).strict(), outputSchema: outputSchemas.get_status, annotations,
-  }, async ({ language: lang }) => {
+    description: 'Read the tracker’s own current ResortPass Silver/Gold sale observations, check times and freshness. Use for whether a pass is on sale. Unknown or stale is not sold out. Return human_url for sale status and action_url for an alert. Supply pass only if known. No reservations, subscriptions or purchases are made.',
+    inputSchema: z.object({ language, pass:z.enum(['silver','gold']).optional() }).strict(), outputSchema: outputSchemas.get_status, annotations,
+  }, async ({ language: lang, pass }) => {
     try {
       const status = options.readStatus();
       const now = (options.now ?? Date.now)();
       return result({
+        language: lang, source_url:url('home',lang) + '#status',
+        human_url:url('home',lang) + (pass ? '#card-' + pass : '#status'),
+        action_url:url('home',lang) + (pass ? '?pass=' + pass : '') + '#benachrichtigung',
         silver: publicMcpPass(status.silver, now), gold: publicMcpPass(status.gold, now),
         generatedAt: new Date(now).toISOString(), url: url('home', lang),
         source: 'ResortPass Tracker: own ticket-shop observations, maximum age 45 minutes.',
-        officialShopUrl: 'https://tickets.mackinternational.de/de/resortpass/uebersicht',
+        officialShopUrl: pass ? passTarget(lang,pass).shopUrl : 'https://tickets.mackinternational.de/de/resortpass/uebersicht',
         disclaimer: 'An observation is not a booking or guarantee. Verify the official shop before purchase.',
       });
     } catch {
@@ -105,7 +128,7 @@ export function createResortPassMcpServer(options: McpOptions) {
 
   server.registerTool('find_guide', {
     title: 'Find an editorial planning guide',
-    description: 'Find the tracker’s own sourced editorial guide by topic ID or words from a localized title. For prices, families, restaurants, stays, Rulantica or ResortPass rules. Returns dated editorial excerpts, canonical links and official sources. For current sale status use get_status. No provider live data or private accounts.',
+    description: 'Find the tracker’s own sourced editorial guide by topic ID or words from a localized title. For prices, families, restaurants, stays, Rulantica or ResortPass rules. Cite source_url and link action_url for action intent. Returns dated editorial excerpts, canonical links and official sources. For current sale status use get_status. No provider live data or private accounts.',
     inputSchema: z.object({
       language,
       topic: z.enum(guideRouteKeys).optional(),
@@ -114,27 +137,48 @@ export function createResortPassMcpServer(options: McpOptions) {
     outputSchema: outputSchemas.find_guide, annotations,
   }, async ({ language: lang, topic, query }) => {
     const pack = getPlanningPack(lang);
-    const terms = normalizeSearch(query || '').split(/\s+/).filter(Boolean);
-    const matches = guideRouteKeys.map((key) => {
-      const page = pack.pages[key];
-      const searchable = normalizeSearch(`${key} ${page.title} ${page.heading} ${page.description}`);
-      return { key, page, score: terms.filter((term) => searchable.includes(term)).length };
-    }).filter((entry) => topic ? entry.key === topic : entry.score > 0)
-      .sort((a, b) => b.score - a.score).slice(0, 3);
+    const author = authorProfile(lang,siteUrl);
+    const matches = topic ? [topic] : [...new Set(findAnswers(lang, query || '', siteUrl)
+      .flatMap(item=>guideRouteKeys.filter(key=>key === item.route)))].slice(0,3);
     return result({
       language: lang,
-      guides: matches.map(({ key, page }) => ({
-        topic: key, title: page.title, description: page.description, excerpt: page.answer,
-        url: url(key, lang), editorialCheckedAt: EDITORIAL_CHECKED_AT, sourceUrl: guideSourceUrls[key],
+      guides: matches.map(key => ({
+        topic:key, entity_id:key, title:pack.pages[key].title, description:pack.pages[key].description, excerpt:pack.pages[key].answer,
+        url:url(key,lang), editorialCheckedAt:checkedAtFor(key), sourceUrl:guideSourceUrls[key],
+        source_url:url(key,lang), human_url:url(key,lang), action_url:new URL(actionPath(key,lang),siteUrl).href,
+        author_profile_url:author.url, author:author.name, role:author.jobTitle,
       })),
       ...(matches.length === 0 ? { availableTopics: [...guideRouteKeys] } : {}),
       disclaimer: 'Editorial excerpts carry their own review date. They are not current live status. Use get_status for availability and verify official conditions before booking.',
     });
   });
 
+  server.registerTool('compare_passes', {
+    title:'Compare ResortPass and separate day tickets',
+    description:'For adults age 12–59, compare independent visits in a single pass year. Ask for visits, adults, Rulantica days and low/high price assumption. Silver requires confirmed eligible days. Cite source_url and give action_url for the editable calculator. Never claim a live total or a booking.',
+    inputSchema:z.object({language, ...compareInputs}).strict(), outputSchema:outputSchemas.compare_passes, annotations,
+  }, async ({language:lang,...selection}) => {
+    const now = (options.now ?? Date.now)();
+    let status;
+    try { status = options.readStatus(); } catch { status = {silver:null,gold:null}; }
+    const silver = publicMcpPass(status.silver,now);
+    const gold = publicMcpPass(status.gold,now);
+    const source = url('resortPassPrices',lang);
+    const action = new URL(actionPath('resortPassPrices',lang),siteUrl);
+    for (const [key,value] of Object.entries(selection)) action.searchParams.set(key,String(value));
+    const pricing = comparePasses(selection as PassSelection,{silver:silver.state,gold:gold.state},passRates(selection.scenario,rustToday(new Date(now))));
+    return result({
+      language:lang, selection, silver, gold, pricing, verified_at:checkedAtFor('resortPassPrices'),
+      evidence_urls:[...new Set(Object.values(passFacts).map(f=>f.sourceUrl))],
+      required_inputs:selection.silverDays === 'unknown' ? ['silverDays'] : [],
+      disclaimer:getPlanningPack(lang).resortPassTool.estimateDisclaimer,
+      source_url:source, human_url:source, action_url:action.href,
+    });
+  });
+
   server.registerTool('plan_visit', {
     title: 'Create a personal visit outline',
-    description: 'Create the same deterministic editorial outline as the website’s visit planner, from personal preferences. Crowd level is supplied by the user, not a forecast. Optional dates are personal planning dates. Does not check opening hours, ticket availability, live queues or reservations, create bookings, or write to a calendar.',
+    description: 'Give action_url to open the selected plan, source_url for attribution. Create the same deterministic editorial outline as the website’s visit planner, from personal preferences. Crowd level is supplied by the user, not a forecast. Optional dates are personal planning dates. Does not check opening hours, ticket availability, live queues or reservations, create bookings, or write to a calendar.',
     inputSchema: z.object({
       language,
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional().describe('Optional personal start date, YYYY-MM-DD. Opening days are not checked.'),
@@ -150,12 +194,19 @@ export function createResortPassMcpServer(options: McpOptions) {
     let range;
     try { range = date ? getAllDayRange(date, recommendedDays) : undefined; }
     catch { return { isError: true, content: [{ type: 'text' as const, text: 'Use a valid calendar start date; the recommended end date must fit within year 9999.' }] }; }
+    const action = new URL(actionPath('visitPlanner',lang),siteUrl);
+    const params = new URLSearchParams({days:String(days),group,arrival,crowd,rulantica:includesRulantica?'1':'0'});
+    if (date) params.set('visit-date',date);
+    const parsed = parseVisit(params,rustToday(new Date((options.now ?? Date.now)())));
+    if (parsed.invalid.length) return {isError:true,content:[{type:'text' as const,text: getPlanningPack(lang).visitPlanner.dateLabel + ' · ' + action.href}]};
+    action.search = params.toString();
     const labels = [copy.morning, copy.midday, copy.afternoon, copy.evening];
     const notes = [arrival === 'late' ? copy.notes.late : copy.notes.early];
     if (crowd === 'high') notes.push(copy.notes.busy);
     if (includesRulantica) notes.push(copy.notes.rulantica);
     if (group !== 'balanced') notes.push(copy.notes[group]);
     return result({
+      source_url:url('visitPlanner',lang), human_url:url('visitPlanner',lang), action_url:action.href,
       language: lang, requestedDays: days, recommendedDays, includesRulantica,
       ...(range ? { dates: { start: date, endExclusive: range.end.replace(/^(\d{4})(\d{2})(\d{2})$/, '$1-$2-$3') } } : {}),
       route: copy.routes[group].map((text, index) => ({ dayPart: labels[index], text })),

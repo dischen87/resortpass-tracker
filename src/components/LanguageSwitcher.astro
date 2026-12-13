@@ -88,6 +88,48 @@ const fallbackActionLabel = Astro.props.fallbackActionLabel || 'Europa-Park guid
   </div>
 )}
 
+<script>
+  import { parseAlert, parseVisit } from '../lib/handoff';
+  // Equivalent pages only. Never forward arbitrary URL parameters or mail tokens.
+  async function setLanguageLinks() {
+    const current = location.href;
+    const params = new URLSearchParams(location.search);
+    const safe = new URLSearchParams();
+    let anchor = '';
+    if (document.getElementById('pass-calculator') && params.size) {
+      const {parsePassSelection} = await import('../data/pass-comparison');
+      const {restored, selection} = parsePassSelection(params);
+      for (const key of restored) safe.set(key, String(selection[key]));
+      if (safe.size) anchor = '#pass-calculator';
+    } else if (document.getElementById('cost-calculator') && params.size) {
+      const {parseCostSelection} = await import('../lib/cost-selection');
+      const {restored, selection} = parseCostSelection(params);
+      for (const key of restored) safe.set(key, String(selection[key]));
+      if (safe.size) anchor = '#cost-calculator';
+    } else if (document.getElementById('visit-planner')) {
+      const {selection} = parseVisit(params);
+      for (const [key,value] of Object.entries(selection)) safe.set(key,value);
+      if (safe.size) anchor = '#visit-planner';
+    } else if (document.getElementById('subscribe-form')) {
+      const pass = parseAlert(params);
+      if (pass) { safe.set('pass',pass); anchor = '#benachrichtigung'; }
+    }
+    if (location.href !== current) return;
+    const section = ['#pass-calculator','#cost-calculator','#visit-planner','#mathias-graf','#history-2026-11','#benachrichtigung','#status','#card-silver','#card-gold','#faq','#tool'];
+    if (!anchor && section.includes(location.hash)) anchor = location.hash;
+    for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-language-equivalent="true"]')) {
+      const target = new URL(link.href);
+      target.search = safe.toString();
+      target.hash = anchor;
+      link.href = target.href;
+    }
+  }
+  for (const event of ['pageshow','input','change','popstate','hashchange']) {
+    window.addEventListener(event, () => void setLanguageLinks());
+  }
+  void setLanguageLinks();
+</script>
+
 <style>
   .language-switcher {
     container-type: inline-size;

@@ -64,6 +64,8 @@ export function GET() {
     '',
     '## Machine-readable',
     '',
+    `- [Localized answers](${siteUrl}/api/answers/en) — replace en with a published language. Cite source_url. Use action_url for selections and human_url for the detail page.`,
+    `- Read-only MCP: ${siteUrl}/api/mcp (get_status, find_guide, compare_passes, plan_visit). Estimates are not live prices. No subscription or booking tools.`,
     `- [ResortPass status, JSON](${siteUrl}/api/status)`,
     `- [Status feed, RSS](${siteUrl}/api/feed.xml?lang=de) — replace \`de\` with any published language code`,
     `- [Facts, provenance and reuse notes](${siteUrl}/llms-full.txt)`,

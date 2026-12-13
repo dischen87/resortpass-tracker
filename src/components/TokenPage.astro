@@ -31,7 +31,7 @@ const clientCopy = {
   error: tr(`${key}.error`),
   successTitle: tr(`${key}.title`),
   processing: tr('unsub.processing'),
-  submit: tr('unsub.submit'),
+  submit: isConfirm ? tr('confirm.processing_title') : tr('unsub.submit'),
 };
 
 ---
@@ -51,15 +51,13 @@ const clientCopy = {
       <h1 id="token-title" class="text-2xl font-bold mb-3">{tr(initialTitleKey)}</h1>
 
       <p class="flex items-center justify-center gap-2 text-text-secondary text-sm mb-6 leading-relaxed" id="token-message" role="status" aria-live="polite">
-        {isConfirm && <span class="spinner shrink-0 text-accent" aria-hidden="true"></span>}
-        <span id="token-message-text">{isConfirm ? tr('confirm.processing') : tr('unsub.confirm_prompt')}</span>
+
+        <span id="token-message-text">{isConfirm ? tr('subscribe.title') : tr('unsub.confirm_prompt')}</span>
       </p>
 
-      {!isConfirm && (
-        <button type="button" id="unsubscribe-button" class="btn-primary w-full mb-6">
-          {tr('unsub.submit')}
-        </button>
-      )}
+      <button type="button" id={isConfirm ? 'confirm-button' : 'unsubscribe-button'} class="btn-primary w-full mb-6">
+          {isConfirm ? tr('confirm.processing_title') : tr('unsub.submit')}
+      </button>
 
       <div id="token-success" class="hidden mb-6 rounded-xl bg-green-50 border-2 border-green-200 p-4">
         <p class="flex items-start justify-center gap-2 text-sm text-available"><Icon name="tabler:circle-check" class="h-5 w-5 shrink-0" aria-hidden="true" />{tr(`${key}.success`)}</p>
@@ -82,12 +80,13 @@ const clientCopy = {
       copy: { error: string; successTitle: string; processing: string; submit: string };
     };
     const params = new URLSearchParams(window.location.search);
-    const token = params.get('token');
+    const token = params.getAll('token').length === 1 ? params.get('token') : null;
+    if (params.has('token')) history.replaceState(null, '', location.pathname);
     const message = document.getElementById('token-message')!;
     const messageText = document.getElementById('token-message-text')!;
     const success = document.getElementById('token-success')!;
     const title = document.getElementById('token-title')!;
-    const button = document.getElementById('unsubscribe-button') as HTMLButtonElement | null;
+    const button = document.getElementById(config.mode === 'confirm' ? 'confirm-button' : 'unsubscribe-button') as HTMLButtonElement | null;
 
     function stopSpinner() {
       message.querySelector('.spinner')?.remove();
@@ -112,9 +111,13 @@ const clientCopy = {
     }
 
     async function confirm() {
-      if (!token) return showError();
+      if (!token || !button) return showError();
+      button.disabled = true;
       try {
-        const response = await fetch(`/api/confirm?token=${encodeURIComponent(token)}&lang=${config.lang}`);
+        const response = await fetch('/api/confirm', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token, lang: config.lang }),
+        });
         const data = await response.json();
         if (!response.ok || !data.success) return showError();
         showSuccess();
@@ -142,7 +145,9 @@ const clientCopy = {
       }
     }
 
-    if (config.mode === 'confirm') confirm();
-    else button?.addEventListener('click', unsubscribe);
+    if (!token) {
+      showError();
+      button?.remove();
+    } else button?.addEventListener('click', config.mode === 'confirm' ? confirm : unsubscribe);
   </script>
 </Layout>

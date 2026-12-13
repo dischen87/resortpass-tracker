@@ -1,4 +1,6 @@
 ---
+import { passFacts, passPrices } from '../data/pass-comparison';
+import { getLocaleDefinition } from '../i18n/locales';
 import { Icon } from 'astro-icon/components';
 import { type Lang, defaultLang, getTranslation } from '../i18n/translations';
 import { getRoutePath } from '../i18n/routes';
@@ -70,7 +72,7 @@ const resources = [
       <article class="card card-silver reveal p-6" style="--i:0">
         <div class="flex items-baseline justify-between gap-4 mb-3">
           <h3 class="text-lg font-bold text-silver-light">{tr('info.silver_title')}</h3>
-          <span class="text-sm font-mono font-bold">325 / 275&nbsp;&euro;</span>
+          <span class="text-sm font-mono font-bold">{tr('status.adults')} {passPrices.silverAdult} €<br/>{tr('status.children')} {passPrices.silverReduced} €</span>
         </div>
         <p class="text-sm text-text-secondary leading-relaxed">{tr('info.silver_desc')}</p>
       </article>
@@ -78,16 +80,16 @@ const resources = [
       <article class="card card-gold reveal p-6" style="--i:1">
         <div class="flex items-baseline justify-between gap-4 mb-3">
           <h3 class="text-lg font-bold text-gold-light">{tr('info.gold_title')}</h3>
-          <span class="text-sm font-mono font-bold">495 / 430&nbsp;&euro;</span>
+          <span class="text-sm font-mono font-bold">{tr('status.adults')} {passPrices.goldAdult} €<br/>{tr('status.children')} {passPrices.goldReduced} €</span>
         </div>
         <p class="text-sm text-text-secondary leading-relaxed">{tr('info.gold_desc')}</p>
       </article>
     </div>
 
     <p class="mt-5 text-center text-xs text-muted">
-      {tr('info.source_note')}
-      <a href="https://www.europapark.de/de/resortpass/faq" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-accent underline decoration-2 underline-offset-2">
-        {tr('status.official_details')}
+      {planningPack.common.updatedLabel} <time datetime={passFacts.silverAdult.checkedAt}>{new Intl.DateTimeFormat(getLocaleDefinition(lang).bcp47,{dateStyle:'long',timeZone:'UTC'}).format(new Date(passFacts.silverAdult.checkedAt))}</time> ·
+      <a href={`https://www.europapark.de/${['de','fr','nl','it','en'].includes(lang) ? lang : 'en'}/resortpass/faq`} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-bold text-accent underline decoration-2 underline-offset-2">
+        {tr('status.official_details')}{!['de','fr','nl','it','en'].includes(lang) && ' (English)'}
         <Icon name="tabler:external-link" class="h-3.5 w-3.5" aria-hidden="true" />
       </a>
     </p>

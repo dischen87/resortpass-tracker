@@ -1,4 +1,7 @@
 ---
+import OpeningHoursPage from '../components/OpeningHoursPage.astro';
+import MethodologyPage from '../components/MethodologyPage.astro';
+import { isPrimaryLocale } from '../i18n/tiers';
 import PlanningGuidePage from '../components/planning/PlanningGuidePage.astro';
 import HomePage from '../components/HomePage.astro';
 import WaitTimesPage from '../components/WaitTimesPage.astro';
@@ -54,7 +57,13 @@ export function getStaticPaths() {
       };
     }));
 
-  return [...guidePaths, ...corePaths];
+  const servicePaths = localeCodes.filter((locale) => !isPrimaryLocale(locale)).flatMap((lang) =>
+    (['methodology', 'openingHours'] as const).map((pageKey) => ({
+      params: { guide: getRoutePath(pageKey, lang)!.slice(1, -1) },
+      props: { lang, pageKey },
+    })),
+  );
+  return [...guidePaths, ...corePaths, ...servicePaths];
 }
 
 interface Props {
@@ -67,6 +76,8 @@ const coreLang = lang as Lang;
 const isGuidePage = guideRouteKeys.includes(pageKey as GuideRouteKey);
 ---
 
+{pageKey === 'openingHours' && <OpeningHoursPage lang={lang} />}
+{pageKey === 'methodology' && <MethodologyPage lang={lang} />}
 {isGuidePage && <PlanningGuidePage lang={lang} pageKey={pageKey as GuideRouteKey} />}
 {pageKey === 'home' && <HomePage lang={coreLang} />}
 {pageKey === 'waitTimes' && <WaitTimesPage lang={coreLang} />}

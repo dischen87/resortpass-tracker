@@ -7,7 +7,7 @@ import Footer from './Footer.astro';
 import { getRoutePath } from '../i18n/routes';
 import { getLocaleDefinition } from '../i18n/locales';
 import { crowdCalendarPaths, getTranslation } from '../i18n/translations';
-import { getOpeningHoursPack, type OpeningHoursLocale } from '../content/opening-hours';
+import { hoursCheckedAt, officialHoursUrls as officialUrls, getOpeningHoursPack, type OpeningHoursLocale } from '../content/opening-hours';
 import { ENTITY_IDS, SITE_URL } from '../data/entity-graph';
 import '../styles/global.css';
 import '../styles/park-tools.css';
@@ -25,14 +25,6 @@ const waitTimesPath = getRoutePath('waitTimes', lang)!;
 const crowdPath = crowdCalendarPaths[lang];
 const localeTag = getLocaleDefinition(lang).bcp47;
 
-const officialUrls: Record<OpeningHoursLocale, string> = {
-  de: 'https://www.europapark.de/de/freizeitpark/infos/oeffnungszeiten-preise',
-  en: 'https://www.europapark.de/en/theme-park/info/opening-hours-prices',
-  fr: 'https://www.europapark.de/fr/parc-de-loisirs/infos/horaires-douverture-tarifs',
-  nl: 'https://www.europapark.de/nl/pretpark/info/openingstijden-prijzen',
-  it: 'https://www.europapark.de/it/parco-divertimenti/info/orari-apertura-prezzi',
-};
-
 const clientCopy = {
   today: pack.todayLabel,
   closed: pack.closedLabel,
@@ -40,6 +32,8 @@ const clientCopy = {
   noDataTitle: pack.noDataTitle,
   noDataText: pack.noDataText,
   updated: tr('wait.updated'),
+  stale: tr('crowd.stale_title'),
+  error: tr('crowd.error_text'),
 };
 ---
 
@@ -105,6 +99,7 @@ const clientCopy = {
         <h2 id="hours-upcoming" class="hours__h2">{pack.upcomingTitle}</h2>
         <p class="hours__desc">{pack.upcomingDesc}</p>
 
+        <noscript><style>#hours-loading { display:none }</style><p>{pack.noDataText} <a class="hours__link" href={officialUrls[lang] || officialUrls.en}>{pack.officialLinkLabel}{!officialUrls[lang] && ' (English)'}</a></p></noscript>
         <p id="hours-loading" class="hours__loading" role="status">{pack.loadingLabel}</p>
 
         <div id="hours-empty" class="hours__empty" role="status" hidden>
@@ -125,11 +120,12 @@ const clientCopy = {
           </table>
         </div>
 
+        <button type="button" hidden id="hours-retry" class="btn-secondary">{tr('crowd.retry')}</button>
         <p id="hours-stamp" class="hours__stamp"></p>
       </section>
 
       <section class="hours__section" aria-labelledby="hours-faq">
-        <h2 id="hours-faq" class="hours__h2">FAQ</h2>
+        <h2 id="hours-faq" class="hours__h2">{pack.faqTitle}</h2>
         <div class="park-tools__faq">
           {pack.faq.map((item) => (
             <article>
@@ -141,10 +137,10 @@ const clientCopy = {
       </section>
 
       <section class="hours__section">
-        <p class="hours__source">{pack.sourceNote}</p>
+        <p class="hours__source">{pack.sourceNote} · {tr('wait.updated')} <time datetime={hoursCheckedAt}>{new Date(hoursCheckedAt).toLocaleDateString(localeTag, {timeZone:'UTC'})}</time></p>
         <p>
-          <a href={officialUrls[lang]} target="_blank" rel="noopener noreferrer" class="hours__link">
-            {pack.officialLinkLabel}
+          <a href={officialUrls[lang] || officialUrls.en} hreflang={officialUrls[lang] ? lang : "en"} target="_blank" rel="noopener noreferrer" class="hours__link">
+            {pack.officialLinkLabel}{!officialUrls[lang] && ' (English)'}
           </a>
         </p>
       </section>
@@ -178,9 +174,16 @@ const clientCopy = {
       return td;
     }
 
+    const retry = document.querySelector('#hours-retry');
+    retry.addEventListener('click', load);
     async function load() {
+      retry.hidden = true;
+      loading.hidden = false;
+      empty.hidden = true;
+      empty.querySelector('span').textContent = clientCopy.noDataText;
+      rows.replaceChildren();
       try {
-        const response = await fetch('/api/park-now', { headers: { Accept: 'application/json' } });
+        const response = await fetch('/api/park-now', { signal: AbortSignal.timeout(9000), headers: { Accept: 'application/json' } });
         if (!response.ok) throw new Error(String(response.status));
         const data = await response.json();
         const days = (data.upcoming || []).filter((day) => day.openingTime);
@@ -226,10 +229,14 @@ const clientCopy = {
           rows.append(tr);
         }
         wrap.hidden = false;
-        if (data.now) stamp.textContent = `${clientCopy.updated} ${timeFormat.format(new Date(data.now))}`;
+        if (data.scheduleUpdatedAt) {
+          const updated = new Date(data.scheduleUpdatedAt);
+          stamp.textContent = (data.scheduleStale ? clientCopy.stale + ' · ' : '') +
+            clientCopy.updated + ' ' + dayFormat.format(updated) + ' ' + timeFormat.format(updated);
+        }
       } catch {
-        // The evergreen answers below still carry the page; the table simply
-        // reports that it has nothing rather than showing a broken shell.
+        empty.querySelector('span').textContent = clientCopy.error;
+        retry.hidden = false;
         loading.hidden = true;
         empty.hidden = false;
       }
@@ -240,6 +247,7 @@ const clientCopy = {
 </Layout>
 
 <style is:global>
+  .hours [hidden] { display:none !important; }
   .hours { padding-block: clamp(1.75rem, 4vw, 3rem) 4rem; }
   .hours__h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.2; font-weight: 750; margin-bottom: .5rem; }
   .hours__desc { color: var(--color-text-secondary); margin-bottom: 1.25rem; }

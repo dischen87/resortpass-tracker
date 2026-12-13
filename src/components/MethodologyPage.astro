@@ -1,12 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from './Navbar.astro';
+import TrackerEvidence from './TrackerEvidence.astro';
 import Footer from './Footer.astro';
 import { getRoutePath } from '../i18n/routes';
 import { getLocaleDefinition } from '../i18n/locales';
 import { getTranslation } from '../i18n/translations';
 import { getMethodologyPack, type MethodologyLocale } from '../content/methodology';
-import { buildEntityGraph, ENTITY_IDS, REPO_URL, SITE_URL } from '../data/entity-graph';
+import { guideRouteKeys } from '../i18n/routes';
+import { getPlanningPack } from '../content/planning';
+import { journeyCopy } from '../i18n/journeys';
+import { author, authorProfile, ENTITY_IDS, REPO_URL, SITE_URL } from '../data/entity-graph';
 import '../styles/global.css';
 
 interface Props {
@@ -20,8 +24,10 @@ const pagePath = getRoutePath('methodology', lang)!;
 const homePath = getRoutePath('home', lang)!;
 const localeTag = getLocaleDefinition(lang).bcp47;
 
+const profile = authorProfile(lang);
+const planning = getPlanningPack(lang);
 const graph = [
-  ...buildEntityGraph(lang, pagePath),
+
   {
     // Both types: AboutPage is the precise one, WebPage is what every consumer
     // (including our own build verifier) looks for.
@@ -59,6 +65,16 @@ const graph = [
         <p class="methodology__intro">{pack.intro}</p>
       </header>
 
+      <section class="methodology__section" id={author.anchor} aria-labelledby="profile-name" style="scroll-margin-top:6rem">
+        <h2 id="profile-name"><bdi>{profile.name}</bdi> · {profile.jobTitle}</h2>
+        <p>{tr('info.how_text')}</p>
+        <p><a class="methodology__repo" href="#corrections">{pack.correctionsHeading}</a> · <a class="methodology__repo" href={REPO_URL + '/issues'}>{planning.common.correctionLabel}</a></p>
+        <h3 class="mt-6 mb-3 font-bold">{planning.common.plannerLabel}</h3>
+        <ul class="grid gap-3 sm:grid-cols-2">
+          {guideRouteKeys.map(key => <li><a class="methodology__repo" href={getRoutePath(key, lang)}>{planning.pages[key].heading}</a></li>)}
+        </ul>
+      </section>
+      <TrackerEvidence lang={lang} />
       {pack.sections.map((section) => (
         <section class="methodology__section">
           <h2>{section.heading}</h2>
@@ -79,7 +95,7 @@ const graph = [
         </section>
       ))}
 
-      <section class="methodology__section methodology__corrections">
+      <section id="corrections" class="methodology__section methodology__corrections">
         <h2>{pack.correctionsHeading}</h2>
         {pack.corrections.map((correction) => (
           <article class="correction">
@@ -93,6 +109,7 @@ const graph = [
       <section class="methodology__section">
         <h2>{pack.contactHeading}</h2>
         <p>{pack.contactText}</p>
+        <p>{journeyCopy(lang).metrics}</p>
         <p>
           <a class="methodology__repo" href={REPO_URL} rel="noopener noreferrer" target="_blank">
             {pack.sourceLinkLabel}

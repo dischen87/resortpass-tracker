@@ -146,12 +146,12 @@ export const centralFacts = [
     validUntil: "2026-11-01",
     sourceUrl:
       "https://www.europapark.de/de/uebernachten/uebernachtungsmoeglichkeiten/erlebnishotels/vorteile-fuer-hotelgaeste",
-    checkedAt: CHECKED_AT,
-    nextReviewAt: "2026-10-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2027-01-09",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
-      "Gilt nur mit gültiger Eintrittskarte; geöffnete Attraktionen und Bedingungen können sich ändern.",
+      "Die Sommerzeit gilt nicht für den Winter. In der Wintersaison 2026/27 ab 10 Uhr mit gültiger Eintrittskarte für ausgewählte Attraktionen. Änderungen vorbehalten.",
   },
   {
     id: "hotel-guests-rulantica-early-entry",
@@ -164,8 +164,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/uebernachten/uebernachtungsmoeglichkeiten/erlebnishotels/vorteile-fuer-hotelgaeste",
-    checkedAt: CHECKED_AT,
-    nextReviewAt: "2026-10-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2027-01-09",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
@@ -182,8 +182,8 @@ export const centralFacts = [
     validUntil: null,
     sourceUrl:
       "https://www.europapark.de/de/uebernachten/uebernachtungsmoeglichkeiten/erlebnishotels/vorteile-fuer-hotelgaeste",
-    checkedAt: CHECKED_AT,
-    nextReviewAt: "2026-10-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2027-01-09",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
@@ -200,8 +200,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/rulantica/infos/planen-sie-ihren-besuch/rulantica-oeffnungszeiten",
-    checkedAt: CHECKED_AT,
-    nextReviewAt: "2026-10-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2027-01-09",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
@@ -218,8 +218,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/rulantica/infos/planen-sie-ihren-besuch/rulantica-oeffnungszeiten",
-    checkedAt: CHECKED_AT,
-    nextReviewAt: "2026-10-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2027-01-09",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
@@ -325,8 +325,8 @@ export const centralFacts = [
     validUntil: "2027-01-09",
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/europa-park-tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
@@ -343,8 +343,8 @@ export const centralFacts = [
     validUntil: "2027-01-09",
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/europa-park-tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
@@ -361,8 +361,8 @@ export const centralFacts = [
     validUntil: "2027-01-09",
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/europa-park-tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
@@ -379,8 +379,8 @@ export const centralFacts = [
     validUntil: "2027-01-09",
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/europa-park-tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
@@ -394,15 +394,15 @@ export const centralFacts = [
     unit: "EUR_per_parking_day",
     qualifier: "exact",
     validFrom: "2026-03-28",
-    validUntil: "2027-03-19",
+    validUntil: "2027-03-06",
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/infos/planen-sie-ihren-besuch/anreise-zum-europa-park",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
-      "Gilt für das reguläre Parkticket laut aktueller Betreiberseite; reserviertes Parken und Sonderfälle haben eigene Preise.",
+      "Besucherparkplatz, je gewähltem Besuchstag. Ab 07.03.2027 nennt der Betreiber 12 EUR. Kein Umtausch, keine Erstattung. Reserviertes Parken kostet separat.",
   },
   {
     id: "rulantica-day-adult-price-range-2026",
@@ -415,8 +415,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/rulantica/tickets-angebote/tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat: "Datumsabhängiger Onlinepreis; Tageskontingent und konkrete Einlasszeit prüfen.",
@@ -432,8 +432,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/rulantica/tickets-angebote/tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat: "Datumsabhängiger Onlinepreis; Kleinkinder von 0–3 Jahren sind separat ausgewiesen.",
@@ -449,8 +449,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/rulantica/tickets-angebote/tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat: "Regulärer Einlass ab 17:00 Uhr; Sonderöffnungszeiten vor dem Besuch prüfen.",
@@ -466,8 +466,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/rulantica/tickets-angebote/tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat: "Regulärer Einlass ab 17:00 Uhr; Sonderöffnungszeiten vor dem Besuch prüfen.",
@@ -483,8 +483,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/rulantica/tickets-angebote/tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat: "Regulärer Einlass ab 19:00 Uhr; Sonderöffnungszeiten vor dem Besuch prüfen.",
@@ -500,8 +500,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/europa-park-tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat: "Der Pass wird am Prüftag als nicht verfügbar geführt.",
@@ -517,8 +517,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/europa-park-tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat: "Altersgrenzen und Nachweise laut Betreiberseite prüfen; am Prüftag nicht verfügbar.",
@@ -534,8 +534,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/europa-park-tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat: "Der Pass wird am Prüftag als nicht verfügbar geführt.",
@@ -551,8 +551,8 @@ export const centralFacts = [
     validUntil: "2027-03-19",
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/europa-park-tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat: "Altersgrenzen und Nachweise laut Betreiberseite prüfen; am Prüftag nicht verfügbar.",
@@ -567,8 +567,8 @@ export const centralFacts = [
     validFrom: null,
     validUntil: null,
     sourceUrl: "https://www.europapark.de/de/resortpass/faq",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed_with_qualifier",
     caveat:
@@ -584,8 +584,8 @@ export const centralFacts = [
     validFrom: null,
     validUntil: null,
     sourceUrl: "https://www.europapark.de/de/resortpass/faq",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed",
     caveat:
@@ -602,8 +602,8 @@ export const centralFacts = [
     validUntil: null,
     sourceUrl:
       "https://www.europapark.de/de/freizeitpark/europa-park-tickets-angebote",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed_with_qualifier",
     caveat:
@@ -620,8 +620,8 @@ export const centralFacts = [
     validUntil: null,
     sourceUrl:
       "https://www.europapark.de/de/resortpass/europa-park-resortpass",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed_with_qualifier",
     caveat:
@@ -638,8 +638,8 @@ export const centralFacts = [
     validUntil: null,
     sourceUrl:
       "https://www.europapark.de/de/resortpass/europa-park-resortpass",
-    checkedAt: "2026-09-30",
-    nextReviewAt: "2026-11-01",
+    checkedAt: "2026-12-13",
+    nextReviewAt: "2026-12-20",
     sourcePriority: 1,
     confidence: "confirmed_with_qualifier",
     caveat:

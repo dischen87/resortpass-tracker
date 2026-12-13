@@ -1,0 +1,36 @@
+---
+import type { RouteKey } from '../i18n/routes';
+import type { LocaleCode } from '../i18n/locales';
+
+interface Props { route: RouteKey; lang: LocaleCode }
+---
+<span hidden id="journey" data-route={Astro.props.route} data-lang={Astro.props.lang}></span>
+<script>
+  import { referralChannel, type browserEvents } from '../lib/journey-events';
+  const data = document.getElementById('journey')!.dataset;
+  const channel = referralChannel(location.search, document.referrer);
+  const observed = new Set<string>();
+  // Once per displayed document. No identifiers, profiles, persistent storage or free text.
+  function count(event: typeof browserEvents[number]) {
+    if (observed.has(event) || navigator.webdriver || navigator.doNotTrack === '1') return;
+    observed.add(event);
+    void fetch('/api/metrics', {
+      method:'POST', credentials:'omit', referrerPolicy:'no-referrer', keepalive:true,
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({event,channel,lang:data.lang,route:data.route}),
+    }).catch(() => {});
+  }
+  function viewed() {
+    if (document.visibilityState !== 'visible') return;
+    count('product_viewed');
+    if (channel !== 'unknown') count('ai_referral_landing');
+  }
+  document.addEventListener('visibilitychange', viewed);
+  viewed();
+  document.addEventListener('selection-restored', () => count('product_selection_restored'));
+  document.addEventListener('price-calculated', () => count('price_calculated'));
+  document.addEventListener('availability-checked', () => count('availability_checked'));
+  document.addEventListener('request-started', () => count('request_started'));
+  document.addEventListener('plan-exported', () => count('plan_exported'));
+  document.addEventListener('play', e => { if (e.target instanceof HTMLVideoElement) count('video_started'); }, true);
+</script>

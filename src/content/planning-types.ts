@@ -363,6 +363,18 @@ export interface ResortPassToolLocaleCopy {
   flexibility: string;
   flexibilitySilver: string;
   flexibilityGold: string;
+  adults: string;
+  silverDays: string;
+  unverified: string;
+  yes: string;
+  no: string;
+  invalid: string;
+  threshold: string;
+  difference: string;
+  noOffer: string;
+  checkSilver: string;
+  example: string;
+  resetField: string;
   calculatorTitle: string;
   calculatorIntro: string;
   visitsLabel: string;

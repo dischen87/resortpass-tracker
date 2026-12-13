@@ -1,6 +1,7 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { getParkNews, newsCheckedAt, newsLabels, parkDate } from '../data/park-news';
+import { newsEditions } from '../data/park-news-copy';
+import { getParkNews, newsCheckedAt, parkDate } from '../data/park-news';
 import { getLocaleDefinition } from '../i18n/locales';
 import { getRoutePath } from '../i18n/routes';
 import type { Lang } from '../i18n/translations';
@@ -12,41 +13,38 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const edition = lang === 'de' || lang === 'fr' ? lang : 'en';
-const locale = getLocaleDefinition(edition).bcp47;
-const labels = newsLabels[edition];
+const { bcp47: locale, direction } = getLocaleDefinition(lang);
+const labels = newsEditions[lang];
 const entrance = licensedMedia.find(photo => photo.id === 'wikimedia-europa-park-entrance-2024')!;
-const credit = {
-  de: ['Archiv', 'Bildnachweis', 'Ausschnitt für die Darstellung', 'Verkleinert und in WebP umgewandelt'],
-  fr: ['Archives', 'Crédit photo', 'Recadrage pour l’affichage', 'Redimensionnée et convertie en WebP'],
-  en: ['Archive', 'Photo credit', 'Cropped for display', 'Resized and converted to WebP'],
-}[edition];
-const stories = getParkNews(parkDate());
+const { credit } = labels;
+const today = parkDate();
+const stories = getParkNews(today);
 const checkedDate = new Intl.DateTimeFormat(locale, {
   dateStyle: 'long',
   timeZone: 'UTC',
 }).format(new Date(newsCheckedAt));
 ---
 
-<section id="park-news" lang={locale} dir="ltr" aria-labelledby="park-news-heading">
+<section id="park-news" lang={locale} dir={direction} aria-labelledby="park-news-heading">
   <div class="section-shell">
     <header class="news-masthead">
       <h2 class="section-heading" id="park-news-heading">{labels.title}</h2>
       <p>
-        {lang !== edition && <><Icon name="tabler:language" size={18} aria-hidden="true" /> English · </>}
         {labels.checked} <time datetime={newsCheckedAt}>{checkedDate}</time>
       </p>
     </header>
 
     <div class="stories">
-      {stories.map(({ id, photo, route, copy, validUntil }) => {
-        const story = copy[edition];
+      {stories.map(({ id, key, photo, route, copy, validUntil }) => {
+        const story = copy[lang];
+        const rotates = key === 'winter' && '2026-12-25' >= today;
         const picture = photo === 'entrance' ? {
           title: entrance.title, creator: entrance.author, source: entrance.filePageUrl,
           license: 'CC BY-SA 4.0', url: entrance.licenseUrl, path: entrance.localPath,
           date: undefined,
         } : archivePhotos[photo];
-        const path = getRoutePath(route, lang) ?? getRoutePath(route, edition);
+        const path = getRoutePath(route, lang);
+        if (!path) throw new Error('Missing park news destination for ' + route + '/' + lang);
         return (
           <article id={id} aria-labelledby={`${id}-title`} data-valid-until={validUntil}>
             <figure class="news-photo">
@@ -70,9 +68,9 @@ const checkedDate = new Intl.DateTimeFormat(locale, {
             </figure>
             <div class="story-heading">
               <p>{story.topic}</p>
-              <h3 id={`${id}-title`}>{story.headline}</h3>
+              <h3 id={`${id}-title`} data-january={rotates ? labels.winter.januaryHeadline : undefined}>{story.headline}</h3>
             </div>
-            <p class="lead">{story.lead}</p>
+            <p class="lead" data-january={rotates ? labels.winter.januaryLead : undefined}>{story.lead}</p>
             <details>
               <summary>
                 {story.question}
@@ -83,8 +81,8 @@ const checkedDate = new Intl.DateTimeFormat(locale, {
                 {story.action}
                 <Icon name="tabler:arrow-right" size={17} aria-hidden="true" />
               </a>
-              <a href={story.source} hreflang={edition}>
-                {labels.source}
+              <a href={story.source} hreflang={story.sourceLang}>
+                {labels.source}{story.sourceLang !== lang && <bdi lang={story.sourceLang}> · English</bdi>}
                 <Icon name="tabler:arrow-up-right" size={17} aria-hidden="true" />
               </a>
             </details>
@@ -102,6 +100,11 @@ const checkedDate = new Intl.DateTimeFormat(locale, {
   const today = parkDate();
   for (const item of document.querySelectorAll<HTMLElement>('#park-news [data-valid-until]')) {
     if (item.dataset.validUntil && item.dataset.validUntil < today) item.remove();
+    else if (today > '2026-12-25') {
+      for (const text of item.querySelectorAll<HTMLElement>('[data-january]')) {
+        text.textContent = text.dataset.january!;
+      }
+    }
   }
 </script>
 
@@ -245,6 +248,7 @@ const checkedDate = new Intl.DateTimeFormat(locale, {
   }
 
   article > details a {
+    flex-wrap: wrap;
     width: fit-content;
   }
 

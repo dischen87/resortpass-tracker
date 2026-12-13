@@ -1,13 +1,9 @@
-import type { LocaleCode } from '../i18n/locales';
-
-/**
- * Copy for the methodology page.
- *
- * Kept as data rather than translation keys because these are paragraphs, not
- * labels, and because the page is deliberately published in five languages
- * only — putting it in the shared key set would force twelve more translations
- * that nobody would keep current.
- */
+import { getLocaleDefinition, localeCodes, type LocaleCode } from '../i18n/locales';
+import { getTranslation } from '../i18n/translations';
+import { journeyCopy } from '../i18n/journeys';
+import { incidents } from './incidents';
+import { getPlanningPack } from './planning';
+import { primaryLocales, type PrimaryLocale } from '../i18n/tiers';
 
 export interface MethodologySection {
   heading: string;
@@ -31,15 +27,38 @@ export interface MethodologyPack {
   sourceLinkLabel: string;
 }
 
-export type MethodologyLocale = 'de' | 'en' | 'fr' | 'nl' | 'it';
+export type MethodologyLocale = LocaleCode;
+export const methodologyLocales = localeCodes;
 
-export const methodologyLocales: readonly MethodologyLocale[] = ['de', 'en', 'fr', 'nl', 'it'];
-
-export function isMethodologyLocale(locale: LocaleCode): locale is MethodologyLocale {
-  return (methodologyLocales as readonly string[]).includes(locale);
+// Keep the explanation in sync with the same localized facts and corrections
+// used on the tracker, wait-time and crowd pages.
+function localMethod(locale: LocaleCode): MethodologyPack {
+  const t = (key: string) => getTranslation(locale, key);
+  const copy = getPlanningPack(locale).common;
+  const { method } = journeyCopy(locale);
+  const fmt = new Intl.DateTimeFormat(getLocaleDefinition(locale).bcp47, {dateStyle:'long', timeZone:'UTC'});
+  return {
+    metaTitle: method + ' · ResortPass Tracker | ' + getLocaleDefinition(locale).nativeName,
+    metaDescription: 'ResortPass Tracker · ' + t('info.how_text').split('. ')[0] + '.',
+    eyebrow: copy.unofficial,
+    title: method + ' · ResortPass Tracker',
+    intro: t('imprint.disclaimer_text'),
+    sections: [
+      { heading: t('info.how_title'), paragraphs: [t('info.how_text')] },
+      { heading: t('wait.faq_official_q'), paragraphs: [t('wait.faq_official_a'), t('wait.faq_update_a')] },
+      { heading: t('crowd.faq_source_q'), paragraphs: [t('crowd.faq_source_a'), t('crowd.faq_scale_a'), t('crowd.faq_accuracy_a')] },
+      { heading: copy.sourcesTitle, paragraphs: [copy.sourcesIntro] },
+    ],
+    correctionsHeading: copy.correctionLabel,
+    corrections: incidents.map(({date, titleKey, textKey}) => ({
+      date: fmt.format(new Date(date)), iso: date, title: t(titleKey), text: t(textKey),
+    })),
+    contactHeading: t('imprint.contact'), contactText: copy.correctionText,
+    sourceLinkLabel: 'GitHub · ResortPass Tracker',
+  };
 }
 
-export const methodologyPacks: Record<MethodologyLocale, MethodologyPack> = {
+const originals: Record<PrimaryLocale, MethodologyPack> = {
   de: {
     metaTitle: 'Methodik: Wie dieser ResortPass-Tracker arbeitet',
     metaDescription:
@@ -53,7 +72,7 @@ export const methodologyPacks: Record<MethodologyLocale, MethodologyPack> = {
         heading: 'Wer dahintersteht',
         paragraphs: [
           'ResortPass Tracker ist ein privates, nicht-kommerzielles Community-Projekt von Mathias Graf. Es steht in keiner Verbindung zum Europa-Park, zur Mack Rides GmbH oder zu MackInternational. Alle Markenrechte liegen bei den jeweiligen Inhabern.',
-          'Es gibt keine Werbung, keine Affiliate-Links, kein Analytics und keine Tracking-Cookies. Das Projekt verdient an dieser Seite nichts — auch deshalb sind die Preisangaben hier neutral. Der gesamte Quellcode ist unter MIT-Lizenz öffentlich einsehbar.',
+          'Es gibt keine Werbung, keine Affiliate-Links und keine Tracking-Cookies. Das Projekt verdient an dieser Seite nichts — auch deshalb sind die Preisangaben hier neutral. Der gesamte Quellcode ist unter MIT-Lizenz öffentlich einsehbar.',
         ],
       },
       {
@@ -134,7 +153,7 @@ export const methodologyPacks: Record<MethodologyLocale, MethodologyPack> = {
         heading: 'Who is behind it',
         paragraphs: [
           'ResortPass Tracker is a private, non-commercial community project by Mathias Graf. It is not affiliated with Europa-Park, Mack Rides GmbH or MackInternational. All trademarks belong to their respective owners.',
-          'There is no advertising, there are no affiliate links, no analytics and no tracking cookies. The project earns nothing from this site — which is part of why the price information here is neutral. The full source code is public under the MIT licence.',
+          'There is no advertising, there are no affiliate links and no tracking cookies. The project earns nothing from this site — which is part of why the price information here is neutral. The full source code is public under the MIT licence.',
         ],
       },
       {
@@ -215,7 +234,7 @@ export const methodologyPacks: Record<MethodologyLocale, MethodologyPack> = {
         heading: 'Qui est derrière',
         paragraphs: [
           'ResortPass Tracker est un projet communautaire privé et non commercial de Mathias Graf. Il n’est affilié ni à Europa-Park, ni à Mack Rides GmbH, ni à MackInternational. Toutes les marques appartiennent à leurs propriétaires respectifs.',
-          'Aucune publicité, aucun lien d’affiliation, aucune mesure d’audience, aucun cookie de suivi. Le projet ne gagne rien avec ce site — c’est aussi pour cela que les informations tarifaires y sont neutres. L’intégralité du code source est publique sous licence MIT.',
+          'Aucune publicité, aucun lien d’affiliation, aucun cookie de suivi. Le projet ne gagne rien avec ce site — c’est aussi pour cela que les informations tarifaires y sont neutres. L’intégralité du code source est publique sous licence MIT.',
         ],
       },
       {
@@ -296,7 +315,7 @@ export const methodologyPacks: Record<MethodologyLocale, MethodologyPack> = {
         heading: 'Wie erachter zit',
         paragraphs: [
           'ResortPass Tracker is een particulier, niet-commercieel communityproject van Mathias Graf. Het is niet verbonden aan Europa-Park, Mack Rides GmbH of MackInternational. Alle merkrechten liggen bij de respectievelijke eigenaren.',
-          'Er is geen reclame, er zijn geen affiliatelinks, geen analytics en geen trackingcookies. Het project verdient niets aan deze site — mede daarom is de prijsinformatie hier neutraal. De volledige broncode is openbaar onder de MIT-licentie.',
+          'Er is geen reclame, er zijn geen affiliatelinks en geen trackingcookies. Het project verdient niets aan deze site — mede daarom is de prijsinformatie hier neutraal. De volledige broncode is openbaar onder de MIT-licentie.',
         ],
       },
       {
@@ -377,7 +396,7 @@ export const methodologyPacks: Record<MethodologyLocale, MethodologyPack> = {
         heading: 'Chi c’è dietro',
         paragraphs: [
           'ResortPass Tracker è un progetto comunitario privato e non commerciale di Mathias Graf. Non è affiliato a Europa-Park, Mack Rides GmbH o MackInternational. Tutti i marchi appartengono ai rispettivi titolari.',
-          'Non ci sono pubblicità, link di affiliazione, strumenti di analisi o cookie di tracciamento. Il progetto non guadagna nulla da questo sito — anche per questo le informazioni sui prezzi qui sono neutrali. L’intero codice sorgente è pubblico con licenza MIT.',
+          'Non ci sono pubblicità, link di affiliazione o cookie di tracciamento. Il progetto non guadagna nulla da questo sito — anche per questo le informazioni sui prezzi qui sono neutrali. L’intero codice sorgente è pubblico con licenza MIT.',
         ],
       },
       {
@@ -445,6 +464,10 @@ export const methodologyPacks: Record<MethodologyLocale, MethodologyPack> = {
     sourceLinkLabel: 'Codice sorgente su GitHub',
   },
 };
+
+export const methodologyPacks = Object.fromEntries(localeCodes.map(lang => [
+  lang, (primaryLocales as readonly string[]).includes(lang) ? originals[lang as PrimaryLocale] : localMethod(lang),
+])) as Record<LocaleCode, MethodologyPack>;
 
 export function getMethodologyPack(locale: MethodologyLocale): MethodologyPack {
   return methodologyPacks[locale];

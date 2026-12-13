@@ -1,3 +1,5 @@
+import { getRoutePath } from '../i18n/routes';
+import { journeyCopy } from '../i18n/journeys';
 import { localeCodes, getLocaleDefinition, type LocaleCode } from '../i18n/locales';
 
 /**
@@ -25,6 +27,15 @@ export const ENTITY_IDS = {
   europaPark: `${SITE_URL}/#europa-park`,
 } as const;
 
+// Existing guide byline and operator disclosure. No claims of independent review.
+export const author = { id: ENTITY_IDS.author, name: 'Mathias Graf', anchor: 'mathias-graf' };
+export function authorProfile(locale: LocaleCode, origin = SITE_URL, person = author) {
+  return {
+    '@type': 'Person', '@id': person.id, name: person.name, jobTitle: journeyCopy(locale).role,
+    url: new URL(getRoutePath('methodology', locale)! + '#' + person.anchor, origin).href,
+  };
+}
+
 export function buildEntityGraph(locale: LocaleCode, methodologyPath: string) {
   const localeTag = getLocaleDefinition(locale).bcp47;
 
@@ -38,9 +49,6 @@ export function buildEntityGraph(locale: LocaleCode, methodologyPath: string) {
         'Independent, non-commercial community project that monitors Europa-Park ResortPass availability and publishes attraction wait times, a crowd forecast and trip-planning guides.',
       sameAs: [REPO_URL],
       founder: { '@id': ENTITY_IDS.author },
-      // No advertising, no affiliate income, no tracking — stated in a form a
-      // machine can read, because it is the reason to trust the price pages.
-      nonprofitStatus: 'NonprofitType',
       knowsAbout: [
         'Europa-Park',
         'Europa-Park ResortPass',
@@ -50,13 +58,7 @@ export function buildEntityGraph(locale: LocaleCode, methodologyPath: string) {
       ],
       publishingPrinciples: `${SITE_URL}${methodologyPath}`,
     },
-    {
-      '@type': 'Person',
-      '@id': ENTITY_IDS.author,
-      name: 'Mathias Graf',
-      url: `${SITE_URL}${methodologyPath}`,
-      sameAs: [REPO_URL],
-    },
+    authorProfile(locale),
     {
       '@type': 'WebSite',
       '@id': ENTITY_IDS.website,

@@ -12,6 +12,7 @@ const planningTypesPath = new URL('../../content/planning-types.ts', import.meta
 const staySource = await Bun.file(stayPath).text();
 const restaurantSource = await Bun.file(restaurantPath).text();
 const resortPassSource = await Bun.file(resortPassPath).text();
+const passComparisonSource = await Bun.file(new URL('../../data/pass-comparison.ts', import.meta.url)).text();
 const visitSource = await Bun.file(visitPath).text();
 const costSource = await Bun.file(costPath).text();
 const familySource = await Bun.file(familyPath).text();
@@ -106,9 +107,12 @@ describe('planning tool Astro components', () => {
       'europa-park-one-day-adult-price-range-2026',
       'rulantica-day-adult-price-range-2026',
     ]) {
-      expect(resortPassSource).toContain(factId);
+      expect(passComparisonSource).toContain(factId);
     }
 
+    expect(resortPassSource).toContain('comparePasses(defaultPassSelection)');
+    expect(resortPassSource).toContain('comparePasses(selection, status, units)');
+    expect(resortPassSource).toContain('id="pass-calculator"');
     expect(resortPassSource).toContain('const defaultTotals =');
     expect(resortPassSource).toContain('{euro(defaultTotals.tickets)}');
     expect(resortPassSource).toContain('aria-live="polite"');

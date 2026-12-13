@@ -56,7 +56,10 @@ const languageFallbackCopy = {
 const englishBadge = (fallback: boolean) => fallback ? 'EN' : undefined;
 const withFallbackAria = (label: string, fallback: boolean) => fallback ? `${label} — English` : label;
 
-const newsLabel = lang === 'fr' ? 'Actualités' : lang === 'it' ? 'Novità' : 'News';
+const newsLabel = {
+  de:'News', en:'News', fr:'Actualités', it:'Novità', nl:'Nieuws', es:'Noticias', sv:'Nyheter', ro:'Noutăți',
+  cs:'Novinky', pl:'Aktualności', tr:'Haberler', da:'Nyt', el:'Νέα', pt:'Notícias', nb:'Nyheter', he:'חדשות', hu:'Hírek',
+}[lang];
 const primaryItems = [
   {
     href: coreRoutes.waitTimes.href,

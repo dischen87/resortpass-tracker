@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const csPlanning = {
@@ -348,7 +349,7 @@ export const csPlanning = {
         },
         {
           "question": "Kolik stojí ResortPass?",
-          "answer": "Podle poslední oficiální kontroly stojí Silver 325 eur pro dospělé a 275 eur pro děti a seniory; Gold stojí 495 eur, respektive 430 eur."
+          "answer": `Podle poslední oficiální kontroly stojí Silver ${passPrices.silverAdult} eur pro dospělé a ${passPrices.silverReduced} eur pro děti a seniory; Gold stojí ${passPrices.goldAdult} eur, respektive ${passPrices.goldReduced} eur.`
         },
         {
           "question": "Je tracker propojený s Europa-Park?",
@@ -392,7 +393,7 @@ export const csPlanning = {
         },
         {
           "question": "Od kolika návštěv se průkaz vyplatí?",
-          "answer": "Záleží na skutečných datech, cenách jednodenních vstupenek a dalších využívaných výhodách. Poskytnout jediné číslo by bylo zavádějící."
+          "answer": `Při jednodenních vstupenkách za ${passPrices.park.low} € je Silver (${passPrices.silverAdult} €) levnější od návštěvy č. ${passExample.thresholds.silver} v povolených dnech. Gold (${passPrices.goldAdult} €) je levnější od návštěvy č. ${passExample.thresholds.gold}. Výpočet platí pro rok bez Rulantica, pokud je permanentka v prodeji a termíny lze rezervovat.`
         }
       ]
     },
@@ -401,18 +402,18 @@ export const csPlanning = {
       "description": "Aktuální ceny ResortPass pro dospělé, děti a seniory ve srovnání s jednodenními vstupenkami Europa-Park podle data.",
       "eyebrow": "Ceny 2026",
       "heading": "Kolik stojí ResortPass, Silver a Gold?",
-      "answer": "Poslední oficiální kontrola: Silver stojí 325 eur pro dospělé a 275 eur pro děti a seniory; Gold stojí 495 eur, respektive 430 eur. Aktuální stav prodeje ověř v trackeru v reálném čase a v oficiálním obchodě s lístky.",
+      "answer": `Poslední oficiální kontrola: Silver stojí ${passPrices.silverAdult} eur pro dospělé a ${passPrices.silverReduced} eur pro děti a seniory; Gold stojí ${passPrices.goldAdult} eur, respektive ${passPrices.goldReduced} eur. Aktuální stav prodeje ověř v trackeru v reálném čase a v oficiálním obchodě s lístky.`,
       "sectionTitle": "Zvaž cenu spolu s využitím",
       "sectionIntro": "Denní vstupenky mají cenové rozpětí podle data. Proto se roční vstupenka nevyplatí od univerzální částky, ale podle tvých skutečných dat.",
       "points": [
         {
           "title": "Silver",
-          "text": "325 eur pro dospělé; 275 eur pro děti od 4 do 11 let a osoby ve věku 60 a více let. Vezměte v úvahu datum primárního zdroje.",
+          "text": `${passPrices.silverAdult} eur pro dospělé; ${passPrices.silverReduced} eur pro děti od 4 do 11 let a osoby ve věku 60 a více let. Vezměte v úvahu datum primárního zdroje.`,
           "icon": "tabler:circle-letter-s"
         },
         {
           "title": "Gold",
-          "text": "495 eur pro dospělé; 430 eur pro děti a seniory, s dalšími výhodami jako dva dny Rulantica.",
+          "text": `${passPrices.goldAdult} eur pro dospělé; ${passPrices.goldReduced} eur pro děti a seniory, s dalšími výhodami jako dva dny Rulantica.`,
           "icon": "tabler:circle-letter-g"
         },
         {
@@ -441,9 +442,9 @@ export const csPlanning = {
       "description": "Jak fungují rezervace s ResortPass: registrace dne návštěvy, kapacita, hotelová rezervace a platná pravidla portálu.",
       "eyebrow": "Rezervace",
       "heading": "Potřebujete rezervovat svou návštěvu s ResortPass?",
-      "answer": "Konkrétní rezervace závisí na průkazu, dni návštěvy a možných kapacitách. Portál ResortPass a oficiální často kladené dotazy jsou referencí; rezervace hotelu automaticky nenahrazuje všechny potřebné kroky ve všech případech.",
+      "answer": 'Ano. Jednodenní návštěvníci rezervují každou návštěvu Europa-Park předem na portálu ResortPass. Najednou lze podle kapacity rezervovat až 5 termínů.',
       "sectionTitle": "Zkontrolujte tři věci před odchodem",
-      "sectionIntro": "Mít platný průkaz, vybrat povolený den a mít rezervaci, když je povinná, jsou odlišné požadavky.",
+      "sectionIntro": 'ResortPass platí jeden rok. Nová permanentka musí začít platit do 14 dnů od nákupu.',
       "points": [
         {
           "title": "Otevřete portál průkazu",
@@ -463,16 +464,16 @@ export const csPlanning = {
       ],
       "faqs": [
         {
-          "question": "Musím rezervovat každou návštěvu?",
-          "answer": "Pro všechny typy průkazů a období nelze poskytnout obecnou odpověď. Před každou návštěvou zkontrolujte aktuální pravidla na portálu ResortPass."
+          "question": 'Mohu změnit nebo zrušit jednodenní rezervaci s ResortPass?',
+          "answer": 'Ano. Nevyužité termíny zrušte online. Pro změnu data zrušte bezplatnou rezervaci v obchodě a podle dostupnosti rezervujte nový termín.'
         },
         {
           "question": "Zahrnuje rezervace hotelu automaticky rezervaci parku?",
-          "answer": "Oficiální často kladené otázky popisují speciální pravidla pro hosty. Nespoléhejte se na domněnku: porovnejte svou konkrétní rezervaci na portálu."
+          "answer": 'S platnou permanentkou za vás tematické hotely Europa-Park a Silver Lake City zajistí vstup v otevírací dny během pobytu, i ve dnech vyloučených pro Silver.'
         },
         {
           "question": "Co se stane, pokud se kapacita vyčerpá?",
-          "answer": "Platí aktuální pravidla provozovatele. Tracker dostupnosti kontroluje prodej, nikoli kapacitu jednotlivých dnů návštěvy na osobním portálu."
+          "answer": 'Je-li termín plný, vyberte jiný den nebo portál později zkontrolujte. Zrušením rezervace se mohou uvolnit místa.'
         }
       ]
     },
@@ -512,7 +513,7 @@ export const csPlanning = {
         },
         {
           "question": "Je třeba rezervovat zahrnuté dny?",
-          "answer": "Podívejte se na platná pravidla rezervace na portálu ResortPass. Rulantica má omezený denní počet míst."
+          "answer": 'Ano, i ubytovaní hosté si musí obě osobní návštěvy Rulantica rezervovat předem na portálu ResortPass. Jejich platnost končí s Gold.'
         }
       ]
     }
@@ -1059,7 +1060,19 @@ export const csPlanning = {
     "flexibility": "Profil plánování",
     "flexibilitySilver": "Pro data, která můžete plánovat s předstihem",
     "flexibilityGold": "Pro častější nebo spontánní návštěvy",
-    "calculatorTitle": "Jednoduché srovnání nákladů pro dospělé",
+    adults: 'Dospělí (12–59 let)',
+    silverDays: 'Platí Silver ve všech vybraných termínech?',
+    unverified: 'Zatím neověřeno',
+    yes: 'Ano',
+    no: 'Ne',
+    invalid: 'Neplatný údaj. Opravte označené pole.',
+    threshold: 'Levnější než samostatné jednodenní vstupenky od návštěvy č.',
+    difference: 'Rozdíl oproti další vhodné ceně',
+    noOffer: 'Prodej vhodné permanentky není potvrzen. Zkontrolujte termíny v obchodě.',
+    checkSilver: 'Ověřit dny Silver',
+    example: 'Příklad pro 1 osobu s jednodenními vstupenkami',
+    resetField: 'Zkontrolujte výběr v odkazu. Ukázková hodnota byla obnovena pro',
+    "calculatorTitle": 'Jednodenní vstupenky, nebo roční permanentka?',
     "calculatorIntro": "Porovnejte poslední doložené ceny vstupenek s počtem jednodenních návštěv Europa-Park a Rulantica, které si zvolíte.",
     "visitsLabel": "Návštěvy Europa-Park",
     "rulanticaVisitsLabel": "Jednodenní návštěvy Rulantica",
@@ -1071,7 +1084,7 @@ export const csPlanning = {
     "silverCost": "Silver plus vstupenky do Rulantica",
     "goldCost": "Gold se zahrnutými dvěma dny Rulantica",
     "lowestCost": "Vypočtená minimální částka",
-    "estimateDisclaimer": "Orientace pro dospělou osobu, bez záruky nákupu ani dostupnosti. Vyloučené dny, rezervace, slevy, cesta a nevyužité služby mohou změnit rozhodnutí.",
+    "estimateDisclaimer": 'Odhad pro celou skupinu se stejným počtem jednotlivých návštěv během roku platnosti. Bez parkování, vícedenních tarifů a slev. Rezervace je povinná. Ceny ani volná místa na konkrétní dny nejsou známy.',
     "linksTitle": "Najděte přímou odpověď na další otázku",
     "compareLink": "Porovnat Silver a Gold",
     "pricesLink": "Zjistit ceny ResortPass",

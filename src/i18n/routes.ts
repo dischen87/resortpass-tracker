@@ -137,42 +137,23 @@ export const routeRegistry = {
       hu: '/hu/jogi-nyilatkozat-es-adatvedelem/',
     },
   },
-  /**
-   * How the site knows what it publishes.
-   *
-   * "Where does this come from?" had no citable answer anywhere on the site —
-   * no author, no method, no correction log — while the whole value of a
-   * tracker is that its numbers can be trusted. Published in the five primary
-   * languages only, per the tiering rule: a methodology page that goes stale
-   * in twelve languages would undermine exactly what it exists to establish.
-   */
   methodology: {
     indexable: true,
-    paths: {
-      de: '/methodik/',
-      en: '/en/methodology/',
-      fr: '/fr/methodologie/',
-      nl: '/nl/methodiek/',
-      it: '/it/metodologia/',
-    },
+    paths: localizedGuidePaths({
+      de: 'methodik', en: 'methodology', fr: 'methodologie', nl: 'methodiek', it: 'metodologia',
+      es: 'metodologia', sv: 'metod', ro: 'metodologie', cs: 'metodika', pl: 'metodyka',
+      tr: 'yontem', da: 'metode', el: 'methodologia', pt: 'metodologia', nb: 'metode',
+      he: 'שיטת-העבודה', hu: 'modszertan',
+    }),
   },
-  /**
-   * Opening hours — a stable search cluster of its own.
-   *
-   * "When is Europa-Park open" is asked independently of crowd levels and wait
-   * times, and had no route answering it; the data was already being fetched
-   * for the crowd calendar and simply not surfaced under its own heading.
-   * Five languages, per the tiering rule.
-   */
   openingHours: {
     indexable: true,
-    paths: {
-      de: '/oeffnungszeiten/',
-      en: '/en/opening-hours/',
-      fr: '/fr/horaires-douverture/',
-      nl: '/nl/openingstijden/',
-      it: '/it/orari-di-apertura/',
-    },
+    paths: localizedGuidePaths({
+      de: 'oeffnungszeiten', en: 'opening-hours', fr: 'horaires-douverture', nl: 'openingstijden', it: 'orari-di-apertura',
+      es: 'horarios-de-apertura', sv: 'oppettider', ro: 'program-de-functionare', cs: 'oteviraci-doba', pl: 'godziny-otwarcia',
+      tr: 'acilis-saatleri', da: 'aabningstider', el: 'ores-leitourgias', pt: 'horario-de-abertura', nb: 'apningstider',
+      he: 'שעות-פתיחה', hu: 'nyitvatartas',
+    }),
   },
   confirm: {
     indexable: false,

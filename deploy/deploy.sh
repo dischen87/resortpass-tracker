@@ -59,6 +59,12 @@ if [ -d "$previous/www" ]; then
 else
   source="$previous" # backups made by the older deploy script
 fi
+for unit in resortpass-status resortpass-editorial; do
+  if systemctl is-active --quiet "$unit.timer"; then
+    systemctl disable --now "$unit.timer"
+    systemctl stop "$unit.service"
+  fi
+done
 rsync -a --delete --exclude 'api/status.json' --exclude 'api/history-stats.json' "$source/" "$root/"
 if [ -f "$previous/resortpass.caddy" ]; then
   cp "$previous/resortpass.caddy" "$fragment"
@@ -69,6 +75,11 @@ if [ -f "$previous/api-image.txt" ]; then
   docker tag "$(cat "$previous/api-image.txt")" "$(cat "$previous/api-image-name.txt")"
   cd "$project"
   docker compose up -d --no-deps --no-build resortpass-api
+fi
+if [ -d "$previous/timers" ]; then
+  install -m 644 "$previous"/timers/* /etc/systemd/system/
+  systemctl daemon-reload
+  for file in "$previous"/timers/*.timer; do systemctl enable --now "$(basename "$file")"; done
 fi
 echo "Restored $previous"
 REMOTE
@@ -108,6 +119,12 @@ pending="$backups/.pending-$stamp"
 mkdir -p "$pending/www"
 rsync -a "$root/" "$pending/www/"
 cp "$fragment" "$pending/resortpass.caddy"
+for unit in resortpass-status resortpass-editorial; do
+  if systemctl is-active --quiet "$unit.timer"; then
+    mkdir -p "$pending/timers"
+    cp /etc/systemd/system/"$unit".{timer,service} "$pending/timers/"
+  fi
+done
 if [ "$with_api" == '1' ]; then
   cd "$project"
   git diff --quiet && git diff --cached --quiet || { echo 'Remote tracked WIP found'; exit 1; }
@@ -122,6 +139,9 @@ if [ "$with_api" == '1' ]; then
   [ "$(git rev-parse HEAD)" = "$revision" ] || { echo 'Remote revision differs from requested release'; exit 1; }
   # Build before replacing static files or restarting the working container.
   docker compose build resortpass-api
+fi
+if systemctl is-active --quiet resortpass-status.timer; then
+  systemctl stop resortpass-status.timer resortpass-status.service
 fi
 REMOTE
 
@@ -159,4 +179,15 @@ log "Live verification against $SITE"
 if ! DEPLOY_EXPECTED_REVISION="$REVISION" DEPLOY_VERIFY_MCP="$WITH_API" bun scripts/verify-live.ts "$SITE"; then
   die 'live verification failed; latest backup is available with --rollback'
 fi
+ssh "$REMOTE" bash -s -- "$REMOTE_PROJECT" "$WITH_API" "$BACKUP_ROOT/$STAMP" <<'REMOTE'
+set -Eeuo pipefail
+cd "$1"
+if [ "$2" == 1 ]; then
+  install -m 644 systemd/resortpass-{status,editorial}.{service,timer} /etc/systemd/system/
+  systemctl daemon-reload
+  systemctl enable --now resortpass-status.timer resortpass-editorial.timer
+elif [ -f "$3/timers/resortpass-status.timer" ]; then
+  systemctl start resortpass-status.timer
+fi
+REMOTE
 log "Deployed $STAMP ($REVISION)"

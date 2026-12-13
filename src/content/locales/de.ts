@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const dePlanning: PlanningLocalePack = {
@@ -397,7 +398,7 @@ export const dePlanning: PlanningLocalePack = {
         {
           question: 'Was kostet der ResortPass?',
           answer:
-            'Nach dem zuletzt offiziell geprüften Stand kostet Silver 325 Euro für Erwachsene und 275 Euro für Kinder/Senioren; Gold 495 beziehungsweise 430 Euro.',
+            `Nach dem zuletzt offiziell geprüften Stand kostet Silver ${passPrices.silverAdult} Euro für Erwachsene und ${passPrices.silverReduced} Euro für Kinder/Senioren; Gold ${passPrices.goldAdult} beziehungsweise ${passPrices.goldReduced} Euro.`,
         },
         {
           question: 'Ist der Tracker mit Europa-Park verbunden?',
@@ -448,7 +449,7 @@ export const dePlanning: PlanningLocalePack = {
         {
           question: 'Ab wie vielen Besuchen lohnt sich ein Pass?',
           answer:
-            'Das hängt von den tatsächlichen Besuchsdaten, Tageskartenpreisen und genutzten Zusatzleistungen ab. Eine pauschale Besuchszahl wäre irreführend.',
+            `Bei einzelnen Tageskarten zu je ${passPrices.park.low} € ist Silver (${passPrices.silverAdult} €) ab Besuch ${passExample.thresholds.silver} günstiger, sofern die Tage zugelassen sind. Gold (${passPrices.goldAdult} €) schlägt die Tageskarten ab Besuch ${passExample.thresholds.gold}. Das gilt ohne Rulantica in einem Passjahr, vorausgesetzt der Pass ist erhältlich und die Termine sind reservierbar.`,
         },
       ],
     },
@@ -459,19 +460,19 @@ export const dePlanning: PlanningLocalePack = {
       eyebrow: 'Preise 2026',
       heading: 'Was kosten ResortPass Silver und Gold?',
       answer:
-        'Zuletzt offiziell geprüft: Silver 325 Euro für Erwachsene und 275 Euro für Kinder/Senioren; Gold 495 beziehungsweise 430 Euro. Den aktuellen Verkaufsstatus findest du im Live-Tracker und im offiziellen Ticketshop.',
+        `Zuletzt offiziell geprüft: Silver ${passPrices.silverAdult} Euro für Erwachsene und ${passPrices.silverReduced} Euro für Kinder/Senioren; Gold ${passPrices.goldAdult} beziehungsweise ${passPrices.goldReduced} Euro. Den aktuellen Verkaufsstatus findest du im Live-Tracker und im offiziellen Ticketshop.`,
       sectionTitle: 'Preis nur zusammen mit Nutzung bewerten',
       sectionIntro:
         'Tageskarten haben datumsabhängige Preisspannen. Eine Jahreskarte lohnt sich deshalb nicht ab einer universellen Zahl, sondern anhand deiner tatsächlichen Termine.',
       points: [
         {
           title: 'Silver',
-          text: '325 Euro Erwachsene; 275 Euro Kinder von 4–11 Jahren und Senioren ab 60 Jahren – Stand der Primärquelle beachten.',
+          text: `${passPrices.silverAdult} Euro Erwachsene; ${passPrices.silverReduced} Euro Kinder von 4–11 Jahren und Senioren ab 60 Jahren – Stand der Primärquelle beachten.`,
           icon: 'tabler:circle-letter-s',
         },
         {
           title: 'Gold',
-          text: '495 Euro Erwachsene; 430 Euro Kinder und Senioren, inklusive zusätzlicher Leistungen wie zwei Rulantica-Tagen.',
+          text: `${passPrices.goldAdult} Euro Erwachsene; ${passPrices.goldReduced} Euro Kinder und Senioren, inklusive zusätzlicher Leistungen wie zwei Rulantica-Tagen.`,
           icon: 'tabler:circle-letter-g',
         },
         {
@@ -505,10 +506,10 @@ export const dePlanning: PlanningLocalePack = {
       eyebrow: 'Reservierung',
       heading: 'Musst du deinen Besuch mit ResortPass reservieren?',
       answer:
-        'Die konkrete Reservierung hängt vom Pass, Besuchstag und möglichen Kontingenten ab. Maßgeblich sind das ResortPass-Portal und die offiziellen FAQ; eine Hotelbuchung ersetzt nicht in jedem Fall automatisch jeden notwendigen Schritt.',
+        'Ja. Als Tagesgast reservierst du jeden Europa-Park-Besuch vorab im ResortPass-Portal. Bis zu 5 Termine sind gleichzeitig möglich, solange Plätze frei sind.',
       sectionTitle: 'Vor der Anreise drei Dinge prüfen',
       sectionIntro:
-        'Ein gültiger Pass, ein zulässiger Besuchstag und eine gegebenenfalls erforderliche Reservierung sind getrennte Bedingungen.',
+        'Der ResortPass gilt ein Jahr. Bei Neukauf muss der Beginn innerhalb der nächsten 14 Tage liegen.',
       points: [
         {
           title: 'Pass-Portal öffnen',
@@ -528,19 +529,19 @@ export const dePlanning: PlanningLocalePack = {
       ],
       faqs: [
         {
-          question: 'Brauche ich für jeden Besuch eine Reservierung?',
+          question: 'Kann ich eine ResortPass-Tagesreservierung ändern oder stornieren?',
           answer:
-            'Das lässt sich nicht pauschal für alle Passarten und Zeiträume beantworten. Prüfe die aktuelle Regel im ResortPass-Portal vor jedem Besuch.',
+            'Ja. Ungenutzte Termine musst du online stornieren. Für einen Wechsel stornierst du die kostenlose Tagesreservierung im Ticketshop und buchst den neuen Termin nach Verfügbarkeit.',
         },
         {
           question: 'Ist eine Hotelbuchung automatisch eine Parkreservierung?',
           answer:
-            'Die offizielle FAQ beschreibt Sonderregeln für Übernachtungsgäste. Verlasse dich nicht auf eine Annahme, sondern gleiche die konkrete Buchung im Portal ab.',
+            'Bei einem Aufenthalt in den Europa-Park-Erlebnishotels oder der Silver Lake City reserviert das Resort den Parkbesuch für die Öffnungstage während des Aufenthalts mit gültigem Pass. Das gilt auch an Silver-Ausschlusstagen.',
         },
         {
           question: 'Was passiert bei ausgeschöpftem Kontingent?',
           answer:
-            'Die aktuelle Betreiberregel ist maßgeblich. Der Verfügbarkeitstracker überwacht den Verkauf, nicht individuelle Besuchstagskontingente im persönlichen Portal.',
+            'Ist der Tag ausgebucht, wähle ein anderes Datum oder prüfe das Portal später erneut. Durch Stornierungen können Plätze frei werden.',
         },
       ],
     },
@@ -586,7 +587,7 @@ export const dePlanning: PlanningLocalePack = {
         {
           question: 'Müssen die enthaltenen Tage reserviert werden?',
           answer:
-            'Prüfe die jeweils aktuelle Reservierungsregel im ResortPass-Portal. Rulantica hat begrenzte Tageskontingente.',
+            'Ja, auch Übernachtungsgäste reservieren die beiden persönlichen Rulantica-Tage vorab im ResortPass-Portal. Sie verfallen mit dem Gold-Pass.',
         },
       ],
     },
@@ -1108,7 +1109,19 @@ export const dePlanning: PlanningLocalePack = {
     flexibility: 'Planungsprofil',
     flexibilitySilver: 'Für früh planbare Termine',
     flexibilityGold: 'Für häufigere oder spontanere Besuche',
-    calculatorTitle: 'Einfacher Erwachsenen-Kostenvergleich',
+    adults: 'Erwachsene (12–59)',
+    silverDays: 'Sind alle Termine für Silver freigegeben?',
+    unverified: 'Noch ungeprüft',
+    yes: 'Ja',
+    no: 'Nein',
+    invalid: 'Ungültige Eingabe. Bitte korrigiere das markierte Feld.',
+    threshold: 'Günstiger als einzelne Tageskarten ab Besuch Nr.',
+    difference: 'Abstand zum nächsten passenden Preis',
+    noOffer: 'Kein passender Pass mit bestätigtem Verkauf. Prüfe die Termine im Shop.',
+    checkSilver: 'Tage für Silver prüfen',
+    example: 'Beispiel mit 1 Person und einzelnen Tageskarten',
+    resetField: 'Prüfe die Auswahl aus dem Link. Hier gilt wieder der Beispielwert für',
+    calculatorTitle: 'Tageskarten oder Jahrespass?',
     calculatorIntro:
       'Vergleiche die zuletzt belegten Passpreise mit einer selbst gewählten Zahl an Europa-Park- und Rulantica-Tagesbesuchen.',
     visitsLabel: 'Europa-Park-Besuche',
@@ -1122,7 +1135,7 @@ export const dePlanning: PlanningLocalePack = {
     goldCost: 'Gold mit zwei enthaltenen Rulantica-Tagen',
     lowestCost: 'Rechnerisch niedrigster Betrag',
     estimateDisclaimer:
-      'Orientierung für eine erwachsene Person, keine Kauf- oder Verfügbarkeitsgarantie. Ausschlusstage, Reservierungen, Ermäßigungen, Anreise und ungenutzte Leistungen können die Entscheidung verändern.',
+      'Schätzung für alle Personen bei gleicher Zahl einzelner Besuche in einem Passjahr. Ohne Parken, Mehrtagestarife oder Rabatte. Jeder Besuch muss reserviert werden. Tagespreis und freie Plätze sind unbekannt.',
     linksTitle: 'Die nächste Frage direkt klären',
     compareLink: 'Silver oder Gold vergleichen',
     pricesLink: 'ResortPass-Preise prüfen',

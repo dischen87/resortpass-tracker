@@ -28,6 +28,9 @@ www.resortpass-europapark.ch {
 
 	root * /srv/www
 
+	@private path /confirm* /unsubscribe* /community/neu* /*/confirm* /*/unsubscribe* /*/community/neu*
+	header @private Cache-Control "no-store"
+	header @private >Referrer-Policy "no-referrer"
 	handle /api/* {
 		reverse_proxy resortpass-api:3000
 	}
@@ -51,6 +54,11 @@ www.resortpass-europapark.ch {
 	# Astro builds directories with trailing slashes; send the other spellings
 	# to the canonical form instead of serving the same page at several URLs.
 	@explicitIndex path_regexp explicit_index ^(.*/)index\.html$
+	@explicitIndexWithQuery {
+		path_regexp explicit_index_query ^(.*/)index\.html$
+		expression `{query} != ""`
+	}
+	redir @explicitIndexWithQuery {re.explicit_index_query.1}?{query} 308
 	redir @explicitIndex {re.explicit_index.1} 308
 
 	# Split by query on purpose, because `redir` replaces the whole URI and the
@@ -138,6 +146,16 @@ www.resortpass-europapark.ch {
 	encode zstd gzip
 
 	log {
+		format filter {
+			wrap json
+			fields {
+				request>uri query {
+					delete token
+					delete email
+				}
+				request>headers>Referer delete
+			}
+		}
 		output file /var/log/caddy/resortpass-access.log {
 			roll_size 10MiB
 			roll_keep 3

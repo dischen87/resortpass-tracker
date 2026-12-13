@@ -240,14 +240,14 @@ async function checkMcp() {
   const client = new Client({ name: 'resortpass-release-check', version: '1.1.0' });
   try {
     await client.connect(new StreamableHTTPClientTransport(new URL(`${BASE}/api/mcp`), {
-      requestInit: { signal: AbortSignal.timeout(15_000) },
+      requestInit: { headers:{ 'X-ResortPass-Test':'1' }, signal: AbortSignal.timeout(15_000) },
     }));
     const { tools } = await client.listTools();
-    const expected = ['get_status', 'find_guide', 'plan_visit'];
-    record('MCP exposes exactly three read-only tools', tools.length === 3 && expected.every((name) =>
+    const expected = ['compare_passes', 'get_status', 'find_guide', 'plan_visit'];
+    record('MCP exposes exactly four read-only tools', tools.length === expected.length && expected.every((name) =>
       tools.some((tool) => tool.name === name && tool.annotations?.readOnlyHint === true && tool.annotations?.destructiveHint === false)),
       tools.map((tool) => tool.name).join(', '));
-    record('MCP publishes structured response schemas', tools.length === 3 && tools.every((tool) =>
+    record('MCP publishes structured response schemas', tools.length === expected.length && tools.every((tool) =>
       tool.outputSchema?.type === 'object' && Boolean(tool.outputSchema.properties)), 'object schema for every tool');
     const status = await client.callTool({ name: 'get_status', arguments: { language: 'de' } });
     const result = status.structuredContent as { silver?: { state?: string }; gold?: { state?: string } } | undefined;
@@ -255,11 +255,14 @@ async function checkMcp() {
       `silver ${result?.silver?.state}; gold ${result?.gold?.state}`);
     const guide = await client.callTool({ name: 'find_guide', arguments: { language: 'de', topic: 'visitPlanner' } });
     record('MCP guide lookup succeeds', !guide.isError && Boolean(guide.structuredContent), 'own editorial guide');
+    const comparison = await client.callTool({name:'compare_passes',arguments:{language:'fr',adults:2,visits:5,rulantica:0,scenario:'low'}});
+    const price = comparison.structuredContent as {action_url:string,pricing:{total:number|null}};
+    record('MCP hands off estimates with selected adults and no live quote', !comparison.isError && price.pricing.total === null && new URL(price.action_url).searchParams.get('adults') === '2', price?.action_url);
     const plan = await client.callTool({ name: 'plan_visit', arguments: {
-      language: 'de', date: '2026-12-31', days: 1, crowd: 'high', includesRulantica: true,
+      language: 'de', date: '2098-12-31', days: 1, crowd: 'high', includesRulantica: true,
     } });
     const outline = plan.structuredContent as { recommendedDays?: number; dates?: { endExclusive?: string } } | undefined;
-    record('MCP plan handles recommended duration and year boundary', !plan.isError && outline?.recommendedDays === 3 && outline.dates?.endExclusive === '2027-01-03',
+    record('MCP plan handles recommended duration and year boundary', !plan.isError && outline?.recommendedDays === 3 && outline.dates?.endExclusive === '2099-01-03',
       'three-day outline ending exclusively on January 3');
   } finally {
     await client.close();

@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const plPlanning = {
@@ -348,7 +349,7 @@ export const plPlanning = {
         },
         {
           "question": "Ile kosztuje ResortPass?",
-          "answer": "Według ostatniej oficjalnej weryfikacji Silver kosztuje 325 euro dla dorosłych i 275 euro dla dzieci oraz seniorów; Gold kosztuje odpowiednio 495 i 430 euro."
+          "answer": `Według ostatniej oficjalnej weryfikacji Silver kosztuje ${passPrices.silverAdult} euro dla dorosłych i ${passPrices.silverReduced} euro dla dzieci oraz seniorów; Gold kosztuje odpowiednio ${passPrices.goldAdult} i ${passPrices.goldReduced} euro.`
         },
         {
           "question": "Czy tracker jest powiązany z Europa-Park?",
@@ -392,7 +393,7 @@ export const plPlanning = {
         },
         {
           "question": "Od ilu wizyt opłaca się karnet?",
-          "answer": "Zależy od rzeczywistych dat, cen biletów jednodniowych i dodatkowych korzyści, z których korzystasz. Podanie jednej liczby byłoby mylące."
+          "answer": `Przy osobnych biletach po ${passPrices.park.low} € dziennie Silver (${passPrices.silverAdult} €) jest tańszy od wizyty nr ${passExample.thresholds.silver} w dozwolone dni. Gold (${passPrices.goldAdult} €) jest tańszy od wizyty nr ${passExample.thresholds.gold}. Obliczenia dotyczą roku bez Rulantica, jeśli karnet jest w sprzedaży i można zarezerwować terminy.`
         }
       ]
     },
@@ -401,18 +402,18 @@ export const plPlanning = {
       "description": "Aktualne ceny ResortPass dla dorosłych, dzieci i seniorów, w porównaniu z biletami jednodniowymi Europa-Park w zależności od daty.",
       "eyebrow": "Ceny 2026",
       "heading": "Ile kosztują ResortPass, Silver i Gold?",
-      "answer": "Ostatnia oficjalna weryfikacja: Silver kosztuje 325 euro dla dorosłych i 275 euro dla dzieci oraz seniorów; Gold odpowiednio 495 i 430 euro. Aktualny status sprzedaży sprawdź w trackerze na żywo i w oficjalnym sklepie z biletami.",
+      "answer": `Ostatnia oficjalna weryfikacja: Silver kosztuje ${passPrices.silverAdult} euro dla dorosłych i ${passPrices.silverReduced} euro dla dzieci oraz seniorów; Gold odpowiednio ${passPrices.goldAdult} i ${passPrices.goldReduced} euro. Aktualny status sprzedaży sprawdź w trackerze na żywo i w oficjalnym sklepie z biletami.`,
       "sectionTitle": "Oceń cenę wraz z użyciem",
       "sectionIntro": "Bilety jednodniowe mają przedziały cenowe zależne od daty. Dlatego opłacalność rocznego karnetu nie zaczyna się od jednej uniwersalnej kwoty, lecz zależy od Twoich rzeczywistych terminów.",
       "points": [
         {
           "title": "Silver",
-          "text": "325 euro dla dorosłych; 275 euro dla dzieci w wieku od 4 do 11 lat oraz dla osób w wieku 60 lat i więcej. Weź pod uwagę datę źródła pierwotnego.",
+          "text": `${passPrices.silverAdult} euro dla dorosłych; ${passPrices.silverReduced} euro dla dzieci w wieku od 4 do 11 lat oraz dla osób w wieku 60 lat i więcej. Weź pod uwagę datę źródła pierwotnego.`,
           "icon": "tabler:circle-letter-s"
         },
         {
           "title": "Gold",
-          "text": "495 euro dla dorosłych; 430 euro dla dzieci i seniorów, z dodatkowymi korzyściami, takimi jak dwa dni Rulantica.",
+          "text": `${passPrices.goldAdult} euro dla dorosłych; ${passPrices.goldReduced} euro dla dzieci i seniorów, z dodatkowymi korzyściami, takimi jak dwa dni Rulantica.`,
           "icon": "tabler:circle-letter-g"
         },
         {
@@ -441,9 +442,9 @@ export const plPlanning = {
       "description": "Jak działają rezerwacje z ResortPass: rejestracja dnia wizyty, limity miejsc, rezerwacja hotelu i obowiązujące zasady portalu.",
       "eyebrow": "Rezerwacja",
       "heading": "Czy musisz zarezerwować wizytę z ResortPass?",
-      "answer": "Konkretna rezerwacja zależy od przepustki, dnia wizyty i dostępnych miejsc. Portal ResortPass oraz oficjalne sekcje często zadawanych pytań są punktem odniesienia; rezerwacja hotelu nie zastępuje automatycznie wszystkich potrzebnych kroków we wszystkich przypadkach.",
+      "answer": 'Tak. Goście jednodniowi rezerwują każdą wizytę w Europa-Park z wyprzedzeniem w portalu ResortPass. Można zarezerwować do 5 terminów jednocześnie, zależnie od dostępności.',
       "sectionTitle": "Sprawdź trzy rzeczy przed wyjściem",
-      "sectionIntro": "Posiadanie ważnej przepustki, wybór dozwolonego dnia i posiadanie rezerwacji, gdy jest obowiązkowa, to różne wymagania.",
+      "sectionIntro": 'ResortPass jest ważny rok. Nowy karnet musi zacząć obowiązywać w ciągu 14 dni od zakupu.',
       "points": [
         {
           "title": "Otwórz portal przepustki",
@@ -463,16 +464,16 @@ export const plPlanning = {
       ],
       "faqs": [
         {
-          "question": "Czy muszę rezerwować każdą wizytę?",
-          "answer": "Nie można udzielić ogólnej odpowiedzi dla wszystkich rodzajów przepustek i okresów. Sprawdź obowiązujące przepisy na portalu ResortPass przed każdą wizytą."
+          "question": 'Czy mogę zmienić lub anulować jednodniową rezerwację z ResortPass?',
+          "answer": 'Tak. Odwołaj niewykorzystane wizyty online. Aby zmienić datę, anuluj bezpłatną rezerwację w sklepie i zarezerwuj nowy dostępny termin.'
         },
         {
           "question": "Czy rezerwacja hotelu automatycznie obejmuje rezerwację parku?",
-          "answer": "Oficjalne często zadawane pytania opisują specjalne zasady dla gości. Nie opieraj się na przypuszczeniu: sprawdź swoją konkretną rezerwację na portalu."
+          "answer": 'Przy ważnym karnecie hotele tematyczne Europa-Park i Silver Lake City rezerwują wstęp w dni otwarcia podczas pobytu, także w dniach wyłączonych dla Silver.'
         },
         {
           "question": "Co się dzieje, jeśli zabraknie miejsc?",
-          "answer": "Obowiązują aktualne zasady operatora. Tracker dostępności sprawdza sprzedaż, a nie limity miejsc na poszczególne dni w portalu użytkownika."
+          "answer": 'Jeśli nie ma miejsc, wybierz inny dzień lub sprawdź portal później. Po anulowaniu rezerwacji miejsca mogą się zwolnić.'
         }
       ]
     },
@@ -512,7 +513,7 @@ export const plPlanning = {
         },
         {
           "question": "Czy trzeba rezerwować uwzględnione dni?",
-          "answer": "Sprawdź obowiązujące zasady rezerwacji na portalu ResortPass. Rulantica ma ograniczoną dzienną liczbę miejsc."
+          "answer": 'Tak, również goście z noclegiem muszą zarezerwować obie imienne wizyty w Rulantica z wyprzedzeniem w portalu ResortPass. Wygasają wraz z Gold.'
         }
       ]
     }
@@ -1059,7 +1060,19 @@ export const plPlanning = {
     "flexibility": "Profil planowania",
     "flexibilitySilver": "Na daty, które możesz zaplanować wcześniej",
     "flexibilityGold": "Na częstsze lub spontaniczne wizyty",
-    "calculatorTitle": "Proste porównanie kosztów dla dorosłych",
+    adults: 'Dorośli (12–59 lat)',
+    silverDays: 'Czy Silver obowiązuje we wszystkie wybrane dni?',
+    unverified: 'Jeszcze nie sprawdzono',
+    yes: 'Tak',
+    no: 'Nie',
+    invalid: 'Błędna wartość. Popraw zaznaczone pole.',
+    threshold: 'Taniej niż z osobnymi biletami jednodniowymi od wizyty nr',
+    difference: 'Różnica do kolejnej pasującej ceny',
+    noOffer: 'Nie potwierdzono sprzedaży odpowiedniego karnetu. Sprawdź terminy w sklepie.',
+    checkSilver: 'Sprawdź dni Silver',
+    example: 'Przykład dla 1 osoby z biletami jednodniowymi',
+    resetField: 'Sprawdź wybór z linku. Przywrócono przykładową wartość dla',
+    "calculatorTitle": 'Bilety jednodniowe czy karnet roczny?',
     "calculatorIntro": "Porównaj ostatnie udokumentowane ceny biletów z wybraną liczbą jednodniowych wizyt w Europa-Park i Rulantica.",
     "visitsLabel": "Wizyty w Europa-Park",
     "rulanticaVisitsLabel": "Jednodniowe wizyty w Rulantica",
@@ -1071,7 +1084,7 @@ export const plPlanning = {
     "silverCost": "Silver plus bilety na Rulantica",
     "goldCost": "Gold z dwoma dniami Rulantica wliczonymi",
     "lowestCost": "Obliczona minimalna kwota",
-    "estimateDisclaimer": "Wskazówki dla osoby dorosłej, bez gwarancji zakupu ani dostępności. Wykluczone dni, rezerwacje, rabaty, podróż i niewykorzystane świadczenia mogą zmienić decyzję.",
+    "estimateDisclaimer": 'Szacunek dla całej grupy przy tej samej liczbie osobnych wizyt w roku ważności. Bez parkingu, taryf wielodniowych i zniżek. Rezerwacja obowiązkowa. Ceny i dostępność na konkretne dni są nieznane.',
     "linksTitle": "Znajdź bezpośrednią odpowiedź na kolejne pytanie",
     "compareLink": "Porównaj Silver i Gold",
     "pricesLink": "Sprawdź ceny ResortPass",

@@ -1,0 +1,91 @@
+---
+import { alertVideo, alertVideoDate, alertVideoSeconds } from '../content/alert-video';
+import { SITE_URL } from '../data/entity-graph';
+import { getLocaleDefinition, type LocaleCode } from '../i18n/locales';
+import { journeyCopy } from '../i18n/journeys';
+import { getRoutePath } from '../i18n/routes';
+
+interface Props { lang: LocaleCode }
+
+const { lang } = Astro.props;
+const locale = getLocaleDefinition(lang);
+const { question, chapters, limit, action } = alertVideo(lang);
+const base = '/video/gold-' + locale.direction;
+const page = getRoutePath('home', lang)!;
+const checked = new Intl.DateTimeFormat(locale.bcp47, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(alertVideoDate));
+---
+
+<section class="alert-video section-shell" aria-labelledby="alert-video-title" id="alert-video">
+  <div>
+    <h2 id="alert-video-title">{question}</h2>
+    <ol id="alert-chapters">
+      {chapters.map(({ start, text }) => (
+        <li><bdi dir="ltr">0:{String(start).padStart(2, '0')}</bdi> <span>{text}</span></li>
+      ))}
+    </ol>
+    <p>{limit}</p>
+    <footer>
+      <a href={page + '?pass=gold#benachrichtigung'}>{action}</a>
+      <a href={getRoutePath('methodology', lang)!}>{journeyCopy(lang).method}</a>
+      <time datetime={alertVideoDate}>{checked}</time>
+    </footer>
+  </div>
+  <video controls playsinline preload="none" width="800" height="450" poster={base + '.png'}
+    aria-labelledby="alert-video-title" aria-describedby="alert-chapters">
+    <source src={base + '.mp4'} type="video/mp4" />
+    <track kind="captions" src={`/video/${lang}.vtt`} srclang={lang} label={locale.nativeName} default />
+    <a href={base + '.mp4'}>{question}</a>
+  </video>
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'VideoObject',
+  '@id': SITE_URL + page + '#alert-video',
+  name: question,
+  description: chapters.map(c => c.text).join(' ') + ' ' + limit,
+  transcript: chapters.map(c => c.text).join(' '),
+  inLanguage: locale.bcp47,
+  uploadDate: alertVideoDate,
+  duration: `PT${alertVideoSeconds}S`,
+  thumbnailUrl: SITE_URL + base + '.png',
+  contentUrl: SITE_URL + base + '.mp4',
+})} />
+
+<style>
+  .alert-video {
+    display: grid;
+    align-items: center;
+    gap: 1.5rem 2rem;
+    padding-block: clamp(2rem, 4vw, 3.5rem);
+    max-width: 66rem;
+    color: var(--color-text-primary);
+  }
+  h2 {
+    font-size: clamp(1.3rem, 2vw, 1.65rem);
+    font-weight: 750;
+    line-height: 1.18;
+    text-wrap: balance;
+  }
+  video {
+    width: 100%;
+    height: auto;
+    background: white;
+    border-radius: 1rem;
+    border: 1px solid var(--color-border-light);
+  }
+  ol, p {
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+    font-size: .9375rem;
+    margin-top: .8rem;
+  }
+  li { display: flex; gap: .75rem; align-items: baseline; margin-block: .28rem; }
+  bdi { color: var(--color-muted); font-variant-numeric: tabular-nums; font-size: .85rem; }
+  footer { display: flex; flex-wrap: wrap; align-items: center; column-gap: 1.25rem; margin-top: .25rem; }
+  a { display: inline-block; color: var(--color-accent); font-weight: 700; padding-block: .75rem; font-size: .9rem; text-decoration: underline; text-underline-offset: .2em; }
+  time { font-size: .8rem; color: var(--color-muted); }
+  @media (min-width: 50rem) {
+    .alert-video { grid-template-columns: 1.1fr 1fr; }
+  }
+</style>

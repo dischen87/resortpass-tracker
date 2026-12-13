@@ -45,7 +45,7 @@ const clientCopy = {
       </div>
 
       <div class="subscribe-card p-5 sm:p-7 lg:col-start-2 lg:row-span-2 lg:row-start-1 reveal">
-        <form id="subscribe-form" class="space-y-5">
+        <form id="subscribe-form" method="post" class="space-y-5">
           <div>
             <label for="email" class="mb-2 block text-sm font-bold text-text-primary">{tr('subscribe.email_label')}</label>
             <input
@@ -133,7 +133,9 @@ const clientCopy = {
 </script>
 
 <script>
-  import type { Lang } from '../i18n/locales';
+  import type { Lang } from '../i18n/translations';
+  import { parseAlert } from '../lib/handoff';
+  import { referralChannel } from '../lib/journey-events';
 
   const formLang = (window as any).__subscribeFormLang as Lang || 'de';
   const clientCopy = (window as any).__subscribeFormLangCopy as Record<string, string>;
@@ -224,6 +226,24 @@ const clientCopy = {
     confettiBurst();
   }
 
+  const pass = parseAlert(new URLSearchParams(location.search));
+  const silverBox = form.querySelector<HTMLInputElement>('[name="silver"]')!;
+  const goldBox = form.querySelector<HTMLInputElement>('[name="gold"]')!;
+  if (pass !== undefined) {
+    silverBox.checked = pass === 'silver' || pass === 'both';
+    goldBox.checked = pass === 'gold' || pass === 'both';
+    if (pass) document.dispatchEvent(new Event('selection-restored'));
+    else showMessage(tr('subscribe.select_one'), true);
+  }
+  form.addEventListener('change', event => {
+    if (event.target !== silverBox && event.target !== goldBox) return;
+    const url = new URL(location.href);
+    const choice = silverBox.checked ? goldBox.checked ? 'both' : 'silver' : goldBox.checked ? 'gold' : '';
+    if (choice) url.searchParams.set('pass',choice);
+    else url.searchParams.delete('pass');
+    history.replaceState(history.state, '', url);
+    msgEl.classList.add('hidden');
+  });
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = form.querySelector('button[type="submit"]') as HTMLButtonElement;
@@ -239,13 +259,14 @@ const clientCopy = {
       return;
     }
 
+    document.dispatchEvent(new Event('request-started'));
     setButtonLoading(btn, true);
 
     try {
       const res = await fetch('/api/subscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, notify_silver: silver, notify_gold: gold, lang: formLang }),
+        body: JSON.stringify({ email, notify_silver: silver, notify_gold: gold, lang: formLang, channel: referralChannel(location.search, document.referrer) }),
       });
 
       const data = await res.json();

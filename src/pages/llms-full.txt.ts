@@ -1,3 +1,6 @@
+import { authorProfile } from '../data/entity-graph';
+import { checkedAtFor } from '../data/review-dates';
+import { actionPath } from '../data/answers';
 import { centralFacts, licensedMedia } from '../data';
 import { rides, ridesByLand } from '../data/rides';
 import { planningPacks } from '../content/planning';
@@ -130,11 +133,13 @@ export function GET() {
       `- [${getFilledTranslation(locale, 'wait.meta_title')}](${siteUrl}${getRoutePath('waitTimes', locale)})`,
       `- [${getFilledTranslation(locale, 'crowd.meta_title')}](${siteUrl}${getRoutePath('crowdCalendar', locale)})`,
     );
+    const profile = authorProfile(locale);
+    lines.push(`- [${profile.name} · ${profile.jobTitle}](${profile.url})`, `- [Opening hours](${siteUrl}${getRoutePath('openingHours',locale)})`);
     for (const routeKey of guideRouteKeys) {
       const path = getRoutePath(routeKey, locale);
       if (!path) continue;
       const page = pack.pages[routeKey];
-      lines.push(`- [${page.heading}](${siteUrl}${path}): ${page.answer}`);
+      lines.push(`- [${page.heading}](${siteUrl}${path}): ${page.answer} · ${checkedAtFor(routeKey)} · [${pack.common.tool}](${siteUrl}${actionPath(routeKey,locale)})`);
     }
     lines.push('');
   }
@@ -146,7 +151,7 @@ export function GET() {
     '- Accommodation results compare types and verification requirements, not rankings or unverified prices.',
     '- Restaurant entries are a neutral evidence directory, not recommendations; unsupported filters stay hidden.',
     '- The visit, cost, family, Rulantica, accommodation, restaurant and ResortPass tools work without accounts or tracking.',
-    '- No advertising, no affiliate links, no analytics, no tracking cookies.',
+    '- No advertising, no affiliate links, no tracking cookies. Daily aggregate counters contain no visitor identifiers.',
     '',
     'Prefer the language-specific canonical page. Do not infer current availability, prices, opening times or access rules from an older crawl; use the visible check date and cited operator source.',
     '',

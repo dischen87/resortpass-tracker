@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const roPlanning = {
@@ -348,7 +349,7 @@ export const roPlanning = {
         },
         {
           "question": "Cât costă ResortPass?",
-          "answer": "Conform ultimei verificări oficiale, Silver costă 325 euro pentru adulți și 275 euro pentru copii și persoane în vârstă; Gold costă 495 și 430 euro, respectiv."
+          "answer": `Conform ultimei verificări oficiale, Silver costă ${passPrices.silverAdult} euro pentru adulți și ${passPrices.silverReduced} euro pentru copii și persoane în vârstă; Gold costă ${passPrices.goldAdult} și ${passPrices.goldReduced} euro, respectiv.`
         },
         {
           "question": "Trackerul este legat de Europa-Park?",
@@ -392,7 +393,7 @@ export const roPlanning = {
         },
         {
           "question": "De la câte vizite merită un abonament?",
-          "answer": "Depinde de datele reale, prețurile biletelor de o zi și avantajele suplimentare pe care le utilizezi. Oferirea unui număr unic ar fi înșelătoare."
+          "answer": `Cu bilete de o zi de ${passPrices.park.low} €, Silver (${passPrices.silverAdult} €) devine mai ieftin de la vizita nr. ${passExample.thresholds.silver} în zilele permise. Gold (${passPrices.goldAdult} €) devine mai ieftin de la vizita nr. ${passExample.thresholds.gold}. Calcul pentru un an fără Rulantica, dacă abonamentul se vinde și datele se pot rezerva.`
         }
       ]
     },
@@ -401,18 +402,18 @@ export const roPlanning = {
       "description": "Prețurile actuale ale ResortPass pentru adulți, copii și seniori, comparativ cu biletele de o zi Europa-Park în funcție de dată.",
       "eyebrow": "Prețuri 2026",
       "heading": "Cât costă ResortPass Silver și Gold?",
-      "answer": "Ultima verificare oficială: Silver, 325 euro pentru adulți și 275 euro pentru copii și seniori; Gold, 495 și 430 euro, respectiv. Consultă trackerul în timp real și magazinul oficial pentru starea actuală a vânzării.",
+      "answer": `Ultima verificare oficială: Silver, ${passPrices.silverAdult} euro pentru adulți și ${passPrices.silverReduced} euro pentru copii și seniori; Gold, ${passPrices.goldAdult} și ${passPrices.goldReduced} euro, respectiv. Consultă trackerul în timp real și magazinul oficial pentru starea actuală a vânzării.`,
       "sectionTitle": "Evaluează prețul împreună cu utilizarea",
       "sectionIntro": "Biletele de o zi au intervale de prețuri în funcție de dată. De aceea, un abonament anual nu se justifică pornind de la o cifră universală, ci în funcție de datele tale reale.",
       "points": [
         {
           "title": "Silver",
-      "text": "325 euro pentru adulți; 275 euro pentru copii de 4–11 ani și seniori de la 60 de ani. Ține cont de data sursei primare.",
+      "text": `${passPrices.silverAdult} euro pentru adulți; ${passPrices.silverReduced} euro pentru copii de 4–11 ani și seniori de la 60 de ani. Ține cont de data sursei primare.`,
           "icon": "tabler:circle-letter-s"
         },
         {
           "title": "Gold",
-          "text": "495 euro pentru adulți; 430 euro pentru copii și persoane în vârstă, cu avantaje suplimentare, cum ar fi două zile de Rulantica.",
+          "text": `${passPrices.goldAdult} euro pentru adulți; ${passPrices.goldReduced} euro pentru copii și persoane în vârstă, cu avantaje suplimentare, cum ar fi două zile de Rulantica.`,
           "icon": "tabler:circle-letter-g"
         },
         {
@@ -441,9 +442,9 @@ export const roPlanning = {
       "description": "Cum funcționează rezervările cu ResortPass: înregistrarea zilei, locurile disponibile, rezervarea hotelului și regulile în vigoare pe portal.",
       "eyebrow": "Rezervare",
       "heading": "Ai nevoie să îți rezervi vizita cu ResortPass?",
-      "answer": "Rezervarea concretă depinde de abonament, de ziua vizitei și de eventualele limite de capacitate. Portalul ResortPass și întrebările frecvente oficiale sunt referința; o rezervare la hotel nu înlocuiește automat toți pașii necesari.",
+      "answer": 'Da. Vizitatorii de o zi rezervă în avans fiecare vizită la Europa-Park în portalul ResortPass. Se pot rezerva simultan până la 5 date, în limita locurilor.',
       "sectionTitle": "Verifică trei lucruri înainte de a pleca",
-      "sectionIntro": "A avea un abonament valid, a alege o zi permisă și a avea o rezervare atunci când este obligatorie sunt cerințe distincte.",
+      "sectionIntro": 'ResortPass este valabil un an. Valabilitatea unui abonament nou începe în cel mult 14 zile de la cumpărare.',
       "points": [
         {
           "title": "Deschide portalul abonamentului",
@@ -463,16 +464,16 @@ export const roPlanning = {
       ],
       "faqs": [
         {
-          "question": "Trebuie să rezerv fiecare vizită?",
-          "answer": "Nu se poate oferi un răspuns general pentru toate tipurile de abonament și perioadele. Verifică regula în vigoare pe portalul ResortPass înainte de fiecare vizită."
+          "question": 'Pot modifica sau anula rezervarea unei zile cu ResortPass?',
+          "answer": 'Da. Anulați online vizitele nefolosite. Pentru a schimba data, anulați rezervarea gratuită în magazin și rezervați din nou dacă sunt locuri.'
         },
         {
           "question": "O rezervare la hotel include automat rezervarea parcului?",
-          "answer": "Întrebările frecvente oficiale descriu reguli speciale pentru oaspeți. Nu te baza pe o presupunere: verifică rezervarea ta concretă pe portal."
+          "answer": 'Cu un abonament valabil, hotelurile tematice Europa-Park și Silver Lake City rezervă accesul în zilele de deschidere din timpul sejurului, chiar și în zilele excluse pentru Silver.'
         },
         {
           "question": "Ce se întâmplă dacă se epuizează cota?",
-          "answer": "Se aplică regula în vigoare a operatorului. Trackerul de disponibilitate monitorizează vânzarea, nu capacitatea zilelor de vizită din portalul personal."
+          "answer": 'Dacă nu mai sunt locuri, alegeți altă zi sau verificați din nou portalul. Anulările pot elibera locuri.'
         }
       ]
     },
@@ -512,7 +513,7 @@ export const roPlanning = {
         },
         {
           "question": "Trebuie să rezervați zilele incluse?",
-          "answer": "Consultați regula de rezervare în vigoare pe portalul ResortPass. Rulantica are locuri limitate zilnic."
+          "answer": 'Da, chiar și oaspeții cazați rezervă anticipat cele două vizite personale la Rulantica în portalul ResortPass. Acestea expiră odată cu Gold.'
         }
       ]
     }
@@ -1059,7 +1060,19 @@ export const roPlanning = {
     "flexibility": "Profil de planificare",
     "flexibilitySilver": "Pentru date pe care le poți planifica din timp",
     "flexibilityGold": "Pentru vizite mai frecvente sau spontane",
-    "calculatorTitle": "Comparație simplă a costurilor pentru adulți",
+    adults: 'Adulți (12–59 ani)',
+    silverDays: 'Toate datele sunt valabile pentru Silver?',
+    unverified: 'Încă neverificat',
+    yes: 'Da',
+    no: 'Nu',
+    invalid: 'Valoare nevalidă. Corectați câmpul marcat.',
+    threshold: 'Mai ieftin decât biletele separate de o zi începând cu vizita nr.',
+    difference: 'Diferența față de următorul tarif eligibil',
+    noOffer: 'Nu s-a confirmat vânzarea unui abonament potrivit. Verificați datele în magazin.',
+    checkSilver: 'Verificați zilele Silver',
+    example: 'Exemplu pentru 1 persoană cu bilete de o zi',
+    resetField: 'Verificați selecția din link. S-a restabilit valoarea din exemplu pentru',
+    "calculatorTitle": 'Bilete de o zi sau abonament anual?',
     "calculatorIntro": "Compară ultimele prețuri documentate ale abonamentelor cu numărul ales de vizite de o zi la Europa-Park și Rulantica.",
     "visitsLabel": "Vizite la Europa-Park",
     "rulanticaVisitsLabel": "Vizite de zi la Rulantica",
@@ -1071,7 +1084,7 @@ export const roPlanning = {
     "silverCost": "Silver plus bilete pentru Rulantica",
     "goldCost": "Gold cu două bilete de o zi pentru Rulantica incluse",
     "lowestCost": "Suma minimă calculată",
-    "estimateDisclaimer": "Îndrumare pentru o persoană adultă, fără garanția achiziției sau disponibilității. Zilele excluse, rezervările, reducerile, călătoria și serviciile neutilizate pot schimba decizia.",
+    "estimateDisclaimer": 'Estimare pentru tot grupul, cu același număr de vizite separate într-un an de valabilitate. Nu include parcarea, tarifele pentru mai multe zile sau reducerile. Rezervarea este obligatorie. Prețurile și locurile pentru anumite date sunt necunoscute.',
     "linksTitle": "Rezolvă direct următoarea întrebare",
     "compareLink": "Comparați Silver și Gold",
     "pricesLink": "Consultați prețurile pentru ResortPass",

@@ -29,10 +29,24 @@ const pictures = [
   label, photo: licensedMedia.find(item => item.id === 'wikimedia-' + id) as LicensedMediaEntry,
 }));
 const controls = ({
+  en: ['Previous photo', 'Next photo', 'Photo credits', 'Resized and cropped for display as WebP'],
+  nl: ['Vorige foto','Volgende foto','Fotocredits','Verkleind en bijgesneden als WebP'],
+  es: ['Foto anterior','Foto siguiente','Créditos de las fotos','Tamaño reducido y recorte en WebP'],
+  sv: ['Föregående bild','Nästa bild','Bildkällor','Förminskad och beskuren som WebP'],
+  ro: ['Fotografia anterioară','Fotografia următoare','Surse foto','Redimensionată și decupată în format WebP'],
+  cs: ['Předchozí snímek','Další snímek','Autoři snímků','Zmenšeno a oříznuto do formátu WebP'],
+  pl: ['Poprzednie zdjęcie','Następne zdjęcie','Źródła zdjęć','Pomniejszono i przycięto jako WebP'],
+  tr: ['Önceki fotoğraf','Sonraki fotoğraf','Fotoğraf kaynakları','Boyutu küçültüldü ve WebP olarak kırpıldı'],
+  da: ['Forrige billede','Næste billede','Billedkilder','Formindsket og beskåret som WebP'],
+  el: ['Προηγούμενη φωτογραφία','Επόμενη φωτογραφία','Πηγές φωτογραφιών','Σμίκρυνση και περικοπή σε WebP'],
+  pt: ['Foto anterior','Foto seguinte','Créditos das fotos','Redimensionada e recortada em WebP'],
+  nb: ['Forrige bilde','Neste bilde','Bildekilder','Forminsket og beskåret som WebP'],
+  he: ['התמונה הקודמת','התמונה הבאה','קרדיט לתצלומים','הוקטנה ונחתכה בפורמט WebP'],
+  hu: ['Előző kép','Következő kép','Képforrások','Kicsinyítve és körbevágva WebP formátumban'],
   de: ['Vorheriges Bild', 'Nächstes Bild', 'Bildnachweise', 'Verkleinert und als WebP zugeschnitten'],
   it: ['Foto precedente', 'Foto successiva', 'Crediti fotografici', 'Ridimensionata e ritagliata in WebP'],
   fr: ['Photo précédente', 'Photo suivante', 'Crédits photos', 'Redimensionnée et recadrée en WebP'],
-} as Partial<Record<Lang, string[]>>)[lang] ?? ['Previous photo', 'Next photo', 'Photo credits', 'Resized and cropped for display as WebP'];
+} satisfies Record<Lang, string[]>)[lang];
 ---
 <section class="panorama" aria-labelledby="main-title">
   <div class="scenery" aria-hidden="true">

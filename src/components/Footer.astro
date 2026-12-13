@@ -20,13 +20,10 @@ const isCrowdCalendarPage = Object.values(crowdCalendarPaths).includes(Astro.url
 const ctaTitle = tr('footer.cta_title');
 const planningLabel = tr('nav.plan_visit');
 const passGuideLabel = tr('nav.resortpass_guide');
-// Published in five languages; the rest link to the English edition, the same
-// convention the header uses. "Open Source" was claimed twice on the site
-// without the repository being linked anywhere.
-const methodologyPath = getRoutePath('methodology', lang) || getRoutePath('methodology', 'en')!;
-const openingHoursPath = getRoutePath('openingHours', lang) || getRoutePath('openingHours', 'en')!;
-const openingHoursLabel = { de: 'Öffnungszeiten', en: 'Opening hours', fr: 'Horaires d’ouverture', nl: 'Openingstijden', it: 'Orari di apertura' }[lang as string] || 'Opening hours';
-const methodologyLabel = { de: 'Methodik', en: 'Methodology', fr: 'Méthodologie', nl: 'Methodiek', it: 'Metodologia' }[lang as string] || 'Methodology';
+import { journeyCopy } from '../i18n/journeys';
+const methodologyPath = getRoutePath('methodology', lang)!;
+const openingHoursPath = getRoutePath('openingHours', lang)!;
+const { hours: openingHoursLabel, method: methodologyLabel } = journeyCopy(lang);
 ---
 
 <section class="py-16 md:py-20" aria-label={tr('subscribe.title')}>

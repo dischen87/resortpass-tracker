@@ -21,12 +21,8 @@ const siteUrl = 'https://www.resortpass-europapark.ch';
 const pagePath = crowdCalendarPaths[lang];
 const homePath = getRoutePath('home', lang)!;
 const waitTimesPath = getRoutePath('waitTimes', lang)!;
-const officialHoursUrls: Partial<Record<Lang, string>> = {
-  de: 'https://www.europapark.de/de/freizeitpark/infos/planen-sie-ihren-besuch/europa-park-oeffnungszeiten-saisons',
-  fr: 'https://www.europapark.de/fr/parc-de-loisirs/infos/planifiez-votre-sejour/les-saisons-les-horaires-douverture-deuropa-park',
-  it: 'https://www.europapark.de/it/parco-divertimenti/info/pianifica-la-tua-visita/orari-di-apertura-stagioni-delleuropa-park',
-  en: 'https://www.europapark.de/en/theme-park/info/plan-your-visit/europa-park-opening-hours-seasons',
-};
+import { officialHoursUrls } from '../content/opening-hours';
+import { journeyCopy } from '../i18n/journeys';
 const officialHoursUrl = officialHoursUrls[lang] || officialHoursUrls.en!;
 const localeTag = getLocaleDefinition(lang).bcp47;
 const breadcrumbNames: [string, string] = [tr('nav.home'), tr('nav.crowd_forecast')];
@@ -123,6 +119,7 @@ const clientCopy = {
           <p class="park-tools__intro">{tr('crowd.subtitle')}</p>
           <div class="park-tools__actions">
             <a href="#crowd-calendar" class="btn-primary">{tr('crowd.to_calendar')}</a>
+            <a href={getRoutePath('openingHours',lang)} class="btn-secondary">{journeyCopy(lang).hours}</a>
             <a href={waitTimesPath} class="btn-secondary">{tr('crowd.live_waits')}</a>
           </div>
         </div>
@@ -220,7 +217,7 @@ const clientCopy = {
           <p>{tr('crowd.source_note')}</p>
           <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1">
             <a href="https://parkqueuetimes.com/" target="_blank" rel="noopener noreferrer" class="font-bold text-accent hover:underline">Powered by ParkQueueTimes.com</a>
-            <a href={officialHoursUrl} target="_blank" rel="noopener noreferrer" class="font-bold text-accent hover:underline">{tr('crowd.official_hours')}</a>
+            <a href={officialHoursUrl} target="_blank" rel="noopener noreferrer" class="font-bold text-accent hover:underline">{tr('crowd.official_hours')}{!officialHoursUrls[lang] && ' (English)'}</a>
           </p>
         </div>
       </section>

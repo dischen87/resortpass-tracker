@@ -41,7 +41,7 @@ export function normalizePassSnapshot(value: unknown, capturedAt: string): PassS
   const ageMinutes = lastCheck ? (Date.parse(capturedAt) - Date.parse(lastCheck)) / 60_000 : Infinity;
   // Match the API's 45-minute freshness window. Unknown is authoritative even
   // when a legacy `available` flag or a previous timestamp is also present.
-  const fresh = record.fresh !== false && ageMinutes >= -5 && Math.round(Math.max(0, ageMinutes)) <= 45;
+  const fresh = record.fresh !== false && ageMinutes >= -1 && ageMinutes <= 45;
   if (!fresh || record.state === 'unknown') return { state: 'unknown', lastCheck };
   const state = record.state === 'available' || record.state === 'sold_out'
     ? record.state

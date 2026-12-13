@@ -42,10 +42,10 @@ async function withClient(run: (client: Client) => Promise<void>, fixture: {
 }
 
 describe('public read-only MCP', () => {
-  test('negotiates official MCP transport and exposes only the three read-only tools', async () => {
+  test('negotiates official MCP transport and exposes only the four read-only tools', async () => {
     await withClient(async (client) => {
       const { tools } = await client.listTools();
-      expect(tools.map((tool) => tool.name).sort()).toEqual(['find_guide', 'get_status', 'plan_visit']);
+      expect(tools.map((tool) => tool.name).sort()).toEqual(['compare_passes','find_guide', 'get_status', 'plan_visit']);
       for (const tool of tools) {
         expect(tool.annotations?.readOnlyHint).toBe(true);
         expect(tool.annotations?.destructiveHint).toBe(false);
@@ -147,10 +147,28 @@ describe('public read-only MCP', () => {
     });
   });
 
+  test('restores only explicit pass and calculator choices and never quotes a live total', async () => {
+    await withClient(async client => {
+      const status = await client.callTool({name:'get_status',arguments:{language:'fr',pass:'gold'}});
+      expect((status.structuredContent as {action_url:string}).action_url).toBe(siteUrl + '/fr/?pass=gold#benachrichtigung');
+      const args = {language:'nl',visits:5,adults:2,rulantica:0,scenario:'low',silverDays:'yes'};
+      const result = await client.callTool({name:'compare_passes',arguments:args});
+      expect(result.isError).not.toBe(true);
+      const data = result.structuredContent as Record<string,any>;
+      expect(data.pricing.total).toBeNull();
+      expect(data.pricing.totals).toEqual({tickets:670,silver:650,gold:990});
+      expect(data.pricing.lowest).toEqual(['silver']);
+      expect(new URL(data.action_url).searchParams.get('adults')).toBe('2');
+      expect(new URL(data.action_url).hash).toBe('#pass-calculator');
+      expect((await client.callTool({name:'compare_passes',arguments:{...args,adults:0}})).isError).toBe(true);
+    });
+  });
+
   test('rejects impossible dates, oversized preferences, unknown parameters and unsupported languages', async () => {
     await withClient(async (client) => {
       for (const [name, args] of [
         ['plan_visit', { date: '2026-02-29' }],
+        ['plan_visit', { date: '2026-09-29' }],
         ['plan_visit', { days: 4 }],
         ['plan_visit', { language: 'xx' }],
         ['get_status', { subscriberToken: 'private' }],

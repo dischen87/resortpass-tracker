@@ -1,4 +1,6 @@
 ---
+import { getPlanningPack } from '../content/planning';
+import { getRoutePath } from '../i18n/routes';
 import PassArt from './PassArt.astro';
 import { centralFacts } from '../data/facts';
 import { Icon } from 'astro-icon/components';
@@ -27,10 +29,8 @@ const passLabel = formatPassLabel(snapshot[type], statusCopy);
 const passCheck = formatPassCheck(snapshot[type], statusCopy, getLocaleDefinition(lang).bcp47);
 const tr = (key: string) => getTranslation(lang, key);
 const isGold = type === 'gold';
-const shopUrl = 'https://tickets.mackinternational.de/de/resortpass/uebersicht';
-const detailsUrl = isGold
-  ? 'https://www.europapark.de/de/resortpass/europa-park-resortpass-gold'
-  : 'https://www.europapark.de/de/resortpass/europa-park-resortpass-silver';
+import { passTarget } from '../data/pass-target';
+const {shopLang, detailsLang, shopUrl, detailsUrl} = passTarget(lang,type);
 const label = `ResortPass ${isGold ? 'Gold' : 'Silver'}`;
 const adult = centralFacts.find(fact => fact.id === `resortpass-${type}-adult-price-2026`)!;
 const priceAdult = adult.value;
@@ -55,7 +55,7 @@ const includes = tr(isGold ? 'status.gold_includes' : 'status.silver_includes');
         <span class="availability" id={`hero-pill-${type}`} data-state={state} data-pass-state={state}>
           <span data-pass-label>{passLabel}</span>
         </span>
-        {state === 'available' && <a data-pass-buy href={shopUrl} target="_blank" rel="noopener noreferrer" class="btn-primary mt-3">{tr('status.buy_now')}</a>}
+        {state === 'available' && <a data-pass-buy href={shopUrl} hreflang={shopLang} target="_blank" rel="noopener noreferrer" class="btn-primary mt-3">{tr('status.buy_now')}{shopLang !== lang && ' (English)'}</a>}
       </div>
     </div>
   </div>
@@ -74,7 +74,7 @@ const includes = tr(isGold ? 'status.gold_includes' : 'status.silver_includes');
           </caption>
           <tbody>
             <tr class="border-b border-border-light">
-              <th scope="row" class="px-4 py-2.5 text-start font-normal text-text-secondary">{tr('status.adults')}</th>
+              <th scope="row" class="px-4 py-2.5 text-start font-normal text-text-secondary">{getPlanningPack(lang).resortPassTool.adults}</th>
               <td class="px-4 py-2.5 text-end whitespace-nowrap font-bold tabular-nums">{priceAdult}&thinsp;&euro;</td>
             </tr>
             <tr>
@@ -86,12 +86,13 @@ const includes = tr(isGold ? 'status.gold_includes' : 'status.silver_includes');
       </div>
 
       <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
-        <a href={shopUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-2 text-sm font-bold text-accent hover:underline">
-          {tr('status.to_shop')}
+        <a class="btn-primary" href={`${getRoutePath('home', lang)}?pass=${type}#benachrichtigung`}>{tr('nav.alert')} · {label}</a>
+        <a href={shopUrl} hreflang={shopLang} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-2 text-sm font-bold text-accent hover:underline">
+          {tr('status.to_shop')}{shopLang !== lang && ' (English)'}
           <Icon name="tabler:external-link" class="h-4 w-4" aria-hidden="true" />
         </a>
-        <a href={detailsUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-2 text-xs font-bold text-muted hover:text-accent hover:underline">
-          {tr('status.official_details')}
+        <a href={detailsUrl} hreflang={detailsLang} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-2 text-xs font-bold text-muted hover:text-accent hover:underline">
+          {tr('status.official_details')}{detailsLang !== lang && ' (English)'}
           <Icon name="tabler:external-link" class="h-3.5 w-3.5" aria-hidden="true" />
         </a>
       </div>

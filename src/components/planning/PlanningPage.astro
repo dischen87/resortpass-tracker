@@ -8,6 +8,8 @@ import type { LicensedMediaId } from '../../data/media';
 import BrandSafeText from '../BrandSafeText.astro';
 import { getLocaleDefinition, type LocaleCode } from '../../i18n/locales';
 import { normalizeRoutePath, type RouteKey } from '../../i18n/routes';
+import { authorProfile, ENTITY_IDS } from '../../data/entity-graph';
+import { actionPath } from '../../data/answers';
 import SourceStamp from './SourceStamp.astro';
 import '../../styles/global.css';
 
@@ -75,6 +77,7 @@ export interface PlanningPageCopy {
 interface Props {
   lang: LocaleCode;
   routeKey: RouteKey;
+  actionLabel: string;
   title: string;
   description: string;
   eyebrow: string;
@@ -118,6 +121,7 @@ const {
 
 const siteUrl = 'https://www.resortpass-europapark.ch';
 const languageTag = getLocaleDefinition(lang).bcp47;
+const profile = authorProfile(lang);
 const canonical = `${siteUrl}${Astro.url.pathname}`;
 const allSources = [primarySource, ...sources].filter(
   (source, index, list) => list.findIndex((candidate) => candidate.url === source.url) === index,
@@ -192,10 +196,11 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
               {eyebrow}
             </span>
             <h1 class="planning-hero__title"><BrandSafeText text={heading} /></h1>
-            {toc.some((item) => item.href === '#tool') && (
-              <a href="#tool" class="btn-primary mt-5">
+            <p class="mt-4 text-sm">{profile.jobTitle} · <a class="font-bold underline underline-offset-4" href={profile.url}><bdi>{profile.name}</bdi></a></p>
+            {Astro.props.actionLabel && (
+              <a href={actionPath(routeKey,lang)} class="btn-primary mt-5">
                 <Icon name="tabler:adjustments-horizontal" class="h-5 w-5" aria-hidden="true" />
-                {toc.find((item) => item.href === '#tool')!.label}
+                {Astro.props.actionLabel}
               </a>
             )}
           </div>
@@ -274,7 +279,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
           <h2 id="faq-title" class="section-heading">FAQ</h2>
           <div class="mt-7 grid gap-3">
             {faqs.map((item, index) => (
-              <details class="planning-faq" open={index === 0}>
+              <details id={`faq-${index+1}`} class="planning-faq" open={index === 0}>
                 <summary>{item.question}<Icon name="tabler:plus" class="h-5 w-5" aria-hidden="true" /></summary>
                 <p>{item.answer}</p>
               </details>
@@ -325,7 +330,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
             ))}
           </ul>
           <p class="planning-sources__correction">
-            <strong>{copy.correctionLabel}</strong> {copy.correctionText}
+            <a href={profile.url}><strong>{copy.correctionLabel}</strong></a> {copy.correctionText}
           </p>
         </div>
       </div>
@@ -346,7 +351,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
 
   <script type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org',
-    '@type': 'WebPage',
+    '@type': ['WebPage', 'Article'],
     name: heading,
     headline: heading,
     description,
@@ -362,14 +367,11 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
     },
     publisher: {
       '@type': 'Organization',
-      '@id': `${siteUrl}/#publisher`,
+      '@id': ENTITY_IDS.organization,
       name: 'ResortPass Tracker',
       url: siteUrl,
     },
-    author: {
-      '@type': 'Person',
-      name: 'Mathias Graf',
-    },
+    author: profile,
     about: structuredAboutNames.map((name) => ({ '@type': 'Thing', name })),
     primaryImageOfPage: heroImage
       ? {

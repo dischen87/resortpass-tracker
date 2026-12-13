@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import Navbar from './Navbar.astro';
 import Hero from './Hero.astro';
 import StatusCard from './StatusCard.astro';
+import AlertVideo from './AlertVideo.astro';
 import SubscribeForm from './SubscribeForm.astro';
 import InfoSection from './InfoSection.astro';
 import HistorySection from './HistorySection.astro';
@@ -68,7 +69,7 @@ const clientCopy = {
 
     <section id="status" class="pass-strip" aria-labelledby="status-heading">
       <div class="section-shell">
-        <h2 id="status-heading" class="sr-only">Status</h2>
+        <h2 id="status-heading" class="sr-only">{tr('info.why_title')}</h2>
         <div class="pass-grid">
           <StatusCard type="silver" lang={lang} />
           <StatusCard type="gold" lang={lang} />
@@ -83,6 +84,7 @@ const clientCopy = {
 
     <ParkNews lang={lang} />
     <SubscribeForm lang={lang} />
+    <AlertVideo lang={lang} />
     <JourneySection lang={lang} />
     <InfoSection lang={lang} />
     <PlanningTeaser lang={lang} />
@@ -172,6 +174,7 @@ const clientCopy = {
   </script>
 
   <script>
+    import { passTarget } from '../data/pass-target';
     import type { LocaleCode } from '../i18n/locales';
     import { getLocaleDefinition } from '../i18n/locales';
     import {
@@ -207,11 +210,13 @@ const clientCopy = {
         else if (panel && !existingBuy) {
           const buy = document.createElement('a');
           buy.dataset.passBuy = '';
-          buy.href = 'https://tickets.mackinternational.de/de/resortpass/uebersicht';
+          const target = passTarget(statusLang, type);
+          buy.href = target.shopUrl;
+          buy.hreflang = target.shopLang;
           buy.target = '_blank';
           buy.rel = 'noopener noreferrer';
           buy.className = 'btn-primary mt-3 w-full bg-available py-3 text-base';
-          buy.textContent = tr('status.buy_now');
+          buy.textContent = tr('status.buy_now') + (buy.hreflang === statusLang ? '' : ' (English)');
           panel.append(buy);
         }
       }
@@ -265,6 +270,7 @@ const clientCopy = {
         });
         if (!response.ok) throw new Error('status');
         applyStatus(snapshotFromPayload(await response.json(), new Date().toISOString()));
+        document.dispatchEvent(new Event('availability-checked'));
       } catch {
         // Keep confirmed observations in history; current availability is unknown
         // after a failed refresh, including tabs that previously showed a sale.

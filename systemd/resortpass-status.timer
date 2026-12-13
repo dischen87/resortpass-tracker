@@ -1,0 +1,11 @@
+[Unit]
+Description=Keep static ResortPass status and news current
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=3min
+AccuracySec=15s
+Unit=resortpass-status.service
+
+[Install]
+WantedBy=timers.target

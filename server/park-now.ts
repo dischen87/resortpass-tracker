@@ -53,6 +53,8 @@ export interface ParkNowResponse {
   state: ParkState;
   dataQuality: DataQuality;
   now: string;
+  scheduleUpdatedAt: string | null;
+  scheduleStale: boolean;
   /** Milliseconds until the park opens. Only set for BEFORE_OPEN/OPENING_SOON. */
   opensInMs: number | null;
   /** Milliseconds until the park closes. Only set for OPEN. */
@@ -224,6 +226,8 @@ export function buildParkNow(
     state: schedule.state,
     dataQuality,
     now: now.toISOString(),
+    scheduleUpdatedAt: calendar?.updatedAt ?? null,
+    scheduleStale: calendar?.stale ?? true,
     opensInMs: schedule.opensInMs,
     closesInMs: schedule.closesInMs,
     today: schedule.today,

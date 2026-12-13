@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const trPlanning = {
@@ -348,7 +349,7 @@ export const trPlanning = {
         },
         {
           "question": "ResortPass ne kadar?",
-          "answer": "Resmi son denetime göre, Silver yetişkinler için 325 euro ve çocuklar ve yaşlılar için 275 euro tutmaktadır; Gold sırasıyla 495 ve 430 euro tutmaktadır."
+          "answer": `Resmi son denetime göre, Silver yetişkinler için ${passPrices.silverAdult} euro ve çocuklar ve yaşlılar için ${passPrices.silverReduced} euro tutmaktadır; Gold sırasıyla ${passPrices.goldAdult} ve ${passPrices.goldReduced} euro tutmaktadır.`
         },
         {
           "question": "İzleyici Europa-Park ile bağlantılı mı?",
@@ -392,7 +393,7 @@ export const trPlanning = {
         },
         {
           "question": "Bir kart kaç ziyaretten sonra avantajlı olur?",
-          "answer": "Gerçek tarihlere, günlük bilet fiyatlarına ve kullandığınız ek avantajlara bağlıdır. Tek bir rakam vermek yanıltıcı olurdu."
+          "answer": `Ayrı günlük biletler ${passPrices.park.low} € ise uygun günlerde Silver (${passPrices.silverAdult} €) ${passExample.thresholds.silver}. ziyaretten itibaren daha ucuzdur. Gold (${passPrices.goldAdult} €) için bu sayı ${passExample.thresholds.gold}. ziyarettir. Hesap Rulantica olmadan bir kart yılı için, kart satılıyorsa ve tarihler müsaitse geçerlidir.`
         }
       ]
     },
@@ -401,18 +402,18 @@ export const trPlanning = {
       "description": "Yetişkinler, çocuklar ve yaşlılar için ResortPass'in mevcut fiyatları, tarihine göre Europa-Park günlük biletleri ile karşılaştırılmıştır.",
       "eyebrow": "2026 Fiyatları",
       "heading": "ResortPass, Silver ve Gold ne kadar?",
-      "answer": "Son resmi kontrol: Yetişkinler için Silver, 325 euro ve çocuklar ve yaşlılar için 275 euro; sırasıyla Gold, 495 ve 430 euro. Güncel satış durumunu canlı takip aracından ve resmi bilet mağazasından kontrol et.",
+      "answer": `Son resmi kontrol: Yetişkinler için Silver, ${passPrices.silverAdult} euro ve çocuklar ve yaşlılar için ${passPrices.silverReduced} euro; sırasıyla Gold, ${passPrices.goldAdult} ve ${passPrices.goldReduced} euro. Güncel satış durumunu canlı takip aracından ve resmi bilet mağazasından kontrol et.`,
       "sectionTitle": "Fiyatı kullanım ile birlikte değerlendir",
       "sectionIntro": "Günlük biletlerin fiyat aralıkları tarihine göre değişir. Bu yüzden bir yıllık kart, evrensel bir rakama göre değil, gerçek tarihlerine göre avantaj sağlar.",
       "points": [
         {
           "title": "Silver",
-          "text": "Yetişkinler için 325 euro; 275 euro ise 4–11 yaş arası çocuklar ve 60 yaş ve üzeri kişiler içindir. Birincil kaynağın tarihini dikkate alın.",
+          "text": `Yetişkinler için ${passPrices.silverAdult} euro; ${passPrices.silverReduced} euro ise 4–11 yaş arası çocuklar ve 60 yaş ve üzeri kişiler içindir. Birincil kaynağın tarihini dikkate alın.`,
           "icon": "tabler:circle-letter-s"
         },
         {
           "title": "Gold",
-          "text": "Yetişkinler için 495 euro; çocuklar ve yaşlılar için 430 euro. Ayrıca iki Rulantica günlük bileti gibi avantajlar içerir.",
+          "text": `Yetişkinler için ${passPrices.goldAdult} euro; çocuklar ve yaşlılar için ${passPrices.goldReduced} euro. Ayrıca iki Rulantica günlük bileti gibi avantajlar içerir.`,
           "icon": "tabler:circle-letter-g"
         },
         {
@@ -441,9 +442,9 @@ export const trPlanning = {
       "description": "ResortPass ile rezervasyonlar nasıl çalışır: gün kaydı, kontenjanlar, otel rezervasyonu ve portaldaki geçerli kurallar.",
       "eyebrow": "Rezervasyon",
       "heading": "ResortPass ile ziyaretinizi rezerve etmeniz gerekiyor mu?",
-      "answer": "Kesin rezervasyon gerekliliği karta, ziyaret gününe ve olası kapasite sınırlarına bağlıdır. ResortPass portalı ve resmî sıkça sorulan sorular referanstır; otel rezervasyonu her durumda gerekli tüm adımların otomatik olarak yerini almaz.",
+      "answer": 'Evet. Günübirlik konuklar her Europa-Park ziyareti için ResortPass portalından önceden rezervasyon yapar. Kontenjana göre aynı anda en fazla 5 tarih seçilebilir.',
       "sectionTitle": "Çıkmadan önce üç şeyi kontrol edin",
-      "sectionIntro": "Geçerli bir karta sahip olmak, izin verilen bir günü seçmek ve zorunlu olduğunda rezervasyon yapmak birbirinden farklı gerekliliklerdir.",
+      "sectionIntro": 'ResortPass bir yıl geçerlidir. Yeni kartın süresi satın alımdan sonraki 14 gün içinde başlamalıdır.',
       "points": [
         {
           "title": "Kart portalını açın",
@@ -463,16 +464,16 @@ export const trPlanning = {
       ],
       "faqs": [
         {
-          "question": "Her ziyareti ayrı mı rezerve etmem gerekiyor?",
-          "answer": "Tüm kart türleri ve dönemler için genel bir yanıt verilemez. Her ziyaretten önce ResortPass portalındaki geçerli kuralları kontrol edin."
+          "question": 'ResortPass günlük rezervasyonumu değiştirebilir veya iptal edebilir miyim?',
+          "answer": 'Evet. Kullanılmayan günleri çevrimiçi iptal edin. Tarihi değiştirmek için mağazada ücretsiz rezervasyonu iptal edip boş olan yeni bir tarihi ayırtın.'
         },
         {
           "question": "Bir otel rezervasyonu otomatik olarak park rezervasyonunu içerir mi?",
-          "answer": "Resmi SSS, misafirler için özel kuralları açıklıyor. Varsayıma dayalı hareket etmeyin: kendi rezervasyonunuzu portaldan kontrol edin."
+          "answer": 'Geçerli kartla Europa-Park tema otelleri ile Silver Lake City, konaklama sırasında parkın açık olduğu günler için, Silver kapsamı dışındaki günlerde bile, giriş rezervasyonu yapar.'
         },
         {
           "question": "Kontenjan dolarsa ne olur?",
-          "answer": "Operatörün yürürlükteki kuralları uygulanır. Mevcudiyet izleyicisi satışları kontrol eder, kişisel portaldaki ziyaret günleri kontenjanlarını değil."
+          "answer": 'Kontenjan doluysa başka tarih seçin veya portalı daha sonra kontrol edin. İptallerle yer açılabilir.'
         }
       ]
     },
@@ -512,7 +513,7 @@ export const trPlanning = {
         },
         {
           "question": "Dahil olan günleri rezerve etmek gerekiyor mu?",
-          "answer": "Geçerli rezervasyon kuralını ResortPass portalında kontrol edin. Rulantica'nın günlük kapasitesi sınırlıdır."
+          "answer": 'Evet. Konaklayanlar da iki kişisel Rulantica ziyaretini önceden ResortPass portalından ayırtmalıdır. Gold ile birlikte süreleri dolar.'
         }
       ]
     }
@@ -1059,7 +1060,19 @@ export const trPlanning = {
     "flexibility": "Planlama profili",
     "flexibilitySilver": "Önceden planlayabileceğin tarihler için",
     "flexibilityGold": "Daha sık veya ani ziyaretler için",
-    "calculatorTitle": "Yetişkinler için basit maliyet karşılaştırması",
+    adults: 'Yetişkinler (12–59 yaş)',
+    silverDays: 'Silver tüm tarihler için geçerli mi?',
+    unverified: 'Henüz kontrol edilmedi',
+    yes: 'Evet',
+    no: 'Hayır',
+    invalid: 'Geçersiz değer. İşaretli alanı düzeltin.',
+    threshold: 'Günlük biletlere göre avantajın başladığı ziyaret numarası',
+    difference: 'Sonraki uygun fiyatla fark',
+    noOffer: 'Uygun bir kartın satışta olduğu doğrulanmadı. Tarihleri mağazadan kontrol edin.',
+    checkSilver: 'Silver günlerini kontrol et',
+    example: 'Ayrı günlük biletlerle 1 kişilik örnek',
+    resetField: 'Bağlantıdaki seçimi kontrol edin. Şu alan için örnek değere dönüldü',
+    "calculatorTitle": 'Günlük bilet mi, yıllık kart mı?',
     "calculatorIntro": "Son belgelenen kart fiyatlarını seçtiğiniz Europa-Park ve Rulantica günlük ziyaret sayısıyla karşılaştırın.",
     "visitsLabel": "Europa-Park ziyaretleri",
     "rulanticaVisitsLabel": "Rulantica günübirlik ziyaretleri",
@@ -1071,7 +1084,7 @@ export const trPlanning = {
     "silverCost": "Rulantica için Silver ve ek biletler",
     "goldCost": "İki adet Rulantica günlük bileti dahil Gold",
     "lowestCost": "Hesaplanan minimum tutar",
-    "estimateDisclaimer": "Bir yetişkin için yalnızca tahmindir; satın alma veya müsaitlik garantisi vermez. Hariç tutulan günler, rezervasyonlar, indirimler, ulaşım ve kullanılmayan hizmetler kararı değiştirebilir.",
+    "estimateDisclaimer": 'Bir yıllık geçerlilik süresinde eşit sayıda ayrı ziyaret yapan tüm grup için tahmin. Otopark, çok günlük biletler ve indirimler hariçtir. Rezervasyon zorunludur. Seçilen tarihlerde fiyat ve kontenjan bilinmiyor.',
     "linksTitle": "Bir sonraki soruyu doğrudan netleştirin",
     "compareLink": "Silver ile Gold'u karşılaştırın",
     "pricesLink": "ResortPass fiyatlarını kontrol edin",

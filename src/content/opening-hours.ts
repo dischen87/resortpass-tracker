@@ -1,15 +1,16 @@
-/**
- * Copy for the opening-hours page.
- *
- * Five languages, matching the tiering rule in src/i18n/tiers.ts. Kept as data
- * rather than shared translation keys for the same reason as the methodology
- * page: these are sentences, not labels, and adding them to the common key set
- * would oblige twelve more translations nobody would keep current.
- */
+import { localeCodes, type LocaleCode } from '../i18n/locales';
 
-export type OpeningHoursLocale = 'de' | 'en' | 'fr' | 'nl' | 'it';
+export type OpeningHoursLocale = LocaleCode;
+export const openingHoursLocales = localeCodes;
+export const hoursCheckedAt = '2026-12-13';
 
-export const openingHoursLocales: readonly OpeningHoursLocale[] = ['de', 'en', 'fr', 'nl', 'it'];
+export const officialHoursUrls: Partial<Record<OpeningHoursLocale, string>> = {
+  de: 'https://www.europapark.de/de/freizeitpark/infos/planen-sie-ihren-besuch/europa-park-oeffnungszeiten-saisons',
+  en: 'https://www.europapark.de/en/theme-park/info/plan-your-visit/europa-park-opening-hours-seasons',
+  fr: 'https://www.europapark.de/fr/parc-de-loisirs/infos/planifiez-votre-sejour/les-saisons-les-horaires-douverture-deuropa-park',
+  nl: 'https://www.europapark.de/nl/attractiepark/informatie/plan-je-bezoek/openingstijden-en-seizoenen-europa-park',
+  it: 'https://www.europapark.de/it/parco-divertimenti/info/pianifica-la-tua-visita/orari-di-apertura-stagioni-delleuropa-park',
+};
 
 export interface OpeningHoursPack {
   metaTitle: string;
@@ -29,6 +30,7 @@ export interface OpeningHoursPack {
   crowdLabel: string;
   sourceNote: string;
   officialLinkLabel: string;
+  faqTitle: string;
   faq: { question: string; answer: string }[];
   relatedTitle: string;
   relatedWait: string;
@@ -37,243 +39,344 @@ export interface OpeningHoursPack {
 
 export const openingHoursPacks: Record<OpeningHoursLocale, OpeningHoursPack> = {
   de: {
-    metaTitle: 'Europa-Park Öffnungszeiten: heute und die nächsten Tage',
-    metaDescription:
-      'Wann hat der Europa-Park offen? Die gemeldeten Öffnungs- und Schliesszeiten für heute und die kommenden Betriebstage, mit Besucherandrang je Tag.',
-    eyebrow: 'Betriebstage',
-    title: 'Europa-Park Öffnungszeiten',
-    intro:
-      'Die gemeldeten Öffnungs- und Schliesszeiten für die kommenden Betriebstage. Der Europa-Park öffnet in der Sommersaison typischerweise um 09:00 Uhr; die tatsächlichen Zeiten hängen von Saison, Wochentag und Veranstaltungen ab und können sich kurzfristig ändern.',
-    hoursColumn: 'Geöffnet von – bis',
-    todayLabel: 'Heute',
-    upcomingTitle: 'Kommende Betriebstage',
-    upcomingDesc: 'Alle von der Quelle gemeldeten Öffnungstage im aktuell verfügbaren Zeitraum.',
-    closedLabel: 'Geschlossen',
-    noDataTitle: 'Derzeit keine Öffnungstage gemeldet',
-    noDataText:
-      'Für den aktuell bekannten Zeitraum liegen keine Betriebstage vor. Das ist während der Saisonpause normal. Verbindlich sind immer die offiziellen Angaben des Europa-Park.',
-    loadingLabel: 'Öffnungszeiten werden geladen',
-    crowdLabel: 'Andrang',
-    sourceNote:
-      'Öffnungszeiten und Besucherandrang stammen von der unabhängigen Quelle ParkQueueTimes.com und sind eine Orientierung, keine Zusage. Vor Ort und für die Planung sind die offiziellen Angaben des Europa-Park massgeblich.',
-    officialLinkLabel: 'Offizielle Europa-Park Öffnungszeiten',
+    metaTitle: 'Europa-Park Öffnungszeiten heute und an den nächsten Tagen',
+    metaDescription: 'Wann öffnet der Europa-Park in Rust? Sieh die gemeldeten Zeiten und den erwarteten Andrang je Tag sowie die Ausnahmen im Winter.',
+    eyebrow: 'Besuchstag', title: 'Europa-Park Öffnungszeiten',
+    intro: 'Der Europa-Park öffnet im Winter regulär um 11:00 Uhr, im Sommer um 09:00 Uhr. Prüfe deinen Besuchstag vor der Anreise. Alle Zeiten gelten für Rust.',
+    hoursColumn: 'Von – bis', todayLabel: 'Heute', upcomingTitle: 'Nächste Öffnungstage',
+    upcomingDesc: 'Bis zu sieben gemeldete Öffnungstage. Der Prozentwert schätzt den Andrang. Ein Strich bedeutet, dass die Prognose fehlt.',
+    closedLabel: 'Geschlossen', noDataTitle: 'Derzeit keine Öffnungszeiten verfügbar',
+    noDataText: 'Fehlende Zeiten bedeuten nicht automatisch, dass der Park geschlossen ist. Prüfe das Datum im offiziellen Kalender.',
+    loadingLabel: 'Öffnungszeiten werden geladen', crowdLabel: 'Andrang',
+    sourceNote: 'Die gemeldeten Zeiten und Prognosen von ParkQueueTimes.com dienen der Orientierung. Verbindlich ist der Kalender des Europa-Park.',
+    officialLinkLabel: 'Offizielle Öffnungszeiten des Europa-Park', faqTitle: 'Häufige Fragen zu den Öffnungszeiten',
     faq: [
-      {
-        question: 'Wann öffnet der Europa-Park?',
-        answer:
-          'In der Sommersaison öffnet der Europa-Park in der Regel um 09:00 Uhr und schliesst um 18:00 Uhr. In der Wintersaison und an Veranstaltungstagen gelten abweichende Zeiten. Die Tabelle auf dieser Seite zeigt die für jeden kommenden Betriebstag gemeldeten Zeiten.',
-      },
-      {
-        question: 'Hat der Europa-Park das ganze Jahr geöffnet?',
-        answer:
-          'Nein. Auf die Sommersaison folgt die Wintersaison, dazwischen liegt eine mehrwöchige Saisonpause, in der der Park geschlossen ist. In dieser Zeit meldet die Quelle keine Betriebstage und diese Seite zeigt entsprechend keine Zeiten an.',
-      },
-      {
-        question: 'Wie früh sollte man vor der Öffnung da sein?',
-        answer:
-          'Wer die ersten Fahrten ohne lange Wartezeit mitnehmen will, ist erfahrungsgemäss 30 bis 45 Minuten vor der offiziellen Öffnung am Eingang gut aufgehoben. Die Wartezeiten steigen an starken Tagen bereits in der ersten Betriebsstunde deutlich an.',
-      },
-      {
-        question: 'Ändern sich die Öffnungszeiten kurzfristig?',
-        answer:
-          'Ja, das kommt vor — etwa bei Veranstaltungen, verlängerten Abenden oder Wetterlagen. Diese Seite gibt den zuletzt gemeldeten Stand wieder und nennt den Zeitpunkt der Abfrage. Verbindlich ist immer die offizielle Angabe des Betreibers.',
-      },
+      { question: 'Wann schliesst der Europa-Park?', answer: 'An regulären Wintertagen ist der Europa-Park bis mindestens 19:00 Uhr geöffnet, in der Sommersaison bis mindestens 18:00 Uhr. Der Park kann länger offen bleiben.' },
+      { question: 'Ist der Europa-Park das ganze Jahr geöffnet?', answer: 'Nein. Zwischen den Saisons gibt es Schliesszeiten. Auch in der Wintersaison bleibt der Park am 24. und 25. Dezember 2026 geschlossen.' },
+      { question: 'Wann endet die Wintersaison für Tagesgäste?', answer: 'Der letzte reguläre Besuchstag ohne Übernachtung ist der 9. Januar 2027. Am 10. Januar haben nur eingeladene Gäste und Übernachtungsgäste des Resorts Zutritt. ResortPass-Reservierungen sind dann ausgeschlossen.' },
+      { question: 'Sind während der Öffnungszeiten alle Bahnen in Betrieb?', answer: 'Nein. Wind, Eis oder Schnee können einzelne Bahnen stoppen. Prüfe zusätzlich die aktuellen Wartezeiten und den Fahrbetrieb.' },
     ],
-    relatedTitle: 'Passend dazu',
-    relatedWait: 'Aktuelle Wartezeiten',
-    relatedCrowd: 'Besucherprognose',
+    relatedTitle: 'Besuch planen', relatedWait: 'Aktuelle Wartezeiten', relatedCrowd: 'Besucherprognose',
   },
-
   en: {
-    metaTitle: 'Europa-Park opening hours: today and the days ahead',
-    metaDescription:
-      'When is Europa-Park open? Reported opening and closing times for today and the coming operating days, with the crowd level for each day.',
-    eyebrow: 'Operating days',
-    title: 'Europa-Park opening hours',
-    intro:
-      'Reported opening and closing times for the coming operating days. In the summer season Europa-Park typically opens at 09:00; actual times depend on the season, the weekday and events, and can change at short notice.',
-    hoursColumn: 'Open from – to',
-    todayLabel: 'Today',
-    upcomingTitle: 'Coming operating days',
-    upcomingDesc: 'Every operating day the source reports within the period currently available.',
-    closedLabel: 'Closed',
-    noDataTitle: 'No operating days reported at the moment',
-    noDataText:
-      'There are no operating days for the period currently known. That is normal during the season break. The official Europa-Park information is always authoritative.',
-    loadingLabel: 'Loading opening hours',
-    crowdLabel: 'Crowd level',
-    sourceNote:
-      'Opening hours and crowd levels come from the independent source ParkQueueTimes.com and are guidance, not a commitment. On site and for planning, the official Europa-Park information applies.',
-    officialLinkLabel: 'Official Europa-Park opening hours',
+    metaTitle: 'Europa-Park opening hours today and in the coming days',
+    metaDescription: 'When does Europa-Park in Rust open? Check reported hours and expected crowds by day, including winter exceptions.',
+    eyebrow: 'Visit date', title: 'Europa-Park opening hours',
+    intro: 'Europa-Park normally opens at 11:00 in winter and 09:00 in summer. Check your date before travelling. All times are local to Rust.',
+    hoursColumn: 'Open – close', todayLabel: 'Today', upcomingTitle: 'Next opening days',
+    upcomingDesc: 'Up to seven reported opening days. The percentage estimates crowd levels. A dash means no forecast is available.',
+    closedLabel: 'Closed', noDataTitle: 'No opening hours available right now',
+    noDataText: 'Missing hours do not necessarily mean the park is closed. Check your date on the official calendar.',
+    loadingLabel: 'Loading opening hours', crowdLabel: 'Crowds',
+    sourceNote: 'Hours and forecasts from ParkQueueTimes.com are a guide. The official Europa-Park calendar takes precedence.',
+    officialLinkLabel: 'Official Europa-Park opening hours', faqTitle: 'Questions about opening hours',
     faq: [
-      {
-        question: 'What time does Europa-Park open?',
-        answer:
-          'In the summer season Europa-Park usually opens at 09:00 and closes at 18:00. Winter season and event days follow different hours. The table on this page shows the reported times for each coming operating day.',
-      },
-      {
-        question: 'Is Europa-Park open all year?',
-        answer:
-          'No. The summer season is followed by the winter season, with a season break of several weeks in between when the park is closed. During that time the source reports no operating days and this page shows no times.',
-      },
-      {
-        question: 'How early should you arrive before opening?',
-        answer:
-          'To get the first rides in without a long queue, being at the entrance 30 to 45 minutes before the official opening works well in practice. On busy days queues already build noticeably within the first hour of operation.',
-      },
-      {
-        question: 'Do opening hours change at short notice?',
-        answer:
-          'Yes, it happens — for events, extended evenings or weather. This page shows the most recently reported state and names the time it was fetched. The operator’s official information is always authoritative.',
-      },
+      { question: 'When does Europa-Park close?', answer: 'Europa-Park normally stays open until at least 19:00 in winter and at least 18:00 in summer. It may close later.' },
+      { question: 'Is Europa-Park open all year?', answer: 'No. The park closes between seasons and on 24 and 25 December 2026 during the winter season.' },
+      { question: 'When does the winter season end for day visitors?', answer: 'The last regular day visit is on 9 January 2027. On 10 January only invited guests and overnight guests at the resort can enter. ResortPass reservations are unavailable that day.' },
+      { question: 'Do all rides run during opening hours?', answer: 'No. Wind, ice or snow can stop individual rides. Check current queue times and ride status too.' },
     ],
-    relatedTitle: 'Related',
-    relatedWait: 'Current wait times',
-    relatedCrowd: 'Crowd forecast',
+    relatedTitle: 'Plan your visit', relatedWait: 'Live wait times', relatedCrowd: 'Crowd forecast',
   },
-
   fr: {
-    metaTitle: 'Horaires d’ouverture d’Europa-Park : aujourd’hui et les jours à venir',
-    metaDescription:
-      'Quand Europa-Park est-il ouvert ? Les horaires d’ouverture et de fermeture communiqués pour aujourd’hui et les prochains jours d’exploitation, avec l’affluence par journée.',
-    eyebrow: 'Jours d’exploitation',
-    title: 'Horaires d’ouverture d’Europa-Park',
-    intro:
-      'Les horaires d’ouverture et de fermeture communiqués pour les prochains jours d’exploitation. En saison estivale, Europa-Park ouvre généralement à 09h00 ; les horaires réels dépendent de la saison, du jour de la semaine et des événements, et peuvent changer à court terme.',
-    hoursColumn: 'Ouvert de – à',
-    todayLabel: 'Aujourd’hui',
-    upcomingTitle: 'Prochains jours d’exploitation',
-    upcomingDesc: 'Tous les jours d’ouverture communiqués par la source pour la période actuellement disponible.',
-    closedLabel: 'Fermé',
-    noDataTitle: 'Aucun jour d’exploitation communiqué actuellement',
-    noDataText:
-      'Aucun jour d’exploitation n’est disponible pour la période actuellement connue. C’est normal pendant la pause saisonnière. Les informations officielles d’Europa-Park font toujours foi.',
-    loadingLabel: 'Chargement des horaires',
-    crowdLabel: 'Affluence',
-    sourceNote:
-      'Les horaires et l’affluence proviennent de la source indépendante ParkQueueTimes.com et constituent une orientation, pas un engagement. Sur place et pour la planification, les informations officielles d’Europa-Park s’appliquent.',
-    officialLinkLabel: 'Horaires officiels d’Europa-Park',
+    metaTitle: 'Horaires d’Europa-Park aujourd’hui et les prochains jours',
+    metaDescription: 'À quelle heure ouvre Europa-Park à Rust ? Consulte les horaires annoncés, l’affluence prévue par jour et les exceptions en hiver.',
+    eyebrow: 'Date de visite', title: 'Horaires d’Europa-Park',
+    intro: 'Europa-Park ouvre en général à 11:00 en hiver et à 09:00 en été. Vérifie la date de ta visite avant de partir. Les heures indiquées sont celles de Rust.',
+    hoursColumn: 'De – à', todayLabel: 'Aujourd’hui', upcomingTitle: 'Prochains jours d’ouverture',
+    upcomingDesc: 'Jusqu’à sept jours d’ouverture annoncés. Le pourcentage estime l’affluence. Un tiret indique qu’aucune prévision n’est disponible.',
+    closedLabel: 'Fermé', noDataTitle: 'Horaires indisponibles pour le moment',
+    noDataText: 'L’absence d’horaires ne signifie pas forcément que le parc est fermé. Vérifie ta date dans le calendrier officiel.',
+    loadingLabel: 'Chargement des horaires', crowdLabel: 'Affluence',
+    sourceNote: 'Les horaires et prévisions de ParkQueueTimes.com sont indicatifs. Le calendrier officiel d’Europa-Park fait foi.',
+    officialLinkLabel: 'Horaires officiels d’Europa-Park', faqTitle: 'Questions sur les horaires',
     faq: [
-      {
-        question: 'À quelle heure ouvre Europa-Park ?',
-        answer:
-          'En saison estivale, Europa-Park ouvre généralement à 09h00 et ferme à 18h00. La saison hivernale et les jours d’événement suivent d’autres horaires. Le tableau de cette page indique les horaires communiqués pour chaque prochain jour d’exploitation.',
-      },
-      {
-        question: 'Europa-Park est-il ouvert toute l’année ?',
-        answer:
-          'Non. La saison estivale est suivie de la saison hivernale, avec entre les deux une pause saisonnière de plusieurs semaines pendant laquelle le parc est fermé. Durant cette période, la source ne communique aucun jour d’exploitation et cette page n’affiche aucun horaire.',
-      },
-      {
-        question: 'Combien de temps avant l’ouverture faut-il arriver ?',
-        answer:
-          'Pour enchaîner les premières attractions sans longue file, arriver à l’entrée 30 à 45 minutes avant l’ouverture officielle fonctionne bien en pratique. Les jours de forte affluence, les files s’allongent nettement dès la première heure d’exploitation.',
-      },
-      {
-        question: 'Les horaires changent-ils à court terme ?',
-        answer:
-          'Oui, cela arrive — pour des événements, des soirées prolongées ou la météo. Cette page reflète le dernier état communiqué et indique l’heure de la consultation. L’information officielle de l’exploitant fait toujours foi.',
-      },
+      { question: 'À quelle heure ferme Europa-Park ?', answer: 'Europa-Park reste normalement ouvert au moins jusqu’à 19:00 en hiver et 18:00 en été. La fermeture peut être plus tardive.' },
+      { question: 'Europa-Park est-il ouvert toute l’année ?', answer: 'Non. Le parc ferme entre les saisons ainsi que les 24 et 25 décembre 2026 pendant la saison hivernale.' },
+      { question: 'Quand se termine la saison d’hiver pour les visiteurs à la journée ?', answer: 'Le dernier jour de visite ordinaire sans nuitée est le 9 janvier 2027. Le 10 janvier, seuls les invités et les personnes hébergées au Resort peuvent entrer. Impossible de réserver avec un ResortPass ce jour-là.' },
+      { question: 'Toutes les attractions fonctionnent-elles pendant les heures d’ouverture ?', answer: 'Non. Le vent, le gel ou la neige peuvent interrompre certaines attractions. Vérifie aussi les temps d’attente et l’état des attractions.' },
     ],
-    relatedTitle: 'À voir aussi',
-    relatedWait: 'Temps d’attente actuels',
-    relatedCrowd: 'Affluence prévue',
+    relatedTitle: 'Préparer ta visite', relatedWait: 'Temps d’attente en direct', relatedCrowd: 'Prévisions d’affluence',
   },
-
-  nl: {
-    metaTitle: 'Openingstijden Europa-Park: vandaag en de komende dagen',
-    metaDescription:
-      'Wanneer is Europa-Park open? De gemelde openings- en sluitingstijden voor vandaag en de komende openingsdagen, met de drukte per dag.',
-    eyebrow: 'Openingsdagen',
-    title: 'Openingstijden Europa-Park',
-    intro:
-      'De gemelde openings- en sluitingstijden voor de komende openingsdagen. In het zomerseizoen opent Europa-Park doorgaans om 09:00 uur; de werkelijke tijden hangen af van seizoen, weekdag en evenementen en kunnen op korte termijn wijzigen.',
-    hoursColumn: 'Open van – tot',
-    todayLabel: 'Vandaag',
-    upcomingTitle: 'Komende openingsdagen',
-    upcomingDesc: 'Alle door de bron gemelde openingsdagen binnen de nu beschikbare periode.',
-    closedLabel: 'Gesloten',
-    noDataTitle: 'Op dit moment geen openingsdagen gemeld',
-    noDataText:
-      'Voor de nu bekende periode zijn er geen openingsdagen. Dat is normaal tijdens de seizoenspauze. De officiële informatie van Europa-Park is altijd leidend.',
-    loadingLabel: 'Openingstijden worden geladen',
-    crowdLabel: 'Drukte',
-    sourceNote:
-      'Openingstijden en drukte komen van de onafhankelijke bron ParkQueueTimes.com en zijn een richtlijn, geen toezegging. Ter plaatse en bij het plannen is de officiële informatie van Europa-Park bepalend.',
-    officialLinkLabel: 'Officiële openingstijden Europa-Park',
-    faq: [
-      {
-        question: 'Hoe laat gaat Europa-Park open?',
-        answer:
-          'In het zomerseizoen opent Europa-Park meestal om 09:00 uur en sluit om 18:00 uur. In het winterseizoen en op evenementdagen gelden andere tijden. De tabel op deze pagina toont de gemelde tijden voor elke komende openingsdag.',
-      },
-      {
-        question: 'Is Europa-Park het hele jaar open?',
-        answer:
-          'Nee. Op het zomerseizoen volgt het winterseizoen, met daartussen een seizoenspauze van enkele weken waarin het park gesloten is. In die periode meldt de bron geen openingsdagen en toont deze pagina geen tijden.',
-      },
-      {
-        question: 'Hoe vroeg moet je voor de opening aanwezig zijn?',
-        answer:
-          'Wil je de eerste attracties zonder lange rij meepakken, dan werkt 30 tot 45 minuten voor de officiële opening bij de ingang staan in de praktijk goed. Op drukke dagen lopen de wachttijden al in het eerste uur duidelijk op.',
-      },
-      {
-        question: 'Veranderen de openingstijden op korte termijn?',
-        answer:
-          'Ja, dat gebeurt — bij evenementen, verlengde avonden of weersomstandigheden. Deze pagina geeft de laatst gemelde stand weer en noemt het tijdstip van opvragen. De officiële informatie van de exploitant is altijd leidend.',
-      },
-    ],
-    relatedTitle: 'Ook interessant',
-    relatedWait: 'Actuele wachttijden',
-    relatedCrowd: 'Druktevoorspelling',
-  },
-
   it: {
-    metaTitle: 'Orari di apertura di Europa-Park: oggi e i prossimi giorni',
-    metaDescription:
-      'Quando è aperto Europa-Park? Gli orari di apertura e chiusura comunicati per oggi e per i prossimi giorni di apertura, con l’affluenza per ciascun giorno.',
-    eyebrow: 'Giorni di apertura',
-    title: 'Orari di apertura di Europa-Park',
-    intro:
-      'Gli orari di apertura e chiusura comunicati per i prossimi giorni di apertura. Nella stagione estiva Europa-Park apre di norma alle 09:00; gli orari effettivi dipendono dalla stagione, dal giorno della settimana e dagli eventi e possono cambiare con breve preavviso.',
-    hoursColumn: 'Aperto dalle – alle',
-    todayLabel: 'Oggi',
-    upcomingTitle: 'Prossimi giorni di apertura',
-    upcomingDesc: 'Tutti i giorni di apertura comunicati dalla fonte nel periodo attualmente disponibile.',
-    closedLabel: 'Chiuso',
-    noDataTitle: 'Al momento nessun giorno di apertura comunicato',
-    noDataText:
-      'Per il periodo attualmente noto non risultano giorni di apertura. È normale durante la pausa stagionale. Fanno sempre fede le informazioni ufficiali di Europa-Park.',
-    loadingLabel: 'Caricamento degli orari',
-    crowdLabel: 'Affluenza',
-    sourceNote:
-      'Orari e affluenza provengono dalla fonte indipendente ParkQueueTimes.com e sono un orientamento, non un impegno. In loco e per la pianificazione fanno fede le informazioni ufficiali di Europa-Park.',
-    officialLinkLabel: 'Orari ufficiali di Europa-Park',
+    metaTitle: 'Orari di Europa-Park oggi e nei prossimi giorni',
+    metaDescription: 'A che ora apre Europa-Park a Rust? Controlla gli orari comunicati, l’affluenza prevista per ogni giorno e le eccezioni invernali.',
+    eyebrow: 'Giorno di visita', title: 'Orari di Europa-Park',
+    intro: 'Europa-Park di solito apre alle 11:00 in inverno e alle 09:00 in estate. Controlla la data prima di partire. Gli orari sono quelli locali di Rust.',
+    hoursColumn: 'Dalle – alle', todayLabel: 'Oggi', upcomingTitle: 'Prossimi giorni di apertura',
+    upcomingDesc: 'Fino a sette giorni di apertura comunicati. La percentuale indica l’affluenza stimata. Un trattino indica che manca la previsione.',
+    closedLabel: 'Chiuso', noDataTitle: 'Orari al momento non disponibili',
+    noDataText: 'L’assenza di orari non significa necessariamente che il parco sia chiuso. Controlla la data nel calendario ufficiale.',
+    loadingLabel: 'Caricamento degli orari', crowdLabel: 'Affluenza',
+    sourceNote: 'Gli orari e le previsioni di ParkQueueTimes.com sono indicativi. Fa fede il calendario ufficiale di Europa-Park.',
+    officialLinkLabel: 'Orari ufficiali di Europa-Park', faqTitle: 'Domande sugli orari',
     faq: [
-      {
-        question: 'A che ora apre Europa-Park?',
-        answer:
-          'Nella stagione estiva Europa-Park apre di solito alle 09:00 e chiude alle 18:00. Nella stagione invernale e nei giorni con eventi valgono orari diversi. La tabella in questa pagina mostra gli orari comunicati per ogni prossimo giorno di apertura.',
-      },
-      {
-        question: 'Europa-Park è aperto tutto l’anno?',
-        answer:
-          'No. Alla stagione estiva segue quella invernale, con in mezzo una pausa stagionale di alcune settimane in cui il parco è chiuso. In quel periodo la fonte non comunica giorni di apertura e questa pagina non mostra orari.',
-      },
-      {
-        question: 'Quanto tempo prima dell’apertura conviene arrivare?',
-        answer:
-          'Per fare le prime attrazioni senza lunghe file, presentarsi all’ingresso 30-45 minuti prima dell’apertura ufficiale funziona bene nella pratica. Nei giorni affollati le code crescono sensibilmente già nella prima ora di attività.',
-      },
-      {
-        question: 'Gli orari cambiano con breve preavviso?',
-        answer:
-          'Sì, capita — per eventi, serate prolungate o condizioni meteo. Questa pagina riporta l’ultimo stato comunicato e indica l’ora della consultazione. Fa sempre fede l’informazione ufficiale del gestore.',
-      },
+      { question: 'A che ora chiude Europa-Park?', answer: 'Di norma Europa-Park rimane aperto almeno fino alle 19:00 in inverno e alle 18:00 in estate. Può chiudere più tardi.' },
+      { question: 'Europa-Park è aperto tutto l’anno?', answer: 'No. Ci sono pause tra le stagioni. In inverno il parco resta chiuso anche il 24 e il 25 dicembre 2026.' },
+      { question: 'Quando termina la stagione invernale per chi visita il parco in giornata?', answer: 'L’ultimo giorno di apertura ordinaria senza pernottamento è il 9 gennaio 2027. Il 10 gennaio sono ammessi solo gli invitati e chi pernotta al Resort. Non è possibile prenotare con il ResortPass per quel giorno.' },
+      { question: 'Tutte le attrazioni sono in funzione durante l’apertura?', answer: 'No. Vento, ghiaccio o neve possono fermare alcune attrazioni. Controlla anche i tempi di attesa e le attrazioni aperte.' },
     ],
-    relatedTitle: 'Da vedere anche',
-    relatedWait: 'Tempi di attesa attuali',
-    relatedCrowd: 'Previsione affluenza',
+    relatedTitle: 'Organizza la visita', relatedWait: 'Tempi di attesa in diretta', relatedCrowd: 'Previsione di affluenza',
+  },
+  nl: {
+    metaTitle: 'Openingstijden van Europa-Park vandaag en de komende dagen',
+    metaDescription: 'Hoe laat gaat Europa-Park in Rust open? Bekijk de gemelde openingstijden, de verwachte drukte per dag en de uitzonderingen in de winter.',
+    eyebrow: 'Bezoekdag', title: 'Openingstijden Europa-Park',
+    intro: 'Europa-Park gaat in de winter doorgaans om 11:00 uur open en in de zomer om 09:00 uur. Controleer je bezoekdag voor vertrek. Alle tijden zijn lokaal in Rust.',
+    hoursColumn: 'Van – tot', todayLabel: 'Vandaag', upcomingTitle: 'Komende openingsdagen',
+    upcomingDesc: 'Maximaal zeven gemelde openingsdagen. Het percentage geeft de verwachte drukte aan. Een streepje betekent dat de voorspelling ontbreekt.',
+    closedLabel: 'Gesloten', noDataTitle: 'Momenteel geen openingstijden beschikbaar',
+    noDataText: 'Ontbrekende tijden betekenen niet automatisch dat het park gesloten is. Controleer je datum in de officiële kalender.',
+    loadingLabel: 'Openingstijden laden', crowdLabel: 'Drukte',
+    sourceNote: 'De tijden en voorspellingen van ParkQueueTimes.com zijn indicatief. De officiële kalender van Europa-Park is bepalend.',
+    officialLinkLabel: 'Officiële openingstijden van Europa-Park', faqTitle: 'Vragen over openingstijden',
+    faq: [
+      { question: 'Hoe laat sluit Europa-Park?', answer: 'Europa-Park is in de winter normaal tot minstens 19:00 uur open en in de zomer tot minstens 18:00 uur. Het park kan later sluiten.' },
+      { question: 'Is Europa-Park het hele jaar open?', answer: 'Nee. Het park sluit tussen de seizoenen en in de winter ook op 24 en 25 december 2026.' },
+      { question: 'Wanneer eindigt het winterseizoen voor daggasten?', answer: 'De laatste reguliere bezoekdag zonder overnachting is 9 januari 2027. Op 10 januari mogen alleen genodigden en verblijfsgasten van het resort naar binnen. Reserveren met een ResortPass is die dag niet mogelijk.' },
+      { question: 'Zijn alle attracties tijdens de openingstijden in bedrijf?', answer: 'Nee. Wind, ijs of sneeuw kunnen attracties stilleggen. Controleer ook de actuele wachttijden en de status van de attracties.' },
+    ],
+    relatedTitle: 'Plan je bezoek', relatedWait: 'Actuele wachttijden', relatedCrowd: 'Drukteverwachting',
+  },
+  es: {
+    metaTitle: 'Horario de Europa-Park hoy y los próximos días',
+    metaDescription: '¿A qué hora abre Europa-Park en Rust? Consulta los horarios comunicados, la afluencia prevista por día y las excepciones de invierno.',
+    eyebrow: 'Día de visita', title: 'Horario de Europa-Park',
+    intro: 'Europa-Park suele abrir a las 11:00 en invierno y a las 09:00 en verano. Comprueba tu fecha antes de salir. Todas las horas son locales de Rust.',
+    hoursColumn: 'De – a', todayLabel: 'Hoy', upcomingTitle: 'Próximos días de apertura',
+    upcomingDesc: 'Hasta siete días de apertura anunciados. El porcentaje estima la afluencia. Un guion indica que no hay previsión.',
+    closedLabel: 'Cerrado', noDataTitle: 'Horarios no disponibles en este momento',
+    noDataText: 'Que no haya horarios no significa necesariamente que el parque esté cerrado. Consulta tu fecha en el calendario oficial.',
+    loadingLabel: 'Cargando horarios', crowdLabel: 'Afluencia',
+    sourceNote: 'Los horarios y las previsiones de ParkQueueTimes.com son orientativos. Prevalece el calendario oficial de Europa-Park.',
+    officialLinkLabel: 'Horario oficial de Europa-Park', faqTitle: 'Preguntas sobre los horarios',
+    faq: [
+      { question: '¿A qué hora cierra Europa-Park?', answer: 'Europa-Park suele estar abierto al menos hasta las 19:00 en invierno y las 18:00 en verano. Puede cerrar más tarde.' },
+      { question: '¿Abre Europa-Park todo el año?', answer: 'No. El parque cierra entre temporadas y también el 24 y 25 de diciembre de 2026 durante la temporada de invierno.' },
+      { question: '¿Cuándo acaba la temporada de invierno para las visitas de un día?', answer: 'El último día de visita regular sin alojamiento es el 9 de enero de 2027. El 10 de enero solo entran las personas invitadas y quienes se alojen en el complejo. No se puede reservar con el ResortPass para ese día.' },
+      { question: '¿Funcionan todas las atracciones durante el horario de apertura?', answer: 'No. El viento, el hielo o la nieve pueden detener algunas atracciones. Comprueba también los tiempos de espera y las atracciones abiertas.' },
+    ],
+    relatedTitle: 'Planifica tu visita', relatedWait: 'Tiempos de espera en directo', relatedCrowd: 'Previsión de afluencia',
+  },
+  sv: {
+    metaTitle: 'Europa-Parks öppettider i dag och de kommande dagarna',
+    metaDescription: 'När öppnar Europa-Park i Rust? Se rapporterade tider, förväntad trängsel per dag och undantag på vintern.',
+    eyebrow: 'Besöksdag', title: 'Öppettider för Europa-Park',
+    intro: 'Europa-Park öppnar vanligtvis 11:00 på vintern och 09:00 på sommaren. Kontrollera ditt datum före avresan. Alla tider är lokal tid i Rust.',
+    hoursColumn: 'Från – till', todayLabel: 'I dag', upcomingTitle: 'Kommande öppetdagar',
+    upcomingDesc: 'Upp till sju rapporterade öppetdagar. Procenttalet visar förväntad trängsel. Ett streck betyder att prognos saknas.',
+    closedLabel: 'Stängt', noDataTitle: 'Öppettider saknas just nu',
+    noDataText: 'Att tider saknas betyder inte säkert att parken är stängd. Kontrollera datumet i den officiella kalendern.',
+    loadingLabel: 'Hämtar öppettider', crowdLabel: 'Trängsel',
+    sourceNote: 'Tider och prognoser från ParkQueueTimes.com är vägledande. Det är Europa-Parks officiella kalender som gäller.',
+    officialLinkLabel: 'Europa-Parks officiella öppettider', faqTitle: 'Frågor om öppettider',
+    faq: [
+      { question: 'När stänger Europa-Park?', answer: 'Europa-Park brukar hålla öppet till minst 19:00 på vintern och minst 18:00 på sommaren. Parken kan stänga senare.' },
+      { question: 'Är Europa-Park öppet hela året?', answer: 'Nej. Parken stänger mellan säsongerna och har även stängt den 24 och 25 december 2026 under vintersäsongen.' },
+      { question: 'När slutar vintersäsongen för dagsbesökare?', answer: 'Sista ordinarie besöksdag utan övernattning är den 9 januari 2027. Den 10 januari får bara inbjudna gäster och gäster som övernattar på resorten komma in. Då går det inte att boka med ResortPass.' },
+      { question: 'Är alla attraktioner i gång under öppettiderna?', answer: 'Nej. Vind, is eller snö kan stoppa enskilda attraktioner. Kontrollera även kötider och vilka attraktioner som är öppna.' },
+    ],
+    relatedTitle: 'Planera ditt besök', relatedWait: 'Aktuella kötider', relatedCrowd: 'Besöksprognos',
+  },
+  ro: {
+    metaTitle: 'Programul Europa-Park astăzi și în zilele următoare',
+    metaDescription: 'La ce oră se deschide Europa-Park în Rust? Verifică programul anunțat, aglomerația estimată pe zile și excepțiile din timpul iernii.',
+    eyebrow: 'Ziua vizitei', title: 'Programul Europa-Park',
+    intro: 'Europa-Park se deschide de obicei la 11:00 iarna și la 09:00 vara. Verifică data înainte de plecare. Orele sunt cele locale din Rust.',
+    hoursColumn: 'Interval', todayLabel: 'Astăzi', upcomingTitle: 'Următoarele zile de deschidere',
+    upcomingDesc: 'Până la șapte zile de deschidere anunțate. Procentul estimează aglomerația. O liniuță indică lipsa prognozei.',
+    closedLabel: 'Închis', noDataTitle: 'Program momentan indisponibil',
+    noDataText: 'Lipsa programului nu înseamnă neapărat că parcul este închis. Verifică data în calendarul oficial.',
+    loadingLabel: 'Se încarcă programul', crowdLabel: 'Aglomerație',
+    sourceNote: 'Programul și estimările de la ParkQueueTimes.com sunt orientative. Are prioritate calendarul oficial Europa-Park.',
+    officialLinkLabel: 'Programul oficial Europa-Park', faqTitle: 'Întrebări despre program',
+    faq: [
+      { question: 'La ce oră se închide Europa-Park?', answer: 'Europa-Park este de obicei deschis cel puțin până la 19:00 iarna și până la 18:00 vara. Se poate închide mai târziu.' },
+      { question: 'Europa-Park este deschis tot anul?', answer: 'Nu. Parcul se închide între sezoane și în zilele de 24 și 25 decembrie 2026, în sezonul de iarnă.' },
+      { question: 'Când se încheie sezonul de iarnă pentru vizitatorii de o zi?', answer: 'Ultima zi obișnuită de vizită fără cazare este 9 ianuarie 2027. Pe 10 ianuarie au acces doar invitații și oaspeții cazați în complex. Nu se fac rezervări cu ResortPass pentru acea zi.' },
+      { question: 'Funcționează toate atracțiile în timpul programului?', answer: 'Nu. Vântul, gheața sau zăpada pot opri unele atracții. Verifică și timpii de așteptare și atracțiile deschise.' },
+    ],
+    relatedTitle: 'Planifică vizita', relatedWait: 'Timpi de așteptare în timp real', relatedCrowd: 'Prognoza aglomerației',
+  },
+  cs: {
+    metaTitle: 'Otevírací doba Europa-Parku dnes a v dalších dnech',
+    metaDescription: 'V kolik hodin otevírá Europa-Park v Rustu? Podívej se na ohlášené časy, očekávanou návštěvnost podle dnů i zimní výjimky.',
+    eyebrow: 'Den návštěvy', title: 'Otevírací doba Europa-Parku',
+    intro: 'Europa-Park obvykle otevírá v zimě v 11:00 a v létě v 09:00. Před cestou si ověř svůj termín. Všechny časy jsou místní pro Rust.',
+    hoursColumn: 'Od – do', todayLabel: 'Dnes', upcomingTitle: 'Nejbližší provozní dny',
+    upcomingDesc: 'Až sedm ohlášených provozních dnů. Procento vyjadřuje očekávanou návštěvnost. Pomlčka znamená, že chybí předpověď.',
+    closedLabel: 'Zavřeno', noDataTitle: 'Otevírací doba nyní není k dispozici',
+    noDataText: 'Chybějící údaje nemusí znamenat, že je park zavřený. Ověř si termín v oficiálním kalendáři.',
+    loadingLabel: 'Načítání otevírací doby', crowdLabel: 'Návštěvnost',
+    sourceNote: 'Časy a předpovědi z ParkQueueTimes.com jsou orientační. Rozhodující je oficiální kalendář Europa-Parku.',
+    officialLinkLabel: 'Oficiální otevírací doba Europa-Parku', faqTitle: 'Otázky k otevírací době',
+    faq: [
+      { question: 'V kolik hodin Europa-Park zavírá?', answer: 'Europa-Park má obvykle otevřeno v zimě alespoň do 19:00 a v létě alespoň do 18:00. Může zavřít i později.' },
+      { question: 'Má Europa-Park otevřeno celý rok?', answer: 'Ne. Park má zavřeno mezi sezónami a v zimní sezóně také 24. a 25. prosince 2026.' },
+      { question: 'Kdy končí zimní sezóna pro jednodenní návštěvníky?', answer: 'Posledním běžným dnem bez přenocování je 9. leden 2027. Dne 10. ledna mohou přijít jen pozvaní hosté a hosté ubytovaní v resortu. S kartou ResortPass nelze na tento den rezervovat vstup.' },
+      { question: 'Jsou všechny atrakce v provozu po celou otevírací dobu?', answer: 'Ne. Vítr, náledí nebo sníh mohou provoz jednotlivých atrakcí zastavit. Ověř si také aktuální čekací doby a stav atrakcí.' },
+    ],
+    relatedTitle: 'Naplánuj návštěvu', relatedWait: 'Aktuální čekací doby', relatedCrowd: 'Předpověď návštěvnosti',
+  },
+  pl: {
+    metaTitle: 'Godziny otwarcia Europa-Parku dziś i w najbliższych dniach',
+    metaDescription: 'O której otwiera się Europa-Park w Rust? Sprawdź podane godziny otwarcia, prognozę frekwencji na każdy dzień i wyjątki w zimie.',
+    eyebrow: 'Dzień wizyty', title: 'Godziny otwarcia Europa-Parku',
+    intro: 'Europa-Park otwiera się zwykle o 11:00 zimą i o 09:00 latem. Sprawdź termin przed wyjazdem. Wszystkie godziny podano według czasu lokalnego w Rust.',
+    hoursColumn: 'Od – do', todayLabel: 'Dziś', upcomingTitle: 'Najbliższe dni otwarcia',
+    upcomingDesc: 'Do siedmiu zapowiedzianych dni otwarcia. Procent określa przewidywaną frekwencję. Kreska oznacza brak prognozy.',
+    closedLabel: 'Zamknięte', noDataTitle: 'Godziny otwarcia są teraz niedostępne',
+    noDataText: 'Brak godzin nie musi oznaczać, że park jest zamknięty. Sprawdź datę w oficjalnym kalendarzu.',
+    loadingLabel: 'Wczytywanie godzin otwarcia', crowdLabel: 'Frekwencja',
+    sourceNote: 'Godziny i prognozy z ParkQueueTimes.com mają charakter orientacyjny. Decyduje oficjalny kalendarz Europa-Parku.',
+    officialLinkLabel: 'Oficjalne godziny otwarcia Europa-Parku', faqTitle: 'Pytania o godziny otwarcia',
+    faq: [
+      { question: 'O której zamyka się Europa-Park?', answer: 'Europa-Park jest zwykle czynny co najmniej do 19:00 zimą i do 18:00 latem. Park może zostać otwarty dłużej.' },
+      { question: 'Czy Europa-Park jest otwarty cały rok?', answer: 'Nie. Park jest zamknięty między sezonami, a zimą także 24 i 25 grudnia 2026 r.' },
+      { question: 'Kiedy kończy się sezon zimowy dla gości bez noclegu?', answer: 'Ostatnim zwykłym dniem wizyty bez noclegu jest 9 stycznia 2027 r. Dnia 10 stycznia wstęp mają wyłącznie osoby zaproszone i goście nocujący w ośrodku. Na ten dzień nie można dokonać rezerwacji z kartą ResortPass.' },
+      { question: 'Czy w godzinach otwarcia działają wszystkie atrakcje?', answer: 'Nie. Wiatr, oblodzenie lub śnieg mogą zatrzymać poszczególne atrakcje. Sprawdź też aktualne czasy oczekiwania i czynne atrakcje.' },
+    ],
+    relatedTitle: 'Zaplanuj wizytę', relatedWait: 'Aktualne czasy oczekiwania', relatedCrowd: 'Prognoza frekwencji',
+  },
+  tr: {
+    metaTitle: 'Europa-Park bugün ve önümüzdeki günlerde kaçta açık?',
+    metaDescription: 'Rust’taki Europa-Park kaçta açılıyor? Bildirilen açılış saatlerini, günlük yoğunluk tahminini ve kış istisnalarını incele.',
+    eyebrow: 'Ziyaret günü', title: 'Europa-Park açılış saatleri',
+    intro: 'Europa-Park genellikle kışın 11:00’de, yazın 09:00’da açılır. Yola çıkmadan önce ziyaret tarihini kontrol et. Saatler Rust yerel saatidir.',
+    hoursColumn: 'Saatler', todayLabel: 'Bugün', upcomingTitle: 'Parkın açık olacağı günler',
+    upcomingDesc: 'Bildirilen en fazla yedi açık gün gösterilir. Yüzde, tahmini yoğunluğu belirtir. Çizgi varsa tahmin yoktur.',
+    closedLabel: 'Kapalı', noDataTitle: 'Açılış saatleri şu an mevcut değil',
+    noDataText: 'Saatlerin görünmemesi parkın kapalı olduğu anlamına gelmez. Tarihi resmî takvimden kontrol et.',
+    loadingLabel: 'Açılış saatleri yükleniyor', crowdLabel: 'Yoğunluk',
+    sourceNote: 'ParkQueueTimes.com tarafından bildirilen saatler ve tahminler yol gösterir. Europa-Park’ın resmî takvimi esas alınır.',
+    officialLinkLabel: 'Resmî Europa-Park açılış saatleri', faqTitle: 'Açılış saatleri hakkında sorular',
+    faq: [
+      { question: 'Europa-Park kaçta kapanıyor?', answer: 'Europa-Park normalde kışın en az 19:00’a, yazın en az 18:00’e kadar açıktır. Daha geç de kapanabilir.' },
+      { question: 'Europa-Park yıl boyunca açık mı?', answer: 'Hayır. Park sezonlar arasında ve kış sezonunda 24 ve 25 Aralık 2026’da kapalıdır.' },
+      { question: 'Günübirlik ziyaretçiler için kış sezonu ne zaman bitiyor?', answer: 'Konaklamasız son normal ziyaret günü 9 Ocak 2027. 10 Ocak’ta yalnızca davetliler ve tesiste konaklayanlar girebilir. O gün için ResortPass ile rezervasyon yapılamaz.' },
+      { question: 'Park açıkken tüm üniteler çalışıyor mu?', answer: 'Hayır. Rüzgâr, buz veya kar bazı ünitelerin çalışmasını engelleyebilir. Güncel bekleme sürelerini ve hangi ünitelerin açık olduğunu da kontrol et.' },
+    ],
+    relatedTitle: 'Ziyaretini planla', relatedWait: 'Güncel bekleme süreleri', relatedCrowd: 'Yoğunluk tahmini',
+  },
+  da: {
+    metaTitle: 'Europa-Parks åbningstider i dag og de kommende dage',
+    metaDescription: 'Hvornår åbner Europa-Park i Rust? Se oplyste åbningstider, forventet travlhed pr. dag og undtagelser om vinteren.',
+    eyebrow: 'Besøgsdag', title: 'Åbningstider i Europa-Park',
+    intro: 'Europa-Park åbner normalt kl. 11:00 om vinteren og kl. 09:00 om sommeren. Tjek datoen inden afrejse. Tiderne er lokal tid i Rust.',
+    hoursColumn: 'Fra – til', todayLabel: 'I dag', upcomingTitle: 'Kommende åbningsdage',
+    upcomingDesc: 'Op til syv oplyste åbningsdage. Procenten viser den forventede travlhed. En streg betyder, at der ikke er en prognose.',
+    closedLabel: 'Lukket', noDataTitle: 'Ingen åbningstider tilgængelige lige nu',
+    noDataText: 'Manglende tider betyder ikke nødvendigvis, at parken er lukket. Tjek datoen i den officielle kalender.',
+    loadingLabel: 'Henter åbningstider', crowdLabel: 'Travlhed',
+    sourceNote: 'Tider og prognoser fra ParkQueueTimes.com er vejledende. Det er Europa-Parks officielle kalender, der gælder.',
+    officialLinkLabel: 'Europa-Parks officielle åbningstider', faqTitle: 'Spørgsmål om åbningstider',
+    faq: [
+      { question: 'Hvornår lukker Europa-Park?', answer: 'Europa-Park holder normalt åbent til mindst kl. 19:00 om vinteren og kl. 18:00 om sommeren. Parken kan lukke senere.' },
+      { question: 'Er Europa-Park åben hele året?', answer: 'Nej. Parken lukker mellem sæsonerne og i vintersæsonen også den 24. og 25. december 2026.' },
+      { question: 'Hvornår slutter vintersæsonen for dagsgæster?', answer: 'Sidste almindelige besøgsdag uden overnatning er den 9. januar 2027. Den 10. januar har kun inviterede gæster og overnattende gæster på resortet adgang. Man kan ikke reservere med ResortPass den dag.' },
+      { question: 'Kører alle forlystelser i åbningstiden?', answer: 'Nej. Vind, is og sne kan standse enkelte forlystelser. Tjek også aktuelle ventetider og åbne forlystelser.' },
+    ],
+    relatedTitle: 'Planlæg dit besøg', relatedWait: 'Aktuelle ventetider', relatedCrowd: 'Besøgsprognose',
+  },
+  el: {
+    metaTitle: 'Ωράριο του Europa-Park σήμερα και τις επόμενες ημέρες',
+    metaDescription: 'Τι ώρα ανοίγει το Europa-Park στο Rust; Δες τις ώρες λειτουργίας, την αναμενόμενη κίνηση ανά ημέρα και τις εξαιρέσεις του χειμώνα.',
+    eyebrow: 'Ημέρα επίσκεψης', title: 'Ωράριο του Europa-Park',
+    intro: 'Το Europa-Park ανοίγει συνήθως στις 11:00 τον χειμώνα και στις 09:00 το καλοκαίρι. Έλεγξε την ημερομηνία πριν φύγεις. Οι ώρες είναι τοπικές για το Rust.',
+    hoursColumn: 'Από – έως', todayLabel: 'Σήμερα', upcomingTitle: 'Επόμενες ημέρες λειτουργίας',
+    upcomingDesc: 'Έως επτά ανακοινωμένες ημέρες λειτουργίας. Το ποσοστό δείχνει την αναμενόμενη κίνηση. Η παύλα σημαίνει ότι δεν υπάρχει πρόβλεψη.',
+    closedLabel: 'Κλειστό', noDataTitle: 'Το ωράριο δεν είναι διαθέσιμο τώρα',
+    noDataText: 'Η έλλειψη ωραρίου δεν σημαίνει απαραίτητα ότι το πάρκο είναι κλειστό. Έλεγξε την ημερομηνία στο επίσημο ημερολόγιο.',
+    loadingLabel: 'Φόρτωση ωραρίου', crowdLabel: 'Κίνηση',
+    sourceNote: 'Οι ώρες και οι προβλέψεις του ParkQueueTimes.com είναι ενδεικτικές. Ισχύει το επίσημο ημερολόγιο του Europa-Park.',
+    officialLinkLabel: 'Επίσημο ωράριο του Europa-Park', faqTitle: 'Ερωτήσεις για το ωράριο',
+    faq: [
+      { question: 'Τι ώρα κλείνει το Europa-Park;', answer: 'Το Europa-Park μένει συνήθως ανοιχτό τουλάχιστον μέχρι τις 19:00 τον χειμώνα και τις 18:00 το καλοκαίρι. Μπορεί να κλείσει και αργότερα.' },
+      { question: 'Είναι το Europa-Park ανοιχτό όλο τον χρόνο;', answer: 'Όχι. Το πάρκο κλείνει μεταξύ των σεζόν και τον χειμώνα στις 24 και 25 Δεκεμβρίου 2026.' },
+      { question: 'Πότε τελειώνει η χειμερινή περίοδος για τους ημερήσιους επισκέπτες;', answer: 'Η τελευταία τακτική επίσκεψη χωρίς διανυκτέρευση είναι στις 9 Ιανουαρίου 2027. Στις 10 Ιανουαρίου μπαίνουν μόνο προσκεκλημένοι και όσοι διανυκτερεύουν στο θέρετρο. Δεν γίνονται κρατήσεις με ResortPass για εκείνη την ημέρα.' },
+      { question: 'Λειτουργούν όλα τα παιχνίδια όταν το πάρκο είναι ανοιχτό;', answer: 'Όχι. Ο άνεμος, ο πάγος ή το χιόνι μπορεί να διακόψουν τη λειτουργία τους. Δες επίσης τους χρόνους αναμονής και ποια παιχνίδια λειτουργούν.' },
+    ],
+    relatedTitle: 'Οργάνωσε την επίσκεψη', relatedWait: 'Τρέχοντες χρόνοι αναμονής', relatedCrowd: 'Πρόβλεψη κίνησης',
+  },
+  pt: {
+    metaTitle: 'Horário do Europa-Park hoje e nos próximos dias',
+    metaDescription: 'A que horas abre o Europa-Park em Rust? Consulta os horários anunciados, a afluência prevista por dia e as exceções de inverno.',
+    eyebrow: 'Dia da visita', title: 'Horário do Europa-Park',
+    intro: 'O Europa-Park abre geralmente às 11:00 no inverno e às 09:00 no verão. Confirma a data antes de sair. As horas indicadas são as horas locais de Rust.',
+    hoursColumn: 'Das – às', todayLabel: 'Hoje', upcomingTitle: 'Próximos dias de abertura',
+    upcomingDesc: 'Até sete dias de abertura anunciados. A percentagem indica a afluência prevista. Um traço significa que não há previsão.',
+    closedLabel: 'Fechado', noDataTitle: 'Horários indisponíveis de momento',
+    noDataText: 'A falta de horários não significa necessariamente que o parque esteja fechado. Consulta a data no calendário oficial.',
+    loadingLabel: 'A carregar horários', crowdLabel: 'Afluência',
+    sourceNote: 'Os horários e as previsões de ParkQueueTimes.com são indicativos. Prevalece o calendário oficial do Europa-Park.',
+    officialLinkLabel: 'Horário oficial do Europa-Park', faqTitle: 'Perguntas sobre o horário',
+    faq: [
+      { question: 'A que horas fecha o Europa-Park?', answer: 'O Europa-Park costuma estar aberto pelo menos até às 19:00 no inverno e às 18:00 no verão. Pode fechar mais tarde.' },
+      { question: 'O Europa-Park está aberto todo o ano?', answer: 'Não. O parque fecha entre épocas e também a 24 e 25 de dezembro de 2026 durante a época de inverno.' },
+      { question: 'Quando termina a época de inverno para as visitas de um dia?', answer: 'O último dia de visita regular sem dormida é 9 de janeiro de 2027. A 10 de janeiro só entram os convidados e os hóspedes do complexo. Não é possível reservar com o ResortPass para esse dia.' },
+      { question: 'Todas as atrações funcionam durante o horário de abertura?', answer: 'Não. O vento, o gelo e a neve podem levar à paragem de algumas atrações. Consulta também os tempos de espera e as atrações abertas.' },
+    ],
+    relatedTitle: 'Planeia a tua visita', relatedWait: 'Tempos de espera em direto', relatedCrowd: 'Previsão de afluência',
+  },
+  nb: {
+    metaTitle: 'Åpningstider i Europa-Park i dag og de kommende dagene',
+    metaDescription: 'Når åpner Europa-Park i Rust? Se meldte åpningstider, forventet pågang per dag og unntak om vinteren.',
+    eyebrow: 'Besøksdag', title: 'Åpningstider i Europa-Park',
+    intro: 'Europa-Park åpner vanligvis kl. 11:00 om vinteren og kl. 09:00 om sommeren. Sjekk datoen før avreise. Alle tider er lokal tid i Rust.',
+    hoursColumn: 'Fra – til', todayLabel: 'I dag', upcomingTitle: 'Kommende åpningsdager',
+    upcomingDesc: 'Opptil sju meldte åpningsdager. Prosenten viser forventet pågang. En strek betyr at det ikke finnes noen prognose.',
+    closedLabel: 'Stengt', noDataTitle: 'Åpningstider er ikke tilgjengelige nå',
+    noDataText: 'Manglende tider betyr ikke nødvendigvis at parken er stengt. Sjekk datoen i den offisielle kalenderen.',
+    loadingLabel: 'Henter åpningstider', crowdLabel: 'Pågang',
+    sourceNote: 'Tider og prognoser fra ParkQueueTimes.com er veiledende. Det er den offisielle kalenderen til Europa-Park som gjelder.',
+    officialLinkLabel: 'Offisielle åpningstider for Europa-Park', faqTitle: 'Spørsmål om åpningstider',
+    faq: [
+      { question: 'Når stenger Europa-Park?', answer: 'Europa-Park holder vanligvis åpent til minst kl. 19:00 om vinteren og kl. 18:00 om sommeren. Parken kan stenge senere.' },
+      { question: 'Er Europa-Park åpen hele året?', answer: 'Nei. Parken stenger mellom sesongene og holder også stengt 24. og 25. desember 2026 i vintersesongen.' },
+      { question: 'Når avsluttes vintersesongen for dagsgjester?', answer: 'Siste vanlige besøksdag uten overnatting er 9. januar 2027. Den 10. januar får bare inviterte og overnattingsgjester på resortet komme inn. Du kan ikke reservere med ResortPass den dagen.' },
+      { question: 'Er alle attraksjonene i drift i åpningstiden?', answer: 'Nei. Vind, is og snø kan stanse enkelte attraksjoner. Sjekk også ventetidene og hvilke attraksjoner som er åpne.' },
+    ],
+    relatedTitle: 'Planlegg besøket', relatedWait: 'Ventetider nå', relatedCrowd: 'Besøksprognose',
+  },
+  he: {
+    metaTitle: 'שעות הפתיחה של אירופה פארק היום ובימים הקרובים',
+    metaDescription: 'מתי נפתח אירופה פארק ברוסט? כאן אפשר לבדוק את שעות הפתיחה שדווחו, תחזית העומס לכל יום וחריגים בחורף.',
+    eyebrow: 'יום הביקור', title: 'שעות הפתיחה של אירופה פארק',
+    intro: 'אירופה פארק נפתח בדרך כלל בשעה 11:00 בחורף ובשעה 09:00 בקיץ. כדאי לבדוק את התאריך לפני היציאה. השעות הן לפי הזמן המקומי ברוסט.',
+    hoursColumn: 'שעות', todayLabel: 'היום', upcomingTitle: 'ימי הפעילות הקרובים',
+    upcomingDesc: 'עד שבעה ימי פעילות שדווחו. האחוזים משקפים את העומס הצפוי. מקף מציין שאין תחזית.',
+    closedLabel: 'סגור', noDataTitle: 'שעות הפתיחה אינן זמינות כרגע',
+    noDataText: 'היעדר שעות פתיחה אינו מעיד בהכרח שהפארק סגור. כדאי לבדוק את התאריך בלוח הרשמי.',
+    loadingLabel: 'שעות הפתיחה נטענות', crowdLabel: 'עומס',
+    sourceNote: 'השעות והתחזיות של ParkQueueTimes.com נועדו להכוונה. לוח הפעילות הרשמי של אירופה פארק הוא הקובע.',
+    officialLinkLabel: 'שעות הפתיחה הרשמיות של אירופה פארק', faqTitle: 'שאלות על שעות הפתיחה',
+    faq: [
+      { question: 'מתי אירופה פארק נסגר?', answer: 'אירופה פארק פתוח בדרך כלל לפחות עד 19:00 בחורף ולפחות עד 18:00 בקיץ. ייתכן שייסגר מאוחר יותר.' },
+      { question: 'האם אירופה פארק פתוח כל השנה?', answer: 'לא. הפארק נסגר בין העונות וגם ב־24 וב־25 בדצמבר 2026 בעונת החורף.' },
+      { question: 'מתי מסתיימת עונת החורף למבקרים ללא לינה?', answer: 'יום הביקור הרגיל האחרון ללא לינה הוא 9 בינואר 2027. ב־10 בינואר הכניסה למוזמנים ולאורחים שלנים במתחם בלבד. אי אפשר להזמין ביקור ליום זה עם ResortPass.' },
+      { question: 'האם כל המתקנים פעילים בשעות הפתיחה?', answer: 'לא. רוח, קרח או שלג עלולים להשבית חלק מהמתקנים. כדאי לבדוק גם את זמני ההמתנה ואילו מתקנים פעילים.' },
+    ],
+    relatedTitle: 'תכנון הביקור', relatedWait: 'זמני המתנה כעת', relatedCrowd: 'תחזית עומס',
+  },
+  hu: {
+    metaTitle: 'Az Europa-Park nyitvatartása ma és a következő napokban',
+    metaDescription: 'Mikor nyit az Europa-Park Rustban? Nézd meg a közölt nyitvatartást, a várható napi látogatottságot és a téli kivételeket.',
+    eyebrow: 'Látogatás napja', title: 'Az Europa-Park nyitvatartása',
+    intro: 'Az Europa-Park télen általában 11:00-kor, nyáron 09:00-kor nyit. Indulás előtt ellenőrizd a dátumot. Az időpontok Rust helyi ideje szerint értendők.',
+    hoursColumn: 'Idősáv', todayLabel: 'Ma', upcomingTitle: 'Következő nyitvatartási napok',
+    upcomingDesc: 'Legfeljebb hét bejelentett nyitvatartási nap. A százalék a várható látogatottságot jelzi. A gondolatjel hiányzó előrejelzést jelent.',
+    closedLabel: 'Zárva', noDataTitle: 'Jelenleg nincs elérhető nyitvatartás',
+    noDataText: 'Az adatok hiánya nem feltétlenül jelenti azt, hogy a park zárva van. Ellenőrizd a dátumot a hivatalos naptárban.',
+    loadingLabel: 'Nyitvatartás betöltése', crowdLabel: 'Látogatottság',
+    sourceNote: 'A ParkQueueTimes.com adatai és előrejelzései tájékoztató jellegűek. Az Europa-Park hivatalos naptára az irányadó.',
+    officialLinkLabel: 'Az Europa-Park hivatalos nyitvatartása', faqTitle: 'Kérdések a nyitvatartásról',
+    faq: [
+      { question: 'Mikor zár az Europa-Park?', answer: 'Az Europa-Park télen általában legalább 19:00-ig, nyáron legalább 18:00-ig tart nyitva. Előfordulhat, hogy később zár.' },
+      { question: 'Egész évben nyitva van az Europa-Park?', answer: 'Nem. A park a szezonok között és a téli szezonban 2026. december 24-én és 25-én is zárva tart.' },
+      { question: 'Mikor ér véget a téli szezon az egynapos látogatók számára?', answer: 'Az utolsó rendes látogatási nap szállás nélkül 2027. január 9. Január 10-én csak meghívottak és az üdülőhelyen megszálló vendégek léphetnek be. Erre a napra ResortPass kártyával nem lehet foglalni.' },
+      { question: 'Minden játék üzemel a nyitvatartási időben?', answer: 'Nem. A szél, a jég vagy a hó miatt egyes játékok leállhatnak. Ellenőrizd az aktuális várakozási időket és az üzemelő játékokat is.' },
+    ],
+    relatedTitle: 'Tervezd meg a látogatásod', relatedWait: 'Aktuális várakozási idők', relatedCrowd: 'Látogatottsági előrejelzés',
   },
 };
 

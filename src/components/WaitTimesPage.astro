@@ -290,7 +290,7 @@ const clientCopy = {
         <p>
           <a href="https://parkqueuetimes.com/" target="_blank" rel="noopener noreferrer">Powered by ParkQueueTimes.com</a>
           <span aria-hidden="true"> · </span>
-          <a href={officialAppUrl} target="_blank" rel="noopener noreferrer">{tr('wait.official_app')}</a>
+          <a href={officialAppUrl} target="_blank" rel="noopener noreferrer">{tr('wait.official_app')}{!officialAppUrls[lang] && ' (English)'}</a>
         </p>
         <p><a href={crowdCalendarPath} class="btn-secondary btn-secondary--inline">{tr('wait.forecast_cta')}</a></p>
       </div>

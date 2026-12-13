@@ -1,0 +1,9 @@
+[Unit]
+Description=Refresh tracker availability in canonical HTML and JSON-LD
+After=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/resortpass-tracker
+ExecStart=/usr/bin/docker exec resortpass-api bun scripts/refresh-status.ts
+TimeoutStartSec=100

@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const huPlanning = {
@@ -348,7 +349,7 @@ export const huPlanning = {
         },
         {
           "question": "Mennyibe kerül a ResortPass?",
-          "answer": "A legutóbbi hivatalos ellenőrzés szerint a Silver felnőtteknek 325 euróba, gyermekeknek és időseknek 275 euróba kerül; a Gold pedig rendre 495 és 430 euróba kerül."
+          "answer": `A legutóbbi hivatalos ellenőrzés szerint a Silver felnőtteknek ${passPrices.silverAdult} euróba, gyermekeknek és időseknek ${passPrices.silverReduced} euróba kerül; a Gold pedig rendre ${passPrices.goldAdult} és ${passPrices.goldReduced} euróba kerül.`
         },
         {
           "question": "Kapcsolatban áll a készletfigyelő az Europa-Parkkal?",
@@ -392,7 +393,7 @@ export const huPlanning = {
         },
         {
           "question": "Hány látogatás után éri meg egy bérlet?",
-          "answer": "A tényleges dátumoktól, a napijegyek áraitól és a használt további előnyöktől függ. Egyetlen számot adni megtévesztő lenne."
+          "answer": `Külön napi ${passPrices.park.low} € árú jegyekhez képest a Silver (${passPrices.silverAdult} €) az ${passExample.thresholds.silver}. látogatástól olcsóbb az engedélyezett napokon. A Gold (${passPrices.goldAdult} €) a ${passExample.thresholds.gold}. látogatástól olcsóbb. Egy évre, Rulantica nélkül, ha a bérlet megvásárolható és az időpontok foglalhatók.`
         }
       ]
     },
@@ -401,18 +402,18 @@ export const huPlanning = {
       "description": "A ResortPass aktuális árai felnőtteknek, gyerekeknek és időseknek, összehasonlítva az Europa-Park dátumfüggő napijegyeivel.",
       "eyebrow": "2026 árak",
       "heading": "Mennyibe kerül a ResortPass Silver és Gold?",
-      "answer": "A legutóbbi hivatalos ellenőrzés szerint a Silver 325 euró felnőtteknek és 275 euró gyermekeknek és időseknek; a Gold ára rendre 495 és 430 euró. Az aktuális értékesítési állapotot a valós idejű készletfigyelőben és a hivatalos jegyboltban ellenőrizd.",
+      "answer": `A legutóbbi hivatalos ellenőrzés szerint a Silver ${passPrices.silverAdult} euró felnőtteknek és ${passPrices.silverReduced} euró gyermekeknek és időseknek; a Gold ára rendre ${passPrices.goldAdult} és ${passPrices.goldReduced} euró. Az aktuális értékesítési állapotot a valós idejű készletfigyelőben és a hivatalos jegyboltban ellenőrizd.`,
       "sectionTitle": "Értékeld az árat a használattal együtt",
       "sectionIntro": "A napijegyek árai az időponttól függően változnak. Ezért az éves bérlet nem térül meg egy univerzális szám alapján, hanem a tényleges dátumaid függvényében.",
       "points": [
         {
           "title": "Silver",
-          "text": "325 euró felnőtteknek; 275 euró 4–11 éves gyermekeknek és 60 éves vagy idősebb személyeknek. Vedd figyelembe az elsődleges forrás dátumát.",
+          "text": `${passPrices.silverAdult} euró felnőtteknek; ${passPrices.silverReduced} euró 4–11 éves gyermekeknek és 60 éves vagy idősebb személyeknek. Vedd figyelembe az elsődleges forrás dátumát.`,
           "icon": "tabler:circle-letter-s"
         },
         {
           "title": "Gold",
-          "text": "495 euró felnőtteknek; 430 euró gyermekeknek és időseknek, további előnyökkel, például két Rulantica-napijeggyel.",
+          "text": `${passPrices.goldAdult} euró felnőtteknek; ${passPrices.goldReduced} euró gyermekeknek és időseknek, további előnyökkel, például két Rulantica-napijeggyel.`,
           "icon": "tabler:circle-letter-g"
         },
         {
@@ -441,9 +442,9 @@ export const huPlanning = {
       "description": "Így működik a látogatás foglalása ResortPass használatával: napregisztráció, férőhelyek, szállodai foglalás és a portál aktuális szabályai.",
       "eyebrow": "Foglalás",
       "heading": "Le kell foglalnod a látogatást ResortPass használatakor?",
-      "answer": "A szükséges foglalás a bérlettől, a látogatás napjától és az esetleges férőhelykorláttól függ. A ResortPass portál és a hivatalos GYIK az irányadó; a szállodai foglalás nem minden esetben helyettesíti automatikusan az összes szükséges lépést.",
+      "answer": 'Igen. Az egynapos látogatók minden Europa-Park-látogatást előre lefoglalnak a ResortPass portálon. Legfeljebb 5 időpont foglalható egyszerre, a szabad helyek függvényében.',
       "sectionTitle": "Ellenőrizz három dolgot indulás előtt",
-      "sectionIntro": "Az érvényes bérlet, az engedélyezett nap kiválasztása és a kötelező foglalás három külön követelmény.",
+      "sectionIntro": 'A ResortPass egy évig érvényes. Az új bérlet érvényessége a vásárlástól számított 14 napon belül kezdődik.',
       "points": [
         {
           "title": "Nyisd meg a bérlet portálját",
@@ -463,16 +464,16 @@ export const huPlanning = {
       ],
       "faqs": [
         {
-          "question": "Minden látogatást külön foglalnom kell?",
-          "answer": "Nem lehet általános választ adni az összes bérlettípusra és időszakra. Ellenőrizd az aktuális szabályt a ResortPass portálon minden látogatás előtt."
+          "question": 'Módosíthatom vagy lemondhatom az egynapos ResortPass-foglalást?',
+          "answer": 'Igen. A fel nem használt foglalásokat online le kell mondani. Módosításhoz mondd le az ingyenes foglalást a jegyáruházban, majd válassz új szabad napot.'
         },
         {
           "question": "Egy szállodai foglalás automatikusan tartalmazza a parkfoglalást?",
-          "answer": "A hivatalos GYIK különleges szabályokat ír le a vendégek számára. Ne alapozz feltételezésekre: ellenőrizd a konkrét foglalásodat a portálon."
+          "answer": 'Érvényes bérlet esetén az Europa-Park tematikus szállodái és a Silver Lake City a tartózkodás alatti nyitvatartási napokra lefoglalják a belépést, még a Silver kizárt napjaira is.'
         },
         {
           "question": "Mi történik, ha betelik a keret?",
-          "answer": "Az üzemeltető aktuális szabályai érvényesek. A készletfigyelő az értékesítést ellenőrzi, nem a személyes portál egyes látogatási napjainak férőhelyeit."
+          "answer": 'Ha betelt a nap, válassz másik időpontot, vagy nézz vissza később a portálra. Lemondásokkal felszabadulhatnak helyek.'
         }
       ]
     },
@@ -512,7 +513,7 @@ export const huPlanning = {
         },
         {
           "question": "Le kell foglalni a csomagban szereplő napokat?",
-          "answer": "Ellenőrizd az aktuális foglalási szabályokat a ResortPass portálon. A Rulantica napi férőhelyei korlátozottak."
+          "answer": 'Igen. A szállóvendégeknek is előre kell foglalniuk mindkét személyes Rulantica-látogatást a ResortPass portálon. Ezek a Gold bérlettel együtt lejárnak.'
         }
       ]
     }
@@ -1059,7 +1060,19 @@ export const huPlanning = {
     "flexibility": "Tervezési profil",
     "flexibilitySilver": "Olyan dátumokra, amelyeket előre meg tudsz tervezni",
     "flexibilityGold": "Gyakoribb vagy spontán látogatásokhoz",
-    "calculatorTitle": "Egyszerű költség-összehasonlítás felnőttek számára",
+    adults: 'Felnőttek (12–59 év)',
+    silverDays: 'Minden kiválasztott napra érvényes a Silver?',
+    unverified: 'Még nem ellenőriztem',
+    yes: 'Igen',
+    no: 'Nem',
+    invalid: 'Érvénytelen érték. Javítsd a megjelölt mezőt.',
+    threshold: 'A külön napijegyeknél kedvezőbb ettől a látogatásszámtól',
+    difference: 'Eltérés a következő megfelelő ártól',
+    noOffer: 'Egyik megfelelő bérlet értékesítése sem igazolt. Ellenőrizd a napokat a jegyáruházban.',
+    checkSilver: 'Silver-napok ellenőrzése',
+    example: 'Példa 1 főre külön napijegyekkel',
+    resetField: 'Ellenőrizd a hivatkozásban szereplő adatokat. Visszaállt a példaérték ennél a mezőnél',
+    "calculatorTitle": 'Napijegyek vagy éves bérlet?',
     "calculatorIntro": "Hasonlítsd össze az utolsó dokumentált jegyárakat az általad választott Europa-Park- és Rulantica-napijegyek számával.",
     "visitsLabel": "Europa-Park-látogatások",
     "rulanticaVisitsLabel": "Rulantica-napijegyek",
@@ -1071,7 +1084,7 @@ export const huPlanning = {
     "silverCost": "Silver plusz Rulantica-jegyek",
     "goldCost": "Gold két Rulantica-napijeggyel",
     "lowestCost": "Számított minimális összeg",
-    "estimateDisclaimer": "Tájékoztatás egy felnőtt személy számára, vásárlási garancia vagy elérhetőség nélkül. A kizárt napok, a foglalások, a kedvezmények, az utazás és a fel nem használt szolgáltatások befolyásolhatják a döntést.",
+    "estimateDisclaimer": 'Becslés a teljes csoportra, azonos számú külön látogatással az egyéves érvényesség alatt. Parkolás, többnapos díjak és kedvezmények nélkül. Foglalás szükséges. A napi ár és a szabad helyek nem ismertek.',
     "linksTitle": "Találj közvetlen választ a következő kérdésre",
     "compareLink": "Silver és Gold összehasonlítása",
     "pricesLink": "ResortPass árainak lekérdezése",

@@ -1,0 +1,10 @@
+[Unit]
+Description=ResortPass Tracker private editorial review and aggregate dashboard
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/resortpass-tracker
+ExecStart=/usr/bin/docker exec -w /app resortpass-api bun run scripts/editorial.ts
+TimeoutStartSec=10min

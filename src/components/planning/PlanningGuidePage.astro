@@ -6,12 +6,13 @@ import {
   type GuideRouteKey,
 } from '../../i18n/routes';
 import { getPlanningPack } from '../../content/planning';
-import { centralFacts, licensedMedia, verifiedFamilyAttractions } from '../../data';
+import { licensedMedia, verifiedFamilyAttractions } from '../../data';
 import type { LicensedMediaEntry } from '../../data/media';
 import { guidePhotos, getPhotoContext } from '../../data/experience-media';
-import { EDITORIAL_CHECKED_AT } from '../../data/review-dates';
+import { checkedAtFor } from '../../data/review-dates';
 import { guideSourceUrls } from '../../data/guide-sources';
 import PlanningPage from './PlanningPage.astro';
+import AnswerSearch from '../AnswerSearch.astro';
 import VisitPlanner from './VisitPlanner.astro';
 import CostCalculator from './CostCalculator.astro';
 import FamilyFinder from './FamilyFinder.astro';
@@ -28,7 +29,7 @@ interface Props {
 const { lang, pageKey } = Astro.props;
 const pack = getPlanningPack(lang);
 const page = pack.pages[pageKey];
-const checkedAt = EDITORIAL_CHECKED_AT;
+const checkedAt = checkedAtFor(pageKey);
 const languageTag = getLocaleDefinition(lang).bcp47;
 
 const path = (key: GuideRouteKey) => getRoutePath(key, lang)!;
@@ -64,7 +65,7 @@ const navigation = navigationKeys.map((key) => ({
 
 const source = {
   url: guideSourceUrls[pageKey],
-  label: `${pageKey === 'restaurantGuide' ? 'Rust' : pageKey === 'rulanticaGuide' ? 'Rulantica' : 'Europa-Park'} — ${page.eyebrow}`,
+  label: `${pageKey === 'restaurantGuide' ? 'Rust' : pageKey === 'rulanticaGuide' ? 'Rulantica' : 'Europa-Park'} — ${page.eyebrow}${lang === 'de' ? '' : ' (DE)'}`,
 };
 
 const extraSources: Partial<Record<GuideRouteKey, { url: string; label: string }[]>> = {
@@ -147,30 +148,6 @@ const toc = [
   { href: '#faq', label: pack.common.faq, icon: 'tabler:help-circle' },
 ];
 
-const findFact = (id: string) => centralFacts.find((fact) => fact.id === id);
-const parseRange = (id: string) => {
-  const value = String(findFact(id)?.value || '0-0').split('-').map(Number);
-  return { min: value[0] || 0, max: value[1] || value[0] || 0 };
-};
-
-const costFacts = {
-  europaPark: {
-    oneDayAdult: parseRange('europa-park-one-day-adult-price-range-2026'),
-    oneDayChild: parseRange('europa-park-one-day-child-price-range-2026'),
-    twoDayAdult: parseRange('europa-park-two-day-adult-price-range-2026'),
-    twoDayChild: parseRange('europa-park-two-day-child-price-range-2026'),
-  },
-  rulantica: {
-    dayAdult: parseRange('rulantica-day-adult-price-range-2026'),
-    dayChild: parseRange('rulantica-day-child-price-range-2026'),
-    eveningAdult: parseRange('rulantica-evening-adult-price-range-2026'),
-    eveningChild: parseRange('rulantica-evening-child-price-range-2026'),
-    moonlightAdult: parseRange('rulantica-moonlight-price-range-2026'),
-    moonlightChild: parseRange('rulantica-moonlight-price-range-2026'),
-  },
-  parkingPerDay: Number(findFact('europa-park-standard-parking-price-2026')?.value || 10),
-};
-
 const applicationPages = new Set<GuideRouteKey>([
   'visitPlanner',
   'costCalculator',
@@ -210,6 +187,20 @@ const heroImage = heroMedia?.localPath
 <PlanningPage
   lang={lang}
   routeKey={pageKey}
+  actionLabel={{
+    parkGuide: pack.visitPlanner.title,
+    visitPlanner: pack.visitPlanner.title,
+    costCalculator: pack.costCalculator.title,
+    familyGuide: pack.familyFinder.title,
+    rulanticaGuide: pack.rulanticaPlanner.title,
+    stayGuide: pack.stayComparator.title,
+    restaurantGuide: pack.restaurantFinder.title,
+    resortPassGuide: pack.resortPassTool.compareLink,
+    resortPassCompare: pack.resortPassTool.comparisonTitle,
+    resortPassPrices: pack.resortPassTool.calculatorTitle,
+    resortPassReservation: pack.resortPassTool.statusTitle,
+    resortPassRulantica: pack.resortPassTool.comparisonTitle,
+  }[pageKey]}
   title={page.title}
   description={page.description}
   eyebrow={page.eyebrow}
@@ -237,6 +228,7 @@ const heroImage = heroMedia?.localPath
         <p>{page.sectionIntro}</p>
       </div>
 
+      {pageKey === 'parkGuide' && <AnswerSearch lang={lang} />}
       {pageKey === 'parkGuide' && (
         <div class="planning-action-grid mt-8">
           {navigation.slice(1, 7).map((item) => (
@@ -263,7 +255,7 @@ const heroImage = heroMedia?.localPath
   {pageKey === 'costCalculator' && (
     <section class="pb-12 md:pb-16" id="tool">
       <div class="section-shell">
-        <CostCalculator copy={pack.costCalculator} facts={costFacts} />
+        <CostCalculator locale={lang} copy={pack.costCalculator} />
       </div>
     </section>
   )}
@@ -315,6 +307,7 @@ const heroImage = heroMedia?.localPath
     <section class="pb-12 md:pb-16" id="tool">
       <div class="section-shell">
         <ResortPassTool
+          locale={lang}
           copy={pack.resortPassTool}
           {/*
             Each page owns exactly the block it exists to answer, so no two

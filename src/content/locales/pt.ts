@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const ptPlanning = {
@@ -397,7 +398,7 @@ export const ptPlanning = {
         {
           question: 'Quanto custa o ResortPass?',
           answer:
-            'Segundo a última informação oficial verificada, Silver custa 325 euros para adultos e 275 euros para crianças/seniores; Gold custa 495 e 430 euros, respetivamente.',
+            `Segundo a última informação oficial verificada, Silver custa ${passPrices.silverAdult} euros para adultos e ${passPrices.silverReduced} euros para crianças/seniores; Gold custa ${passPrices.goldAdult} e ${passPrices.goldReduced} euros, respetivamente.`,
         },
         {
           question: 'O monitor está ligado ao Europa-Park?',
@@ -448,7 +449,7 @@ export const ptPlanning = {
         {
           question: 'A partir de quantas visitas compensa um passe?',
           answer:
-            'Depende das datas efetivas, dos preços dos bilhetes diários e dos benefícios adicionais utilizados. Indicar um número universal de visitas seria enganador.',
+            `Com bilhetes diários de ${passPrices.park.low} €, o Silver (${passPrices.silverAdult} €) fica mais barato a partir da visita n.º ${passExample.thresholds.silver} nos dias permitidos. O Gold (${passPrices.goldAdult} €) compensa a partir da visita n.º ${passExample.thresholds.gold}. Cálculo para um ano sem Rulantica, se o passe estiver à venda e houver vagas.`,
         },
       ],
     },
@@ -459,19 +460,19 @@ export const ptPlanning = {
       eyebrow: 'Preços 2026',
       heading: 'Quanto custam o ResortPass Silver e Gold?',
       answer:
-        'Última verificação oficial: Silver 325 euros para adultos e 275 euros para crianças/seniores; Gold 495 e 430 euros, respetivamente. Consulta o monitor em direto e a bilheteira oficial para conhecer o estado atual da venda.',
+        `Última verificação oficial: Silver ${passPrices.silverAdult} euros para adultos e ${passPrices.silverReduced} euros para crianças/seniores; Gold ${passPrices.goldAdult} e ${passPrices.goldReduced} euros, respetivamente. Consulta o monitor em direto e a bilheteira oficial para conhecer o estado atual da venda.`,
       sectionTitle: 'Avaliar o preço sempre em conjunto com a utilização',
       sectionIntro:
         'Os bilhetes diários têm intervalos de preços dependentes da data. Por isso, um passe anual não compensa a partir de um número universal, mas sim em função das suas datas reais.',
       points: [
         {
           title: 'Silver',
-          text: '325 euros para adultos; 275 euros para crianças dos 4–11 anos e seniores a partir dos 60 anos — consulte a data da fonte primária.',
+          text: `${passPrices.silverAdult} euros para adultos; ${passPrices.silverReduced} euros para crianças dos 4–11 anos e seniores a partir dos 60 anos — consulte a data da fonte primária.`,
           icon: 'tabler:circle-letter-s',
         },
         {
           title: 'Gold',
-          text: '495 euros para adultos; 430 euros para crianças e seniores, incluindo benefícios adicionais como dois dias no Rulantica.',
+          text: `${passPrices.goldAdult} euros para adultos; ${passPrices.goldReduced} euros para crianças e seniores, incluindo benefícios adicionais como dois dias no Rulantica.`,
           icon: 'tabler:circle-letter-g',
         },
         {
@@ -505,10 +506,10 @@ export const ptPlanning = {
       eyebrow: 'Reserva',
       heading: 'É necessário reservar a visita com o ResortPass?',
       answer:
-        'A reserva concreta depende do passe, do dia de visita e de eventuais contingentes. O portal ResortPass e as perguntas frequentes oficiais são determinantes; uma reserva de hotel nem sempre substitui automaticamente todos os passos necessários.',
+        'Sim. Os visitantes de um dia reservam cada visita ao Europa-Park antecipadamente no portal ResortPass. Até 5 datas em simultâneo, consoante a disponibilidade.',
       sectionTitle: 'Três pontos a confirmar antes da viagem',
       sectionIntro:
-        'Um passe válido, um dia de visita permitido e uma eventual reserva obrigatória são condições distintas.',
+        'O ResortPass é válido por um ano. O novo passe deve começar nos 14 dias após a compra.',
       points: [
         {
           title: 'Abrir o portal do passe',
@@ -528,19 +529,19 @@ export const ptPlanning = {
       ],
       faqs: [
         {
-          question: 'Preciso de uma reserva para cada visita?',
+          question: 'Posso alterar ou cancelar a reserva de um dia com o ResortPass?',
           answer:
-            'Não existe uma resposta universal para todos os passes e períodos. Confirme a regra atual no portal ResortPass antes de cada visita.',
+            'Sim. Cancele online as visitas não utilizadas. Para mudar a data, anule a reserva gratuita na bilheteira e faça outra se houver vagas.',
         },
         {
           question: 'Uma reserva de hotel inclui automaticamente a reserva do parque?',
           answer:
-            'As perguntas frequentes oficiais descrevem regras especiais para hóspedes. Não parta de pressupostos; confira a reserva concreta no portal.',
+            'Com um passe válido, os hotéis temáticos do Europa-Park e Silver Lake City reservam o acesso nos dias de abertura durante a estadia, mesmo nos dias excluídos do Silver.',
         },
         {
           question: 'O que acontece quando o contingente está esgotado?',
           answer:
-            'Aplica-se a regra atual do operador. O monitor de disponibilidade controla as vendas, não os contingentes individuais de dias de visita no portal pessoal.',
+            'Se o dia estiver esgotado, escolha outra data ou consulte o portal mais tarde. Os cancelamentos podem libertar vagas.',
         },
       ],
     },
@@ -586,7 +587,7 @@ export const ptPlanning = {
         {
           question: 'É necessário reservar os dias incluídos?',
           answer:
-            'Confirme a regra de reserva atual no portal ResortPass. O Rulantica tem contingentes diários limitados.',
+            'Sim, mesmo com alojamento, reserve as duas visitas pessoais ao Rulantica com antecedência no portal ResortPass. Expiram com o Gold.',
         },
       ],
     },
@@ -1108,7 +1109,19 @@ export const ptPlanning = {
     flexibility: 'Perfil de planeamento',
     flexibilitySilver: 'Para datas que podem ser planeadas com antecedência',
     flexibilityGold: 'Para visitas mais frequentes ou espontâneas',
-    calculatorTitle: 'Comparação simples de custos para adultos',
+    adults: 'Adultos (12–59 anos)',
+    silverDays: 'Todas as datas são válidas para o Silver?',
+    unverified: 'Por confirmar',
+    yes: 'Sim',
+    no: 'Não',
+    invalid: 'Valor inválido. Corrija o campo assinalado.',
+    threshold: 'Mais barato do que bilhetes diários separados a partir da visita n.º',
+    difference: 'Diferença para o preço elegível seguinte',
+    noOffer: 'Não há confirmação de venda de um passe adequado. Consulte as datas na loja.',
+    checkSilver: 'Consultar dias Silver',
+    example: 'Exemplo para 1 pessoa com bilhetes diários',
+    resetField: 'Verifique a seleção da ligação. Foi reposto o valor de exemplo para',
+    calculatorTitle: 'Bilhetes diários ou passe anual?',
     calculatorIntro:
       'Compare os últimos preços comprovados dos passes com um número escolhido por si de visitas diárias ao Europa-Park e ao Rulantica.',
     visitsLabel: 'Visitas ao Europa-Park',
@@ -1122,7 +1135,7 @@ export const ptPlanning = {
     goldCost: 'Gold com dois dias de Rulantica incluídos',
     lowestCost: 'Valor matematicamente mais baixo',
     estimateDisclaimer:
-      'Estimativa para uma pessoa adulta, sem garantia de compra ou disponibilidade. Dias excluídos, reservas, descontos, viagem e benefícios não utilizados podem alterar a decisão.',
+      'Estimativa para todo o grupo com o mesmo número de visitas separadas num ano de validade. Exclui estacionamento, tarifas de vários dias e descontos. É obrigatório reservar. Preços e vagas para datas específicas são desconhecidos.',
     linksTitle: 'Esclarecer diretamente a próxima questão',
     compareLink: 'Comparar Silver e Gold',
     pricesLink: 'Consultar preços do ResortPass',

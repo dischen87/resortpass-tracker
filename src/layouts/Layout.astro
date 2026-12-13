@@ -11,7 +11,8 @@ import {
 } from '../i18n/routes';
 import { getTranslation } from '../i18n/translations';
 import { getRoutePath } from '../i18n/routes';
-import { buildEntityGraph } from '../data/entity-graph';
+import { author, buildEntityGraph } from '../data/entity-graph';
+import JourneyMetrics from '../components/JourneyMetrics.astro';
 import MobileDock from '../components/MobileDock.astro';
 
 interface Props {
@@ -131,7 +132,7 @@ const entityGraph = buildEntityGraph(lang, methodologyPath);
        previously unpreloaded bold no longer causes a second-wave reflow. -->
   <link rel="preload" href="/fonts/DMSans-Variable.woff2" as="font" type="font/woff2" crossorigin />
 
-  <meta name="author" content="Mathias Graf" />
+  <meta name="author" content={author.name} />
 
   <title>{title}</title>
 
@@ -143,6 +144,7 @@ const entityGraph = buildEntityGraph(lang, methodologyPath);
 <body class:list={['min-h-screen bg-bg text-text-primary antialiased', { 'has-mobile-dock': showMobileDock }]}>
   <a class="skip-link" href="#main-content">{skipLinkLabel}</a>
   <div class="top-bar"></div>
+  {!noindex && resolvedRoute.routeKey && <JourneyMetrics lang={lang} route={resolvedRoute.routeKey} />}
   <slot />
   {showMobileDock && <MobileDock lang={lang} routeKey={resolvedRoute.routeKey} />}
 </body>

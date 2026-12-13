@@ -24,15 +24,21 @@ export const TRACKING_STARTED_AT = '2026-03-04' as const;
  * Routes whose content genuinely moves get the date of the last real change;
  * everything else gets the editorial check date.
  */
+export const PASS_REVIEW = '2026-12-13';
+export function checkedAtFor(route: string) {
+  return route.startsWith('resortPass') || route === 'costCalculator' ? PASS_REVIEW : EDITORIAL_CHECKED_AT;
+}
+
 const ROUTE_LAST_MODIFIED: Record<string, string> = {
   // Rebuilt around the park-state model and the static ride directory.
   waitTimes: '2026-08-01',
   // New in this release.
-  methodology: '2026-08-01',
+  methodology: '2026-12-13',
+  openingHours: '2026-12-13',
   // Carries the availability answer, which is re-rendered on every deploy.
-  home: '2026-08-01',
+  home: '2026-12-13',
 };
 
 export function lastModifiedFor(routeKey: string): string {
-  return ROUTE_LAST_MODIFIED[routeKey] || EDITORIAL_CHECKED_AT;
+  return ROUTE_LAST_MODIFIED[routeKey] || checkedAtFor(routeKey);
 }

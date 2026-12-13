@@ -36,7 +36,7 @@ const clientCopy = {
       </div>
 
       <div class="card p-6 md:p-8">
-        <form id="community-form" class="space-y-5">
+        <form id="community-form" method="post" class="space-y-5">
           <div>
             <label for="author_name" class="block text-sm font-bold mb-1.5">{tr('community.name_label')}</label>
             <input type="text" id="author_name" name="author_name" required maxlength="50" autocomplete="name" placeholder={tr('community.name_placeholder')} class="min-h-12 w-full rounded-xl border border-border-light bg-bg px-4 py-3 text-sm text-text-primary placeholder:text-muted focus:border-accent focus:outline-none" />
@@ -81,6 +81,7 @@ const clientCopy = {
     const clientCopy = (window as any).__communityFormCopy as Record<string, string>;
     const tr = (key: string) => clientCopy?.[key] ?? key;
     const token = new URLSearchParams(window.location.search).get('token');
+    if (token) history.replaceState(history.state, '', location.pathname);
     const form = document.getElementById('community-form') as HTMLFormElement;
     const noToken = document.getElementById('form-no-token')!;
     const success = document.getElementById('form-success')!;

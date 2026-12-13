@@ -1,0 +1,87 @@
+---
+import type { LocaleCode } from '../i18n/locales';
+import { getPlanningPack } from '../content/planning';
+import { getTranslation } from '../i18n/translations';
+interface Props {lang:LocaleCode}
+const {lang} = Astro.props;
+const labels:Record<LocaleCode,[string,string]> = {
+  de:['Frage suchen','Kein Treffer. Versuche es mit einem anderen Begriff.'],
+  en:['Search questions','No matches. Try a different term.'],
+  fr:['Rechercher une question','Aucun résultat. Essaie un autre terme.'],
+  it:['Cerca una domanda','Nessun risultato. Prova un altro termine.'],
+  nl:['Vraag zoeken','Geen resultaten. Probeer een ander woord.'],
+  es:['Buscar preguntas','Sin resultados. Prueba con otra palabra.'],
+  sv:['Sök frågor','Inga träffar. Prova ett annat ord.'],
+  ro:['Caută o întrebare','Niciun rezultat. Încearcă alt cuvânt.'],
+  cs:['Hledat otázku','Bez výsledků. Zkuste jiné slovo.'],
+  pl:['Szukaj pytań','Brak wyników. Spróbuj innego słowa.'],
+  tr:['Soru ara','Sonuç yok. Başka bir kelime dene.'],
+  da:['Søg i spørgsmål','Ingen resultater. Prøv et andet ord.'],
+  el:['Αναζήτηση ερώτησης','Δεν βρέθηκαν αποτελέσματα. Δοκίμασε άλλη λέξη.'],
+  pt:['Pesquisar perguntas','Sem resultados. Tenta outra palavra.'],
+  nb:['Søk i spørsmål','Ingen treff. Prøv et annet ord.'],
+  he:['חיפוש שאלות','אין תוצאות. כדאי לנסות מילה אחרת.'],
+  hu:['Kérdés keresése','Nincs találat. Próbálj másik szót.'],
+};
+const [label, empty] = labels[lang];
+const {common} = getPlanningPack(lang);
+---
+<section id="search" hidden data-lang={lang} data-empty={empty} data-error={getTranslation(lang,'crowd.error_text')}
+  data-next={common.relatedTitle} data-source={common.sourcePrefix} class="mt-8 rounded-2xl bg-white p-5 border border-border">
+  <form role="search" method="post">
+    <label class="block font-bold mb-2" for="guide-query">{common.faq}</label>
+    <div class="flex flex-wrap gap-3">
+      <input type="search" id="guide-query" minlength="2" maxlength="140" required autocomplete="off" placeholder="ResortPass, Rulantica…"
+        class="min-w-0 grow border border-muted rounded-xl px-4 py-3" />
+      <button class="btn-primary" type="submit">{label}</button>
+    </div>
+  </form>
+  <p role="status" aria-atomic="true" class="text-sm mt-2"></p>
+  <ol></ol>
+</section>
+<script>
+  const search = document.getElementById('search')!;
+  const form = search.querySelector('form')!;
+  const list = search.querySelector('ol')!;
+  const state = search.querySelector('p')!;
+  const labels = search.dataset;
+  search.hidden = false;
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const button = form.querySelector('button')!;
+    const query = form.querySelector('input')!.value.trim();
+    button.disabled = true;
+    list.replaceChildren();
+    state.textContent = '…';
+    try {
+      const response = await fetch('/api/answers/'+labels.lang+'/search',{
+        method:'POST',body:JSON.stringify({query}),credentials:'omit',referrerPolicy:'no-referrer',
+        headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(6000),
+      });
+      if (!response.ok) throw new Error();
+      const answers = await response.json();
+      for (const item of answers) {
+        const row = document.createElement('li');
+        row.className='mt-5 border-t border-border pt-4';
+        const question=document.createElement('h3');
+        question.className='font-bold';
+        question.textContent=item.question;
+        const text=document.createElement('p');
+        text.textContent=item.answer;
+        row.append(question,text);
+        for (const [target,title] of [[item.source_url,labels.source],[item.action_url,labels.next]]) {
+          const href = new URL(target);
+          if (href.origin !== location.origin) continue;
+          const link=document.createElement('a');
+          link.href=href.href;
+          link.className='me-5 inline-flex items-center min-h-11 text-accent font-bold underline';
+          link.textContent=title;
+          row.append(link);
+        }
+        list.append(row);
+      }
+      state.textContent = answers.length ? String(answers.length) : labels.empty!;
+    } catch { state.textContent = labels.error!; }
+    finally {button.disabled=false;}
+  });
+</script>

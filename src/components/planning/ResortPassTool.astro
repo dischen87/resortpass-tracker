@@ -1,9 +1,20 @@
 ---
 import { Icon } from 'astro-icon/components';
 import type { ResortPassToolLocaleCopy } from '../../content/planning-types';
-import { centralFacts } from '../../data';
+import { getPlanningPack } from '../../content/planning';
+import { getLocaleDefinition, type LocaleCode } from '../../i18n/locales';
+import { getRoutePath } from '../../i18n/routes';
+import { passTarget } from '../../data/pass-target';
+import { getStatusCopy } from '../../data/availability-answer';
+import { formatPassCheck, formatPassLabel } from '../../data/status-format';
+import { getBuildTimeStatus } from '../../data/status-snapshot';
+import {
+  comparePasses, defaultPassSelection, passLimits,
+  passPrices as prices, passFacts, passExample, passExampleRates,
+} from '../../data/pass-comparison';
 
 interface Props {
+  locale: LocaleCode;
   copy: ResortPassToolLocaleCopy;
   paths: {
     compare: string;
@@ -28,50 +39,51 @@ interface Props {
 }
 
 const {
+  locale,
   copy,
   paths,
   sections = [],
   toolId = 'resortpass-tool',
 } = Astro.props;
 
-const numberFact = (id: string) =>
-  Number(centralFacts.find((fact) => fact.id === id)?.value || 0);
-const rangeFact = (id: string) => {
-  const values = String(
-    centralFacts.find((fact) => fact.id === id)?.value || '0-0',
-  ).split('-').map(Number);
-  return { min: values[0] || 0, max: values[1] || values[0] || 0 };
-};
+const snapshot = await getBuildTimeStatus();
+const statusCopy = getStatusCopy(locale);
+const language = getLocaleDefinition(locale).bcp47;
+const common = getPlanningPack(locale).common;
+const home = getRoutePath('home', locale)!;
+const { detailsLang: official, detailsUrl } = passTarget(locale, 'silver');
+const officialLang = official === locale ? '' : ' (EN)';
+const money = new Intl.NumberFormat(language, { currency: 'EUR', style: 'currency', minimumFractionDigits: 0 });
+const euro = (value: number | null) => value === null ? copy.statusUnknown : money.format(value);
+const date = (value: string | null) => value && new Intl.DateTimeFormat(language, {
+  dateStyle: 'medium', timeZone: 'UTC',
+}).format(new Date(value));
 
-const prices = {
-  silverAdult: numberFact('resortpass-silver-adult-price-2026'),
-  silverReduced: numberFact('resortpass-silver-reduced-price-2026'),
-  goldAdult: numberFact('resortpass-gold-adult-price-2026'),
-  goldReduced: numberFact('resortpass-gold-reduced-price-2026'),
-  europaPark: rangeFact('europa-park-one-day-adult-price-range-2026'),
-  rulantica: rangeFact('rulantica-day-adult-price-range-2026'),
+const defaults = comparePasses(defaultPassSelection);
+const defaultTotals = defaults.totals;
+const exampleRows = [-1, 0, 1].map((step) => {
+  const visits = passExample.thresholds.silver! + step;
+  return { visits, ...comparePasses({ ...defaultPassSelection, visits }, undefined, passExampleRates).totals };
+});
+const fieldLabels = {
+  adults: copy.adults, visits: copy.visitsLabel, rulantica: copy.rulanticaVisitsLabel,
+  scenario: copy.priceScenarioLabel, silverDays: copy.silverDays,
 };
-
-const defaultTotals = {
-  tickets: 5 * prices.europaPark.min,
-  silver: prices.silverAdult,
-  gold: prices.goldAdult,
+const clientCopy = {
+  tickets: copy.dayTicketsCost, silver: copy.silverCost, gold: copy.goldCost,
+  lowest: copy.lowestCost, invalid: copy.invalid, resetField: copy.resetField, fieldLabels,
+  noOffer: copy.noOffer, difference: copy.difference, threshold: copy.threshold,
+  unknown: copy.statusUnknown, checkSilver: copy.checkSilver, no: copy.no,
 };
-const defaultLowestValue = Math.min(...Object.values(defaultTotals));
-const defaultLowestKeys = Object.entries(defaultTotals)
-  .filter(([, value]) => value === defaultLowestValue)
-  .map(([key]) => key as keyof typeof defaultTotals);
-const euro = (value: number) => `${value.toFixed(value % 1 ? 2 : 0)} €`;
-
 const links = [
   { href: paths.compare, label: copy.compareLink, icon: 'tabler:scale' },
-  { href: paths.prices, label: copy.pricesLink, icon: 'tabler:receipt-euro' },
+  { href: paths.prices + '#pass-calculator', label: copy.pricesLink, icon: 'tabler:receipt-euro' },
   { href: paths.reservation, label: copy.reservationLink, icon: 'tabler:calendar-check' },
   { href: paths.rulantica, label: copy.rulanticaLink, icon: 'tabler:swimming' },
 ];
 ---
 
-<section class:list={['rp-tool', { 'rp-tool--compact': sections.length === 0 }]} id={toolId} aria-labelledby={`${toolId}-title`}>
+<section class:list={['rp-tool', { 'rp-tool--compact': sections.length === 0 }]} id={toolId} data-rp-tool data-status-copy={JSON.stringify(statusCopy)} aria-labelledby={`${toolId}-title`}>
   <header class="rp-tool__intro">
     <span class="section-kicker">{copy.eyebrow}</span>
     <h2 id={`${toolId}-title`} class="section-heading">{copy.title}</h2>
@@ -90,17 +102,18 @@ const links = [
     </div>
     <div class="rp-status__grid" aria-busy="true" data-status-grid>
       {(['silver', 'gold'] as const).map((pass) => (
-        <article class={`rp-status-card rp-status-card--${pass}`} data-pass={pass} data-state="checking">
+        <article class={`rp-status-card rp-status-card--${pass}`} data-pass={pass} data-state={snapshot[pass].state}>
           <div>
             <span class="rp-status-card__dot" aria-hidden="true"></span>
             <strong>{pass === 'silver' ? copy.silver : copy.gold}</strong>
           </div>
-          <p data-status-text>{copy.statusChecking}</p>
-          <time data-status-time hidden></time>
+          <p data-status-text>{formatPassLabel(snapshot[pass], statusCopy)}</p>
+          <small data-status-time>{formatPassCheck(snapshot[pass], statusCopy, language)}</small>
+          <a href={`${home}#card-${pass}`}>ResortPass {pass === 'silver' ? copy.silver : copy.gold} ↗</a>
         </article>
       ))}
     </div>
-    <noscript><p class="rp-noscript">{copy.statusUnknown}</p></noscript>
+
   </section>
 
   {sections.includes('comparison') && (
@@ -131,7 +144,7 @@ const links = [
             <article>
               <h4>{pass.name}</h4>
               <dl>
-                <div><dt>{copy.adultPrice}</dt><dd>{pass.price} €</dd></div>
+                <div><dt>{copy.adults}</dt><dd>{pass.price} €</dd></div>
                 <div><dt>{copy.concessionPrice}</dt><dd>{pass.concession} €</dd></div>
                 <div><dt>{copy.visitDays}</dt><dd>{pass.days}</dd></div>
                 <div><dt>{copy.rulanticaBenefit}</dt><dd>{pass.water}</dd></div>
@@ -142,6 +155,7 @@ const links = [
         </div>
         <div class="rp-table-wrap" tabindex="0">
           <table>
+            <caption>{copy.comparisonTitle} · {date(passFacts.silverAdult.checkedAt)}</caption>
             <thead>
               <tr>
                 <th scope="col">{copy.feature}</th>
@@ -151,7 +165,7 @@ const links = [
             </thead>
             <tbody>
               <tr>
-                <th scope="row">{copy.adultPrice}</th>
+                <th scope="row">{copy.adults}</th>
                 <td>{prices.silverAdult} €</td>
                 <td>{prices.goldAdult} €</td>
               </tr>
@@ -182,24 +196,23 @@ const links = [
   )}
 
   {sections.includes('calculator') && (
-      <section class="rp-calculator" aria-labelledby={`${toolId}-calculator-title`}>
+      <section id="pass-calculator" class="rp-calculator" aria-labelledby={`${toolId}-calculator-title`}>
         <div class="rp-section-title">
           <Icon name="tabler:calculator" aria-hidden="true" />
           <div>
             <h3 id={`${toolId}-calculator-title`}>{copy.calculatorTitle}</h3>
-            <p>{copy.calculatorIntro}</p>
+            <p>{copy.estimateDisclaimer}</p>
           </div>
         </div>
 
-        <form data-rp-calculator>
-          <label>
-            <span>{copy.visitsLabel}</span>
-            <input type="number" name="visits" min="1" max="30" step="1" value="5" inputmode="numeric" />
-          </label>
-          <label>
-            <span>{copy.rulanticaVisitsLabel}</span>
-            <input type="number" name="rulantica" min="0" max="10" step="1" value="0" inputmode="numeric" />
-          </label>
+        <form data-rp-calculator data-labels={JSON.stringify(clientCopy)} hidden>
+          {(['adults', 'visits', 'rulantica'] as const).map((field) => (
+            <label>
+              <span>{fieldLabels[field]}</span>
+              <input type="number" name={field} min={passLimits[field][0]} max={passLimits[field][1]}
+                required step="1" value={defaultPassSelection[field]} inputmode="numeric" />
+            </label>
+          ))}
           <label>
             <span>{copy.priceScenarioLabel}</span>
             <select name="scenario">
@@ -207,13 +220,30 @@ const links = [
               <option value="high">{copy.upperPriceScenario}</option>
             </select>
           </label>
+          <label>
+            <span>{copy.silverDays}</span>
+            <select name="silverDays">
+              <option value="unknown">{copy.unverified}</option>
+              <option value="yes">{copy.yes}</option>
+              <option value="no">{copy.no}</option>
+            </select>
+          </label>
           <button type="submit">
-            <Icon name="tabler:sparkles" aria-hidden="true" />
+            <Icon name="tabler:calculator" aria-hidden="true" />
             {copy.calculate}
           </button>
         </form>
-
-        <!-- Live region scoped to the headline figures. Announcing the whole container meant every keystroke re-read the entire result block; aria-atomic keeps the announcement a single coherent sentence. -->
+        <p class="rp-reset" role="status" data-reset hidden></p>
+        <p class="rp-context">
+          <a href={detailsUrl} hreflang={official}>
+            {copy.checkSilver}{officialLang} ↗
+          </a>
+          <a href={paths.reservation}>{copy.reservationLink} ↗</a>
+        </p>
+        <noscript><p>{copy.example} · {copy.visitsLabel} {defaultPassSelection.visits} · Rulantica 0</p></noscript>
+        <p class="rp-context" data-rates>
+          Europa-Park · {euro(prices.park.low)}   /   Rulantica · {euro(prices.water.low)}
+        </p>
         <div class="rp-results">
           <article data-result="tickets">
             <span>{copy.dayTicketsCost}</span>
@@ -222,25 +252,60 @@ const links = [
           <article data-result="silver">
             <span>{copy.silverCost}</span>
             <strong>{euro(defaultTotals.silver)}</strong>
+            <small>{formatPassLabel(snapshot.silver, statusCopy)} · {copy.checkSilver}</small>
           </article>
           <article data-result="gold">
             <span>{copy.goldCost}</span>
             <strong>{euro(defaultTotals.gold)}</strong>
+            <small>{formatPassLabel(snapshot.gold, statusCopy)}</small>
           </article>
         </div>
-        <p class="rp-lowest" data-lowest aria-live="polite" aria-atomic="true">
-          {copy.lowestCost}: {defaultLowestKeys
-            .map((key) => ({
-              tickets: copy.dayTicketsCost,
-              silver: copy.silverCost,
-              gold: copy.goldCost,
-            })[key])
-            .join(' / ')} · {euro(defaultLowestValue)}
+        <p class="rp-lowest" data-lowest aria-live="polite" aria-atomic="true"></p>
+        <p class="rp-threshold" data-threshold>
+          {copy.threshold} · Silver {defaults.thresholds.silver ?? '–'} · Gold {defaults.thresholds.gold ?? '–'}
         </p>
-        <p class="rp-disclaimer">{copy.estimateDisclaimer}</p>
+
+        <div class="rp-example" id="pass-example">
+          <table>
+            <caption>{copy.example} · Europa-Park {euro(prices.park.low)} · Rulantica 0</caption>
+            <thead><tr>
+              <th scope="col">{copy.visitsLabel}</th>
+              <th scope="col">{copy.dayTicketsCost}</th>
+              <th scope="col">Silver</th>
+              <th scope="col">Gold</th>
+            </tr></thead>
+            <tbody>
+              {exampleRows.map((row) => (
+                <tr>
+                  <th scope="row">{row.visits}</th>
+                  <td>{euro(row.tickets)}</td><td>{euro(row.silver)}</td><td>{euro(row.gold)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p>{copy.visitDaysSilver} · <a href={paths.compare}>{copy.compareLink} ↗</a></p>
+        </div>
       </section>
   )}
-
+  {sections.length > 0 && (
+    <div class="rp-sources">
+      <p>{common.updatedLabel} · <time datetime={passFacts.silverAdult.checkedAt}>{date(passFacts.silverAdult.checkedAt)}</time></p>
+      <p>
+        <a href={passFacts.silverAdult.sourceUrl} hreflang="de">Europa-Park · ResortPass (DE)</a>
+        {' · '}{copy.adults} · Silver {euro(prices.silverAdult)} · Gold {euro(prices.goldAdult)}
+        <br />{copy.concessionPrice} · Silver {euro(prices.silverReduced)} · Gold {euro(prices.goldReduced)}
+      </p>
+      {sections.includes('calculator') && (
+        <p>
+          <a href={passFacts.park.sourceUrl} hreflang="de">Europa-Park (DE)</a>
+          {' · '}{euro(prices.park.low)} – {euro(prices.park.high)} · {date(passFacts.park.validFrom)} – {date(passFacts.park.validUntil)}
+          <br />
+          <a href={passFacts.water.sourceUrl} hreflang="de">Rulantica (DE)</a>
+          {' · '}{euro(prices.water.low)} – {euro(prices.water.high)} · {date(passFacts.water.validFrom)} – {date(passFacts.water.validUntil)}
+        </p>
+      )}
+    </div>
+  )}
   <nav class="rp-links" aria-label={copy.linksTitle}>
     <h3>{copy.linksTitle}</h3>
     <div>
@@ -255,140 +320,131 @@ const links = [
   </nav>
 </section>
 
-<script is:inline define:vars={{
-  toolId,
-  prices,
-  statusCopy: {
-    available: copy.statusAvailable,
-    unavailable: copy.statusUnavailable,
-    unknown: copy.statusUnknown,
-    checking: copy.statusChecking,
-    error: copy.statusError,
-    lastChecked: copy.lastChecked,
-  },
-  resultCopy: {
-    tickets: copy.dayTicketsCost,
-    silver: copy.silverCost,
-    gold: copy.goldCost,
-    lowest: copy.lowestCost,
-  },
-}}>
-  (() => {
-    const root = document.getElementById(toolId);
-    if (!root) return;
+<script>
+  import {
+    comparePasses, parsePassSelection, passRates,
+    type PassSelection, type PassSaleStatus,
+  } from '../../data/pass-comparison';
+  import {
+    createUnknownSnapshot, formatPassCheck, formatPassLabel,
+    snapshotFromPayload, type StatusCopy,
+  } from '../../data/status-format';
 
-    const locale = document.documentElement.lang || 'de';
-    const money = new Intl.NumberFormat(locale, {
-      style: 'currency',
-      currency: 'EUR',
-      maximumFractionDigits: 0,
-    });
-    const dateTime = new Intl.DateTimeFormat(locale, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-    });
+  for (const root of document.querySelectorAll<HTMLElement>('[data-rp-tool]')) {
+    const statusCopy: StatusCopy = JSON.parse(root.dataset.statusCopy!);
+    const locale = document.documentElement.lang;
+    const money = new Intl.NumberFormat(locale, { currency: 'EUR', style: 'currency', minimumFractionDigits: 0 });
+    const status: PassSaleStatus = { silver: 'unknown', gold: 'unknown' };
+    let refreshResult = () => {};
 
-    const parseTimestamp = (value) => {
-      if (!value) return null;
-      const normalized = String(value).includes('T')
-        ? String(value)
-        : String(value).replace(' ', 'T');
-      const date = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(normalized)
-        ? normalized
-        : `${normalized}Z`);
-      return Number.isNaN(date.getTime()) ? null : date;
-    };
+    const form = root.querySelector<HTMLFormElement>('[data-rp-calculator]');
+    if (form) {
+      const labels = JSON.parse(form.dataset.labels!);
+      const euro = (n: number | null) => n === null ? labels.unknown : money.format(n);
+      const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+      const rates = root.querySelector<HTMLElement>('[data-rates]')!;
+      const summary = root.querySelector<HTMLElement>('[data-lowest]')!;
+      const threshold = root.querySelector<HTMLElement>('[data-threshold]')!;
+      const reset = root.querySelector<HTMLElement>('[data-reset]')!;
+      const results = root.querySelector<HTMLElement>('.rp-results')!;
+      let selection: PassSelection | null = null;
 
-    const stateOf = (status) => {
-      if (!status) return 'unknown';
-      if (status.state === 'available' || status.available === true) return 'available';
-      if (status.state === 'sold_out' || status.available === false) return 'unavailable';
-      return 'unknown';
-    };
-
-    const renderStatus = (pass, status, didFail = false) => {
-      const card = root.querySelector(`[data-pass="${pass}"]`);
-      if (!(card instanceof HTMLElement)) return;
-      const state = didFail ? 'error' : stateOf(status);
-      card.dataset.state = state;
-      const text = card.querySelector('[data-status-text]');
-      if (text) text.textContent = statusCopy[state] || statusCopy.unknown;
-      const time = card.querySelector('[data-status-time]');
-      const checked = parseTimestamp(status?.lastCheck);
-      if (time instanceof HTMLTimeElement && checked) {
-        time.hidden = false;
-        time.dateTime = checked.toISOString();
-        time.textContent = `${statusCopy.lastChecked}: ${dateTime.format(checked)}`;
-      }
-    };
+      refreshResult = () => {
+        results.hidden = threshold.hidden = rates.hidden = !selection;
+        if (!selection) { summary.textContent = labels.invalid; return; }
+        const units = passRates(selection.scenario);
+        rates.textContent = `Europa-Park · ${euro(units.park)}   /   Rulantica · ${euro(units.water)}`;
+        const { totals, thresholds, lowest, difference } = comparePasses(selection, status, units);
+        for (const key of ['tickets', 'silver', 'gold'] as const) {
+          const card = results.querySelector<HTMLElement>(`[data-result="${key}"]`)!;
+          const excluded = key === 'silver' && selection.silverDays === 'no';
+          card.querySelector('strong')!.textContent = excluded ? '–' : euro(totals[key]);
+          if (key !== 'tickets') {
+            const text = [formatPassLabel({ state: status[key], lastCheck: null }, statusCopy)];
+            if (key === 'silver' && selection.silverDays !== 'yes') {
+              text.push(excluded ? labels.fieldLabels.silverDays + ' ' + labels.no : labels.checkSilver);
+            }
+            card.querySelector('small')!.textContent = text.join(' · ');
+          }
+          card.classList.toggle('is-lowest', lowest.includes(key));
+        }
+        summary.textContent = lowest.length
+          ? [labels.lowest, lowest.map((key) => labels[key]).join(' / '), euro(totals[lowest[0]]),
+            labels.difference, euro(difference)].join(' · ')
+          : totals.tickets === null ? labels.unknown : labels.noOffer;
+        threshold.textContent = [labels.threshold, 'Silver ' + (thresholds.silver ?? '–'),
+          'Gold ' + (thresholds.gold ?? '–')].join(' · ');
+      };
+      const load = () => {
+        const state = parsePassSelection(new URLSearchParams(location.search));
+        selection = state.selection;
+        for (const [name, value] of Object.entries(selection)) {
+          field(name).value = String(value);
+          field(name).removeAttribute('aria-invalid');
+        }
+        reset.hidden = !state.invalid.length;
+        reset.textContent = state.invalid.length
+          ? labels.resetField + ' · ' + state.invalid.map((key) => labels.fieldLabels[key]).join(', ') : '';
+        form.hidden = false;
+        refreshResult();
+        if (state.restored.length) document.dispatchEvent(new Event('selection-restored'));
+      };
+      const calculate = (submit: boolean) => {
+        const params = new URLSearchParams();
+        new FormData(form).forEach((value, key) => params.set(key, String(value)));
+        const state = parsePassSelection(params);
+        reset.hidden = true;
+        for (const key of [...state.restored, ...state.invalid]) {
+          field(key).setAttribute('aria-invalid', String(state.invalid.includes(key)));
+        }
+        selection = state.invalid.length ? null : state.selection;
+        refreshResult();
+        if (!selection) return;
+        // Preserve attribution and back navigation, but never accept an external target.
+        const url = new URL(location.href);
+        for (const [key, value] of Object.entries(selection)) url.searchParams.set(key, String(value));
+        url.hash = 'pass-calculator';
+        history.replaceState(history.state, '', url);
+        if (submit) document.dispatchEvent(new Event('price-calculated'));
+      };
+      form.addEventListener('submit', (event) => { event.preventDefault(); calculate(true); });
+      form.addEventListener('input', () => calculate(false));
+      window.addEventListener('popstate', load);
+      load();
+    }
 
     const loadStatus = async () => {
-      const grid = root.querySelector('[data-status-grid]');
+      const grid = root.querySelector<HTMLElement>('[data-status-grid]')!;
+      let snapshot;
       try {
         const response = await fetch('/api/status', {
-          headers: { Accept: 'application/json' },
+          headers: { Accept: 'application/json' }, cache: 'no-store', signal: AbortSignal.timeout(8000),
         });
         if (!response.ok) throw new Error('status');
-        const data = await response.json();
-        renderStatus('silver', data.silver);
-        renderStatus('gold', data.gold);
+        snapshot = snapshotFromPayload(await response.json(), new Date().toISOString());
       } catch {
-        renderStatus('silver', null, true);
-        renderStatus('gold', null, true);
-      } finally {
-        grid?.setAttribute('aria-busy', 'false');
+        snapshot = createUnknownSnapshot(new Date().toISOString(), true);
       }
+      for (const key of ['silver', 'gold'] as const) {
+        const card = root.querySelector<HTMLElement>(`[data-pass="${key}"]`)!;
+        status[key] = card.dataset.state = snapshot[key].state;
+        card.querySelector('[data-status-text]')!.textContent = snapshot.fetchFailed
+          ? statusCopy.error : formatPassLabel(snapshot[key], statusCopy);
+        card.querySelector('[data-status-time]')!.textContent = formatPassCheck(snapshot[key], statusCopy, locale);
+      }
+      grid.setAttribute('aria-busy', 'false');
+      refreshResult();
+      document.dispatchEvent(new Event('availability-checked'));
     };
-
-    const calculator = root.querySelector('[data-rp-calculator]');
-    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-    const calculate = () => {
-      if (!(calculator instanceof HTMLFormElement)) return;
-      const data = new FormData(calculator);
-      const visits = clamp(Number(data.get('visits')) || 1, 1, 30);
-      const waterVisits = clamp(Number(data.get('rulantica')) || 0, 0, 10);
-      const scenario = data.get('scenario') === 'high' ? 'max' : 'min';
-      const parkDayPrice = prices.europaPark[scenario];
-      const waterDayPrice = prices.rulantica[scenario];
-      const totals = {
-        tickets: visits * parkDayPrice + waterVisits * waterDayPrice,
-        silver: prices.silverAdult + waterVisits * waterDayPrice,
-        gold: prices.goldAdult + Math.max(0, waterVisits - 2) * waterDayPrice,
-      };
-
-      for (const [key, value] of Object.entries(totals)) {
-        const result = root.querySelector(`[data-result="${key}"]`);
-        const output = result?.querySelector('strong');
-        if (output) output.textContent = money.format(value);
-        result?.classList.remove('is-lowest');
-      }
-
-      const lowestValue = Math.min(...Object.values(totals));
-      const lowestKeys = Object.entries(totals)
-        .filter(([, value]) => value === lowestValue)
-        .map(([key]) => key);
-      for (const key of lowestKeys) {
-        root.querySelector(`[data-result="${key}"]`)?.classList.add('is-lowest');
-      }
-      const lowest = root.querySelector('[data-lowest]');
-      if (lowest) {
-        lowest.textContent = `${resultCopy.lowest}: ${lowestKeys
-          .map((key) => resultCopy[key])
-          .join(' / ')} · ${money.format(lowestValue)}`;
-      }
-    };
-
-    calculator?.addEventListener('submit', (event) => {
-      event.preventDefault();
-      calculate();
-    });
-    calculator?.addEventListener('input', calculate);
-    calculate();
-    loadStatus();
-  })();
+    void loadStatus();
+    window.addEventListener('pageshow', (event) => { if (event.persisted) void loadStatus(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) void loadStatus(); });
+    setInterval(() => { if (!document.hidden) void loadStatus(); }, 15 * 60_000);
+  }
 </script>
 
 <style>
+  .rp-tool [hidden], .rp-tool .rp-calculator form[hidden] { display: none; }
   .rp-tool {
     overflow: hidden;
     border: 1px solid var(--color-border-light);
@@ -407,9 +463,7 @@ const links = [
 
   .rp-tool__intro {
     border-bottom: 2px solid var(--color-border-light);
-    background:
-      radial-gradient(circle at 92% 18%, rgb(249 168 212 / 0.45), transparent 12rem),
-      var(--color-bg-light);
+    background: var(--color-bg-light);
   }
 
   .rp-tool__intro h2 {
@@ -485,11 +539,11 @@ const links = [
     box-shadow: 0 0 0 4px rgb(16 185 129 / 0.16);
   }
 
-  .rp-status-card[data-state='unavailable'] {
+  .rp-status-card[data-state='sold_out'] {
     background: #fff7ed;
   }
 
-  .rp-status-card[data-state='unavailable'] .rp-status-card__dot {
+  .rp-status-card[data-state='sold_out'] .rp-status-card__dot {
     background: var(--color-gold);
   }
 
@@ -504,14 +558,14 @@ const links = [
     font-weight: 700;
   }
 
-  .rp-status-card time {
+  .rp-status-card small {
     display: block;
     margin-top: 0.35rem;
     color: var(--color-muted);
     font-size: 0.72rem;
   }
 
-  .rp-status-card time[hidden] {
+  .rp-status-card small[hidden] {
     display: none;
   }
 
@@ -603,6 +657,42 @@ const links = [
     border-bottom: 0;
   }
 
+  .rp-calculator { scroll-margin-block-start: 3.5rem; }
+  @media (max-width: 51.999rem) {
+    .rp-calculator { scroll-margin-block-start: 0; }
+    .rp-calculator .rp-section-title > svg { display: none; }
+    .rp-calculator .rp-section-title p { font-size: .875rem; line-height: 1.45; margin-top: .4rem; }
+    .rp-calculator form[data-rp-calculator] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: end;
+      gap: .65rem .5rem;
+      margin-top: .75rem;
+    }
+    .rp-calculator form label { overflow-wrap: anywhere; gap: .25rem; }
+    .rp-calculator form :is(label:nth-child(n+4), button) { grid-column: 1 / -1; }
+    .rp-calculator form :is(input, select) { min-height: 2.8rem; font-size: 1rem; padding: .45rem .55rem; }
+  }
+  .rp-calculator label { min-width: 0; }
+  .rp-calculator [aria-invalid='true'] { border-color: #a52c1b; }
+  .rp-context, .rp-example, .rp-threshold, .rp-reset { margin-top: .85rem; font-size: .9rem; line-height: 1.5; }
+  .rp-context { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  .rp-example { overflow-x: auto; }
+  .rp-example table { min-width: 0; font-variant-numeric: tabular-nums; }
+  .rp-example td { white-space: nowrap; }
+  .rp-example :is(th, td) { padding: .55rem .35rem; }
+  .rp-example th { overflow-wrap: anywhere; }
+  .rp-example p { margin-top: .5rem; }
+  .rp-example caption, .rp-table-wrap caption {
+    text-align: start; padding-block: .6rem; font-weight: 700;
+  }
+  .rp-reset { color: #962d18; }
+  .rp-sources { padding: 1rem clamp(1.15rem, 4vw, 2.25rem); font-size: .83rem; line-height: 1.55; }
+  .rp-sources p + p { margin-top: .45rem; }
+  .rp-tool :is(.rp-context, .rp-example, .rp-status, .rp-sources) a {
+    color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px;
+    display: inline-block; padding-block: .45rem; font-weight: 700;
+  }
+  .rp-results small { display: block; margin-top: .4rem; line-height: 1.45; }
   .rp-calculator form {
     display: grid;
     gap: 0.8rem;
@@ -757,8 +847,44 @@ const links = [
   }
 
   @media (min-width: 52rem) {
-    .rp-calculator form {
-      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    .rp-calculator { scroll-margin-block-start: 3.5rem; }
+  @media (max-width: 51.999rem) {
+    .rp-calculator { scroll-margin-block-start: 0; }
+    .rp-calculator .rp-section-title > svg { display: none; }
+    .rp-calculator .rp-section-title p { font-size: .875rem; line-height: 1.45; margin-top: .4rem; }
+    .rp-calculator form[data-rp-calculator] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: end;
+      gap: .65rem .5rem;
+      margin-top: .75rem;
+    }
+    .rp-calculator form label { overflow-wrap: anywhere; gap: .25rem; }
+    .rp-calculator form :is(label:nth-child(n+4), button) { grid-column: 1 / -1; }
+    .rp-calculator form :is(input, select) { min-height: 2.8rem; font-size: 1rem; padding: .45rem .55rem; }
+  }
+  .rp-calculator label { min-width: 0; }
+  .rp-calculator [aria-invalid='true'] { border-color: #a52c1b; }
+  .rp-context, .rp-example, .rp-threshold, .rp-reset { margin-top: .85rem; font-size: .9rem; line-height: 1.5; }
+  .rp-context { display: flex; flex-wrap: wrap; gap: 0 1rem; }
+  .rp-example { overflow-x: auto; }
+  .rp-example table { min-width: 0; font-variant-numeric: tabular-nums; }
+  .rp-example td { white-space: nowrap; }
+  .rp-example :is(th, td) { padding: .55rem .35rem; }
+  .rp-example th { overflow-wrap: anywhere; }
+  .rp-example p { margin-top: .5rem; }
+  .rp-example caption, .rp-table-wrap caption {
+    text-align: start; padding-block: .6rem; font-weight: 700;
+  }
+  .rp-reset { color: #962d18; }
+  .rp-sources { padding: 1rem clamp(1.15rem, 4vw, 2.25rem); font-size: .83rem; line-height: 1.55; }
+  .rp-sources p + p { margin-top: .45rem; }
+  .rp-tool :is(.rp-context, .rp-example, .rp-status, .rp-sources) a {
+    color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px;
+    display: inline-block; padding-block: .45rem; font-weight: 700;
+  }
+  .rp-results small { display: block; margin-top: .4rem; line-height: 1.45; }
+  .rp-calculator form {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: end;
     }
 

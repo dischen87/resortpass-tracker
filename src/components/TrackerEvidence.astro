@@ -1,0 +1,58 @@
+---
+import { getLocaleDefinition, type LocaleCode } from '../i18n/locales';
+import { getRoutePath } from '../i18n/routes';
+import { getTranslation } from '../i18n/translations';
+import { trackerEvidence, trackerSample } from '../data/tracker-evidence';
+
+interface Props { lang: LocaleCode }
+const { lang } = Astro.props;
+const t = (key:string) => getTranslation(lang,key);
+const copy = trackerEvidence(lang);
+const tag = getLocaleDefinition(lang).bcp47;
+const verified = new Intl.DateTimeFormat(tag,{dateStyle:'medium',timeZone:'UTC'}).format(new Date(trackerSample.checkedAt));
+---
+<section id="history-2026-11" aria-labelledby="evidence-heading" class="evidence">
+  <h2 id="evidence-heading">{copy.question}</h2>
+  <p>{copy.finding}</p>
+  <table>
+    <caption>{t('history.title')} · <time datetime={trackerSample.month}><bdi>{trackerSample.month} UTC</bdi></time></caption>
+    <thead><tr><th scope="col">ResortPass</th><th scope="col">{copy.checks}</th><th scope="col">{t('history.available_label')}</th></tr></thead>
+    <tbody>
+      {trackerSample.rows.map(row=>(
+        <tr>
+          <th scope="row"><bdi>{row.pass==='silver'?'Silver':'Gold'}</bdi></th>
+          <td>{row.total_checks.toLocaleString(tag)}</td>
+          <td>{row.available_checks.toLocaleString(tag)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p>{copy.limit}</p>
+  <p class="provenance">
+    <span>{t('status.last_check')} <time datetime={trackerSample.checkedAt}>{verified}</time></span>
+    {trackerSample.rows.map(row=>(
+      <a href={'/api/history/'+row.pass} rel="nofollow"><bdi>{row.label} · JSON</bdi></a>
+    ))}
+  </p>
+  <a href={getRoutePath('home',lang)+'#history'}>{t('history.title')}</a>
+</section>
+
+<style>
+  .evidence {
+    scroll-margin-top: 6rem;
+    margin-block-end: 2.5rem;
+    max-width: 68ch;
+    color: var(--color-text-secondary);
+    line-height: 1.68;
+  }
+  h2 { font: 700 1.4rem/1.24 var(--font-heading); color: var(--color-text-primary); }
+  p { margin-block: .85rem; }
+  table { width: 100%; border-collapse: collapse; text-align: end; font-variant-numeric: tabular-nums; }
+  caption { text-align: start; font-size: .875rem; padding-block: .25rem; }
+  th, td { padding: .55rem clamp(.2rem, 1.8vw, .85rem); border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+  th { font-size: .875rem; line-height: 1.3; }
+  th:first-child { text-align: start; }
+  thead { background: var(--color-bg-light); color: var(--color-text-primary); }
+  .provenance { display: flex; flex-wrap: wrap; gap: .4rem 1rem; font-size: .875rem; }
+  a { color: var(--color-accent); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+</style>

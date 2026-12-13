@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const nbPlanning: PlanningLocalePack = {
@@ -397,7 +398,7 @@ export const nbPlanning: PlanningLocalePack = {
         {
           question: 'Hva koster ResortPass?',
           answer:
-            'Ved siste offisielle kontroll kostet Silver 325 euro for voksne og 275 euro for barn/seniorer, mens Gold kostet henholdsvis 495 og 430 euro.',
+            `Ved siste offisielle kontroll kostet Silver ${passPrices.silverAdult} euro for voksne og ${passPrices.silverReduced} euro for barn/seniorer, mens Gold kostet henholdsvis ${passPrices.goldAdult} og ${passPrices.goldReduced} euro.`,
         },
         {
           question: 'Er sporeren tilknyttet Europa-Park?',
@@ -448,7 +449,7 @@ export const nbPlanning: PlanningLocalePack = {
         {
           question: 'Etter hvor mange besøk lønner et kort seg?',
           answer:
-            'Det avhenger av de faktiske besøksdatoene, prisene på dagsbilletter og tilleggsytelsene du bruker. Et generelt antall besøk ville vært misvisende.',
+            `Med separate dagsbilletter til ${passPrices.park.low} € er Silver (${passPrices.silverAdult} €) billigere fra besøk nr. ${passExample.thresholds.silver} på gyldige dager. Gold (${passPrices.goldAdult} €) er billigere fra besøk nr. ${passExample.thresholds.gold}. Det gjelder ett kortår uten Rulantica hvis kortet er til salgs og dagene kan reserveres.`,
         },
       ],
     },
@@ -459,19 +460,19 @@ export const nbPlanning: PlanningLocalePack = {
       eyebrow: 'Priser 2026',
       heading: 'Hva koster ResortPass Silver og Gold?',
       answer:
-        'Sist offisielt kontrollert: Silver 325 euro for voksne og 275 euro for barn/seniorer; Gold henholdsvis 495 og 430 euro. Sjekk direktesporeren og den offisielle billettbutikken for gjeldende salgsstatus.',
+        `Sist offisielt kontrollert: Silver ${passPrices.silverAdult} euro for voksne og ${passPrices.silverReduced} euro for barn/seniorer; Gold henholdsvis ${passPrices.goldAdult} og ${passPrices.goldReduced} euro. Sjekk direktesporeren og den offisielle billettbutikken for gjeldende salgsstatus.`,
       sectionTitle: 'Vurder prisen sammen med faktisk bruk',
       sectionIntro:
         'Dagsbilletter har datobaserte prisintervaller. Et årskort lønner seg derfor ikke etter ett universelt antall, men ut fra de faktiske datoene dine.',
       points: [
         {
           title: 'Silver',
-          text: '325 euro for voksne; 275 euro for barn fra 4 til 11 år og seniorer fra 60 år – merk datoen for primærkilden.',
+          text: `${passPrices.silverAdult} euro for voksne; ${passPrices.silverReduced} euro for barn fra 4 til 11 år og seniorer fra 60 år – merk datoen for primærkilden.`,
           icon: 'tabler:circle-letter-s',
         },
         {
           title: 'Gold',
-          text: '495 euro for voksne; 430 euro for barn og seniorer, inkludert tilleggsytelser som to dager i Rulantica.',
+          text: `${passPrices.goldAdult} euro for voksne; ${passPrices.goldReduced} euro for barn og seniorer, inkludert tilleggsytelser som to dager i Rulantica.`,
           icon: 'tabler:circle-letter-g',
         },
         {
@@ -505,10 +506,10 @@ export const nbPlanning: PlanningLocalePack = {
       eyebrow: 'Reservasjon',
       heading: 'Må du reservere besøket med ResortPass?',
       answer:
-        'Den konkrete reservasjonen avhenger av kortet, besøksdagen og eventuell kapasitetsbegrensning. ResortPass-portalen og de offisielle spørsmålene og svarene er avgjørende. En hotellbestilling erstatter ikke nødvendigvis hvert påkrevd trinn.',
+        'Ja. Dagsgjester må forhåndsbestille hvert besøk i Europa-Park i ResortPass-portalen. Opptil 5 datoer kan reserveres samtidig så lenge det er plass.',
       sectionTitle: 'Kontroller tre ting før avreise',
       sectionIntro:
-        'Et gyldig kort, en tillatt besøksdag og en eventuell påkrevd reservasjon er tre separate vilkår.',
+        'ResortPass gjelder i ett år. Et nytt kort må begynne å gjelde innen 14 dager etter kjøpet.',
       points: [
         {
           title: 'Åpne kortportalen',
@@ -528,19 +529,19 @@ export const nbPlanning: PlanningLocalePack = {
       ],
       faqs: [
         {
-          question: 'Trenger jeg reservasjon for hvert besøk?',
+          question: 'Kan jeg endre eller avbestille en dagsreservasjon med ResortPass?',
           answer:
-            'Det finnes ikke ett generelt svar for alle korttyper og perioder. Kontroller den gjeldende regelen i ResortPass-portalen før hvert besøk.',
+            'Ja. Avbestill ubrukte datoer på nett. For å endre dato må du avbestille gratisreservasjonen i billettbutikken og velge en ny ledig dag.',
         },
         {
           question: 'Er en hotellbestilling automatisk en parkreservasjon?',
           answer:
-            'Den offisielle FAQ-en beskriver særregler for overnattingsgjester. Ikke stol på en antakelse, men kontroller den konkrete bestillingen i portalen.',
+            'Med gyldig kort ordner temahotellene i Europa-Park og Silver Lake City parkreservasjon på åpningsdager under oppholdet, også på unntaksdager for Silver.',
         },
         {
           question: 'Hva skjer når kapasiteten er brukt opp?',
           answer:
-            'Parkens gjeldende regel er avgjørende. Tilgjengelighetssporeren overvåker salget, ikke kapasiteten for individuelle besøksdager i den personlige portalen.',
+            'Velg en annen dato hvis det er fullt, eller sjekk portalen igjen senere. Avbestillinger kan frigjøre plasser.',
         },
       ],
     },
@@ -586,7 +587,7 @@ export const nbPlanning: PlanningLocalePack = {
         {
           question: 'Må de inkluderte dagene reserveres?',
           answer:
-            'Kontroller den til enhver tid gjeldende reservasjonsregelen i ResortPass-portalen. Rulantica har begrenset dagskapasitet.',
+            'Ja. Også overnattingsgjester må forhåndsbestille begge personlige Rulantica-besøkene i ResortPass-portalen. De utløper sammen med Gold.',
         },
       ],
     },
@@ -1108,7 +1109,19 @@ export const nbPlanning: PlanningLocalePack = {
     flexibility: 'Planleggingsprofil',
     flexibilitySilver: 'For datoer som kan planlegges tidlig',
     flexibilityGold: 'For hyppigere eller mer spontane besøk',
-    calculatorTitle: 'Enkel kostnadssammenligning for voksne',
+    adults: 'Voksne (12–59 år)',
+    silverDays: 'Gjelder Silver på alle datoene?',
+    unverified: 'Ikke sjekket ennå',
+    yes: 'Ja',
+    no: 'Nei',
+    invalid: 'Ugyldig verdi. Rett det markerte feltet.',
+    threshold: 'Billigere enn separate dagsbilletter fra besøk nr.',
+    difference: 'Forskjell til neste aktuelle pris',
+    noOffer: 'Salg av et egnet kort er ikke bekreftet. Sjekk datoene i butikken.',
+    checkSilver: 'Sjekk Silver-dager',
+    example: 'Eksempel for 1 person med separate dagsbilletter',
+    resetField: 'Sjekk valget i lenken. Eksempelverdien er gjenopprettet for',
+    calculatorTitle: 'Dagsbilletter eller årskort?',
     calculatorIntro:
       'Sammenlign de sist dokumenterte kortprisene med et selvvalgt antall dagsbesøk i Europa-Park og Rulantica.',
     visitsLabel: 'Besøk i Europa-Park',
@@ -1122,7 +1135,7 @@ export const nbPlanning: PlanningLocalePack = {
     goldCost: 'Gold med to inkluderte dager i Rulantica',
     lowestCost: 'Laveste beregnede beløp',
     estimateDisclaimer:
-      'Veiledende beregning for én voksen, uten kjøps- eller tilgjengelighetsgaranti. Sperredager, reservasjoner, rabatter, reise og ytelser som ikke brukes, kan endre valget.',
+      'Anslag for hele gruppen med like mange separate besøk i ett kortår. Parkering, flerdagerspriser og rabatter er utelatt. Reservasjon kreves. Pris og ledige plasser for enkeltdager er ukjent.',
     linksTitle: 'Få svar på neste spørsmål',
     compareLink: 'Sammenlign Silver og Gold',
     pricesLink: 'Sjekk ResortPass-prisene',

@@ -22,7 +22,7 @@
 #     GPTBot, ClaudeBot, Google-Extended, Google-CloudVertexBot,
 #     Applebot-Extended, Amazonbot, CCBot, meta-externalagent
 #
-# Note: Google-Extended controls Gemini training only. Blocking it would not
+# Note: Google-Extended controls certain Gemini training and grounding uses. Blocking it would not
 # remove this site from AI Overviews or AI Mode, which are served from the
 # ordinary Google index.
 # ---------------------------------------------------------------------------
@@ -35,6 +35,9 @@ Disallow: /api/
 Disallow: /confirm
 Disallow: /unsubscribe
 Disallow: /community/neu
+Disallow: /*/confirm
+Disallow: /*/unsubscribe
+Disallow: /*/community/neu
 
 # ---------------------------------------------------------------------------
 # The one exception. Bytespider generates the heaviest crawl load of any AI

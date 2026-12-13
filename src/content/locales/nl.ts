@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const nlPlanning: PlanningLocalePack = {
@@ -397,7 +398,7 @@ export const nlPlanning: PlanningLocalePack = {
         {
           question: 'Wat kost de ResortPass?',
           answer:
-            'Volgens de laatst officieel gecontroleerde informatie kost Silver 325 euro voor volwassenen en 275 euro voor kinderen/senioren; Gold kost respectievelijk 495 en 430 euro.',
+            `Volgens de laatst officieel gecontroleerde informatie kost Silver ${passPrices.silverAdult} euro voor volwassenen en ${passPrices.silverReduced} euro voor kinderen/senioren; Gold kost respectievelijk ${passPrices.goldAdult} en ${passPrices.goldReduced} euro.`,
         },
         {
           question: 'Is de tracker verbonden aan Europa-Park?',
@@ -448,7 +449,7 @@ export const nlPlanning: PlanningLocalePack = {
         {
           question: 'Vanaf hoeveel bezoeken loont een pas?',
           answer:
-            'Dat hangt af van de werkelijke bezoekdata, dagticketprijzen en gebruikte extra voordelen. Eén algemeen aantal bezoeken zou misleidend zijn.',
+            `Met losse dagtickets van € ${passPrices.park.low} is Silver (€ ${passPrices.silverAdult}) vanaf bezoek ${passExample.thresholds.silver} goedkoper op toegestane dagen. Gold (€ ${passPrices.goldAdult}) is goedkoper vanaf bezoek ${passExample.thresholds.gold}. Dit geldt binnen één pasjaar zonder Rulantica, als de pas te koop is en reserveren mogelijk is.`,
         },
       ],
     },
@@ -459,19 +460,19 @@ export const nlPlanning: PlanningLocalePack = {
       eyebrow: 'Prijzen 2026',
       heading: 'Wat kosten ResortPass Silver en Gold?',
       answer:
-        'Laatst officieel gecontroleerd: Silver 325 euro voor volwassenen en 275 euro voor kinderen/senioren; Gold respectievelijk 495 en 430 euro. Bekijk de live tracker en de officiële ticketshop voor de actuele verkoopstatus.',
+        `Laatst officieel gecontroleerd: Silver ${passPrices.silverAdult} euro voor volwassenen en ${passPrices.silverReduced} euro voor kinderen/senioren; Gold respectievelijk ${passPrices.goldAdult} en ${passPrices.goldReduced} euro. Bekijk de live tracker en de officiële ticketshop voor de actuele verkoopstatus.`,
       sectionTitle: 'Beoordeel de prijs altijd samen met het gebruik',
       sectionIntro:
         'Dagtickets hebben datumafhankelijke prijsbandbreedtes. Een jaarpas loont daarom niet vanaf één universeel aantal, maar op basis van jouw werkelijke data.',
       points: [
         {
           title: 'Silver',
-          text: '325 euro voor volwassenen; 275 euro voor kinderen van 4–11 jaar en senioren vanaf 60 jaar – let op de datum van de primaire bron.',
+          text: `${passPrices.silverAdult} euro voor volwassenen; ${passPrices.silverReduced} euro voor kinderen van 4–11 jaar en senioren vanaf 60 jaar – let op de datum van de primaire bron.`,
           icon: 'tabler:circle-letter-s',
         },
         {
           title: 'Gold',
-          text: '495 euro voor volwassenen; 430 euro voor kinderen en senioren, inclusief extra voordelen zoals twee Rulantica-dagen.',
+          text: `${passPrices.goldAdult} euro voor volwassenen; ${passPrices.goldReduced} euro voor kinderen en senioren, inclusief extra voordelen zoals twee Rulantica-dagen.`,
           icon: 'tabler:circle-letter-g',
         },
         {
@@ -505,10 +506,10 @@ export const nlPlanning: PlanningLocalePack = {
       eyebrow: 'Reserveren',
       heading: 'Moet je jouw bezoek met een ResortPass reserveren?',
       answer:
-        'De concrete reservering hangt af van de pas, bezoekdag en eventuele quota. Het ResortPass-portaal en de officiële FAQ zijn bepalend; een hotelboeking vervangt niet in alle gevallen automatisch elke benodigde stap.',
+        'Ja. Als daggast reserveer je elk bezoek aan Europa-Park vooraf via het ResortPass-portaal. Je kunt tot 5 data tegelijk vastleggen als er plaats is.',
       sectionTitle: 'Controleer drie dingen vóór vertrek',
       sectionIntro:
-        'Een geldige pas, een toegestane bezoekdag en een eventueel vereiste reservering zijn afzonderlijke voorwaarden.',
+        'De ResortPass is een jaar geldig. Een nieuwe pas moet binnen 14 dagen na aankoop ingaan.',
       points: [
         {
           title: 'Open het pasportaal',
@@ -528,19 +529,19 @@ export const nlPlanning: PlanningLocalePack = {
       ],
       faqs: [
         {
-          question: 'Heb ik voor ieder bezoek een reservering nodig?',
+          question: 'Kan ik een dagreservering met ResortPass wijzigen of annuleren?',
           answer:
-            'Dat is niet algemeen voor alle soorten passen en periodes te beantwoorden. Controleer vóór ieder bezoek de actuele regel in het ResortPass-portaal.',
+            'Ja. Annuleer ongebruikte reserveringen online. Annuleer de gratis dagreservering in de ticketshop en reserveer een nieuwe datum als er plaats is.',
         },
         {
           question: 'Is een hotelboeking automatisch een parkreservering?',
           answer:
-            'De officiële FAQ beschrijft speciale regels voor hotelgasten. Ga niet van een aanname uit, maar controleer je concrete boeking in het portaal.',
+            'Met een geldige pas regelen de themahotels van Europa-Park en Silver Lake City de toegang op openingsdagen tijdens je verblijf, ook op uitgesloten Silver-dagen.',
         },
         {
           question: 'Wat gebeurt er wanneer het quotum vol is?',
           answer:
-            'De actuele regel van de exploitant is bepalend. De beschikbaarheidstracker volgt de verkoop, niet persoonlijke quota voor bezoekdagen in je eigen portaal.',
+            'Kies bij een volle dag een andere datum of kijk later opnieuw in het portaal. Door annuleringen kunnen plekken vrijkomen.',
         },
       ],
     },
@@ -586,7 +587,7 @@ export const nlPlanning: PlanningLocalePack = {
         {
           question: 'Moet je de inbegrepen dagen reserveren?',
           answer:
-            'Controleer de actuele reserveringsregel in het ResortPass-portaal. Rulantica heeft beperkte dagquota.',
+            'Ja, ook bij een overnachting reserveer je beide persoonlijke Rulantica-bezoeken vooraf in het ResortPass-portaal. Ze verlopen samen met Gold.',
         },
       ],
     },
@@ -1108,7 +1109,19 @@ export const nlPlanning: PlanningLocalePack = {
     flexibility: 'Planningsprofiel',
     flexibilitySilver: 'Voor data die je vroeg kunt plannen',
     flexibilityGold: 'Voor vaker of spontaner bezoek',
-    calculatorTitle: 'Eenvoudige kostenvergelijking voor volwassenen',
+    adults: 'Volwassenen (12–59 jaar)',
+    silverDays: 'Zijn alle data geldig voor Silver?',
+    unverified: 'Nog niet bekeken',
+    yes: 'Ja',
+    no: 'Nee',
+    invalid: 'Ongeldige invoer. Pas het gemarkeerde veld aan.',
+    threshold: 'Goedkoper dan losse dagtickets vanaf bezoek nr.',
+    difference: 'Verschil met het volgende passende tarief',
+    noOffer: 'Geen passende pas is aantoonbaar te koop. Controleer de data in de shop.',
+    checkSilver: 'Silver-dagen bekijken',
+    example: 'Voorbeeld voor 1 persoon met losse dagtickets',
+    resetField: 'Controleer de keuze uit de link. De voorbeeldwaarde is teruggezet voor',
+    calculatorTitle: 'Dagtickets of een jaarpas?',
     calculatorIntro:
       'Vergelijk de laatst onderbouwde pasprijzen met een zelfgekozen aantal dagbezoeken aan Europa-Park en Rulantica.',
     visitsLabel: 'Bezoeken aan Europa-Park',
@@ -1122,7 +1135,7 @@ export const nlPlanning: PlanningLocalePack = {
     goldCost: 'Gold met twee inbegrepen Rulantica-dagen',
     lowestCost: 'Rekenkundig laagste bedrag',
     estimateDisclaimer:
-      'Indicatie voor één volwassene, zonder aankoop- of beschikbaarheidsgarantie. Uitgesloten dagen, reserveringen, kortingen, vervoer en ongebruikte voordelen kunnen de keuze veranderen.',
+      'Schatting voor de groep bij evenveel losse bezoeken per persoon in één pasjaar. Exclusief parkeren, meerdaagse tarieven en kortingen. Reserveren is verplicht. Dagprijs en vrije plaatsen zijn onbekend.',
     linksTitle: 'Beantwoord direct je volgende vraag',
     compareLink: 'Silver en Gold vergelijken',
     pricesLink: 'ResortPass-prijzen bekijken',

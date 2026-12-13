@@ -1,4 +1,6 @@
 ---
+import { trackerEvidence } from '../data/tracker-evidence';
+import { getRoutePath } from '../i18n/routes';
 import { Icon } from 'astro-icon/components';
 import { type Lang, defaultLang, getTranslation } from '../i18n/translations';
 
@@ -34,6 +36,7 @@ const clientCopy = {
         </div>
         <h2 class="section-heading mb-3">{tr('history.title')}</h2>
         <p class="text-text-secondary max-w-lg mx-auto">{tr('history.desc')}</p>
+        <a href={getRoutePath('methodology', lang) + '#history-2026-11'} class="mt-3 inline-flex text-accent underline font-bold">{trackerEvidence(lang).question}</a>
       </div>
 
       <!-- The live region used to wrap the whole card, so paging the check

@@ -1,3 +1,4 @@
+import { passExample, passPrices } from '../../data/pass-comparison';
 import type { PlanningLocalePack } from '../planning-types';
 
 export const enPlanning: PlanningLocalePack = {
@@ -397,7 +398,7 @@ export const enPlanning: PlanningLocalePack = {
         {
           question: 'How much does ResortPass cost?',
           answer:
-            'According to the latest official check, Silver costs 325 euros for adults and 275 euros for children/seniors; Gold costs 495 and 430 euros respectively.',
+            `According to the latest official check, Silver costs ${passPrices.silverAdult} euros for adults and ${passPrices.silverReduced} euros for children/seniors; Gold costs ${passPrices.goldAdult} and ${passPrices.goldReduced} euros respectively.`,
         },
         {
           question: 'Is the tracker affiliated with Europa-Park?',
@@ -448,7 +449,7 @@ export const enPlanning: PlanningLocalePack = {
         {
           question: 'After how many visits is a pass worthwhile?',
           answer:
-            'That depends on your actual visit dates, day-ticket prices and additional benefits used. A universal number of visits would be misleading.',
+            `At €${passPrices.park.low} per separate day ticket, Silver (€${passPrices.silverAdult}) costs less from visit ${passExample.thresholds.silver} on eligible days. Gold (€${passPrices.goldAdult}) beats day tickets from visit ${passExample.thresholds.gold}. This assumes one pass year, no Rulantica, passes on sale and dates available to reserve.`,
         },
       ],
     },
@@ -459,19 +460,19 @@ export const enPlanning: PlanningLocalePack = {
       eyebrow: '2026 prices',
       heading: 'How much do ResortPass Silver and Gold cost?',
       answer:
-        'Last officially checked: Silver 325 euros for adults and 275 euros for children/seniors; Gold 495 and 430 euros respectively. Check the live tracker and official ticket shop for the current sales status.',
+        `Last officially checked: Silver ${passPrices.silverAdult} euros for adults and ${passPrices.silverReduced} euros for children/seniors; Gold ${passPrices.goldAdult} and ${passPrices.goldReduced} euros respectively. Check the live tracker and official ticket shop for the current sales status.`,
       sectionTitle: 'Assess price together with actual use',
       sectionIntro:
         'Day tickets have date-based price ranges. An annual pass therefore does not pay off at one universal number, but according to your actual dates.',
       points: [
         {
           title: 'Silver',
-          text: '325 euros for adults; 275 euros for children aged 4–11 and seniors aged 60 or over – note the date of the primary source.',
+          text: `${passPrices.silverAdult} euros for adults; ${passPrices.silverReduced} euros for children aged 4–11 and seniors aged 60 or over – note the date of the primary source.`,
           icon: 'tabler:circle-letter-s',
         },
         {
           title: 'Gold',
-          text: '495 euros for adults; 430 euros for children and seniors, including additional benefits such as two Rulantica days.',
+          text: `${passPrices.goldAdult} euros for adults; ${passPrices.goldReduced} euros for children and seniors, including additional benefits such as two Rulantica days.`,
           icon: 'tabler:circle-letter-g',
         },
         {
@@ -505,10 +506,10 @@ export const enPlanning: PlanningLocalePack = {
       eyebrow: 'Reservation',
       heading: 'Do you need to reserve your visit with ResortPass?',
       answer:
-        'The specific reservation requirement depends on the pass, visit day and possible allocations. The ResortPass portal and official FAQ are authoritative; a hotel booking does not automatically replace every required step in every case.',
+        'Yes. Day guests must reserve each Europa-Park visit in advance via the ResortPass portal. Up to 5 dates can be held at once, subject to availability.',
       sectionTitle: 'Check three things before travelling',
       sectionIntro:
-        'A valid pass, an eligible visit day and any required reservation are separate conditions.',
+        'A ResortPass lasts one year. A new pass must start within the next 14 days.',
       points: [
         {
           title: 'Open the pass portal',
@@ -528,19 +529,19 @@ export const enPlanning: PlanningLocalePack = {
       ],
       faqs: [
         {
-          question: 'Do I need a reservation for every visit?',
+          question: 'Can I change or cancel a ResortPass day reservation?',
           answer:
-            'There is no universal answer for all pass types and periods. Check the current rule in the ResortPass portal before every visit.',
+            'Yes. Cancel unused dates online. To change a visit, cancel the free day reservation in the ticket shop and reserve the new date if space is available.',
         },
         {
           question: 'Is a hotel booking automatically a park reservation?',
           answer:
-            'The official FAQ describes special rules for overnight guests. Do not rely on an assumption; match your specific booking in the portal.',
+            'The Europa-Park themed hotels and Silver Lake City arrange park reservations on opening days during your stay with a valid pass, even on Silver exclusion dates.',
         },
         {
           question: 'What happens when the allocation is full?',
           answer:
-            'The current operator rule applies. The availability tracker monitors sales, not personal visit-day allocations in your portal.',
+            'If a date is full, pick another or check the portal later. Cancellations can free up spaces.',
         },
       ],
     },
@@ -586,7 +587,7 @@ export const enPlanning: PlanningLocalePack = {
         {
           question: 'Do the included days need to be reserved?',
           answer:
-            'Check the current reservation rule in the ResortPass portal. Rulantica has limited daily allocations.',
+            'Yes. Even overnight guests must reserve both personal Rulantica visits in advance in the ResortPass portal. They expire with Gold.',
         },
       ],
     },
@@ -1108,7 +1109,19 @@ export const enPlanning: PlanningLocalePack = {
     flexibility: 'Planning profile',
     flexibilitySilver: 'For dates that can be planned early',
     flexibilityGold: 'For more frequent or spontaneous visits',
-    calculatorTitle: 'Simple adult cost comparison',
+    adults: 'Adults (12–59)',
+    silverDays: 'Are all dates eligible for Silver?',
+    unverified: 'Not checked yet',
+    yes: 'Yes',
+    no: 'No',
+    invalid: 'Invalid entry. Please correct the highlighted field.',
+    threshold: 'Cheaper than separate day tickets from visit no.',
+    difference: 'Difference to the next eligible price',
+    noOffer: 'No eligible pass is confirmed on sale. Check your dates in the shop.',
+    checkSilver: 'Check Silver dates',
+    example: 'Example with 1 person buying separate day tickets',
+    resetField: 'Check the selection in your link. The example value was restored for',
+    calculatorTitle: 'Day tickets or an annual pass?',
     calculatorIntro:
       'Compare the latest verified pass prices with your chosen number of Europa-Park and Rulantica day visits.',
     visitsLabel: 'Europa-Park visits',
@@ -1122,7 +1135,7 @@ export const enPlanning: PlanningLocalePack = {
     goldCost: 'Gold with two included Rulantica days',
     lowestCost: 'Lowest calculated amount',
     estimateDisclaimer:
-      'Guidance for one adult, not a purchase or availability guarantee. Excluded days, reservations, concessions, travel and unused benefits can change the decision.',
+      'Estimate for everyone making the same number of separate visits in one pass year. Excludes parking, multi-day rates and discounts. Reservations are required. Prices and spaces for specific dates are unknown.',
     linksTitle: 'Answer your next question directly',
     compareLink: 'Compare Silver and Gold',
     pricesLink: 'Check ResortPass prices',

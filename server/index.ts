@@ -1,3 +1,7 @@
+import { createCounter, isTestOrBot, metricsApp } from './metrics';
+import { channels } from '../src/lib/journey-events';
+import { answersApp } from './answers';
+import { publicMcpPass } from './mcp';
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import {
@@ -34,7 +38,7 @@ import { createResortPassMcpApp } from './mcp';
 
 const app = new Hono();
 const SITE_URL = process.env.SITE_URL || 'https://www.resortpass-europapark.ch';
-const CHECKER_FRESH_MINUTES = 45;
+const count = createCounter(getDb());
 
 /**
  * ParkQueueTimes forbids redistributing raw API data. These endpoints exist for
@@ -58,16 +62,28 @@ app.use('/api/*', bodyLimit({
   onError: (c) => c.json({ error: 'Request body too large.' }, 413),
 }));
 
+app.route('/api/metrics',metricsApp(SITE_URL,count));
+app.use('/api/*', async (c, next) => {
+  const api = c.req.path.split('/')[2];
+  if (['subscribe','confirm','unsubscribe','community','status'].includes(api)) c.header('Cache-Control','no-store');
+  if ((api !== 'answers' && api !== 'mcp') || c.req.header('x-resortpass-test') === '1') return next();
+  count('agent_product_requested','unknown',api);
+  await next();
+  let failed = !c.res.ok;
+  if (api === 'mcp' && c.res.headers.get('Content-Type')?.includes('application/json')) {
+    const response = await c.res.clone().json().catch(() => null) as any;
+    failed ||= Boolean(response?.error || response?.result?.isError);
+  }
+  count(failed ? 'agent_product_error' : 'agent_product_served','unknown',api);
+});
+app.route('/api/answers',answersApp(SITE_URL));
+
 // Public read-only MCP tools use only our two observations and editorial content.
 app.route('/api/mcp', createResortPassMcpApp({ siteUrl: SITE_URL, readStatus: getLatestStatus }));
 
 function statusFreshness(value: { available: boolean; lastCheck: string } | null) {
-  if (!value?.lastCheck) return { lastCheck: null, ageMinutes: null, fresh: false };
-  const normalized = value.lastCheck.includes('T') ? value.lastCheck : value.lastCheck.replace(' ', 'T');
-  const timestamp = new Date(/[zZ]|[+-]\d\d:\d\d$/.test(normalized) ? normalized : `${normalized}Z`).getTime();
-  if (!Number.isFinite(timestamp)) return { lastCheck: value.lastCheck, ageMinutes: null, fresh: false };
-  const ageMinutes = Math.max(0, Math.round((Date.now() - timestamp) / 60000));
-  return { lastCheck: value.lastCheck, ageMinutes, fresh: ageMinutes <= CHECKER_FRESH_MINUTES };
+  const {lastCheck, ageMinutes, fresh} = publicMcpPass(value,Date.now());
+  return {lastCheck,ageMinutes,fresh};
 }
 
 // Rate limiting
@@ -281,7 +297,9 @@ app.post('/api/subscribe', async (c) => {
       return c.json({ error: copy.email }, 400);
     }
 
-    if (!notify_silver && !notify_gold) {
+    if ((notify_silver !== undefined && typeof notify_silver !== 'boolean') ||
+        (notify_gold !== undefined && typeof notify_gold !== 'boolean') ||
+        (!notify_silver && !notify_gold)) {
       return c.json({ error: copy.pass }, 400);
     }
 
@@ -297,6 +315,7 @@ app.post('/api/subscribe', async (c) => {
     try {
       const communityUrl = `${localizedSiteUrl(lang, 'community/neu')}?token=${encodeURIComponent(result.communityToken)}`;
       await sendConfirmationEmail(normalizedEmail, result.confirmToken, lang, communityUrl);
+      if (!isTestOrBot(c.req.raw.headers)) count('request_accepted', lang, 'home', channels.find(v => v === body.channel));
     } catch (err) {
       console.error('Failed to send confirmation email:', err);
       return c.json({ error: copy.send }, 500);
@@ -312,20 +331,21 @@ app.post('/api/subscribe', async (c) => {
   }
 });
 
-// Confirm subscription
-app.get('/api/confirm', (c) => {
-  const lang = normalizeFeedLanguage(c.req.query('lang'));
+// A GET, link preview or email scanner must never activate an alert.
+app.get('/api/confirm', c => {
+  c.header('Allow','POST');
+  return c.json({error:'post_required'},405);
+});
+app.post('/api/confirm', async c => {
+  const body = await c.req.json().catch(() => null);
+  const lang = normalizeFeedLanguage(body?.lang);
   const copy = getApiCopy(lang);
-  const token = c.req.query('token');
-  if (!token) {
-    return c.json({ error: copy.invalidConfirm }, 400);
+  const token = body?.token;
+  if (typeof token !== 'string' || !/^[0-9a-f]{64}$/.test(token) || !confirmSubscriber(token)) {
+    return c.json({error:copy.invalidConfirm},400);
   }
-
-  const confirmed = confirmSubscriber(token);
-  if (confirmed) {
-    return c.json({ success: true, message: copy.confirmed });
-  }
-  return c.json({ error: copy.invalidConfirm }, 400);
+  if (!isTestOrBot(c.req.raw.headers)) count('alert_confirmed',lang,'home');
+  return c.json({success:true,message:copy.confirmed});
 });
 
 // Unsubscribe is POST-only so mail-link scanners cannot delete subscriptions.
