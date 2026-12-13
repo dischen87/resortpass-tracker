@@ -29,9 +29,9 @@ const clientCopy = {
 
 ---
 
-<section class="border-y-[3px] border-border bg-white py-16 md:py-20" id="benachrichtigung">
+<section class="border-y border-border-light bg-white py-16 md:py-20" id="benachrichtigung">
   <div class="section-shell">
-    <div class="mx-auto grid max-w-4xl items-start gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-x-14 lg:gap-y-6">
+    <div class="mx-auto grid max-w-5xl items-start gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-x-14 lg:gap-y-6">
       <div class="lg:col-start-1 lg:row-start-1 reveal">
         <p class="section-kicker mb-3 inline-flex items-center gap-2">
           <Icon name="tabler:bell-ringing" class="h-5 w-5" aria-hidden="true" />
@@ -39,6 +39,9 @@ const clientCopy = {
         </p>
         <h2 class="section-heading mb-4">{tr('subscribe.title')}</h2>
         <p class="max-w-xl text-text-secondary leading-relaxed">{tr('subscribe.desc')}</p>
+        <p id="hero-live-count" class="mt-5 text-sm font-semibold text-accent" hidden>
+          <span id="fan-count" class="tabular-nums"></span> {tr('subscribe.waiting_fans')}
+        </p>
       </div>
 
       <div class="subscribe-card p-5 sm:p-7 lg:col-start-2 lg:row-span-2 lg:row-start-1 reveal">
@@ -52,13 +55,13 @@ const clientCopy = {
               required
               placeholder={tr('subscribe.email_placeholder')}
               autocomplete="email"
-              class="min-h-13 w-full cursor-text rounded-xl border-[3px] border-border bg-bg px-4 py-3.5 text-base text-text-primary placeholder:text-muted focus:border-accent focus:outline-none focus:ring-0"
+              class="min-h-13 w-full cursor-text rounded-xl border border-muted bg-white px-4 py-3.5 text-base text-text-primary placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/30"
             />
           </div>
 
           <fieldset class="space-y-3">
             <legend class="text-sm text-text-secondary mb-2 font-bold">{tr('subscribe.notify_for')}</legend>
-            <label class="pass-option group flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-border-light bg-bg-light px-3 py-2">
+            <label class="pass-option group flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-border-light bg-white px-3 py-2">
               <input
                 type="checkbox"
                 name="silver"
@@ -68,10 +71,10 @@ const clientCopy = {
               />
               <span class="flex items-center gap-2 text-sm font-bold text-text-secondary group-hover:text-text-primary">
                 <Icon name="tabler:ticket" class="h-4 w-4 text-accent" aria-hidden="true" />
-                <span>ResortPass Silver · 275 €+</span>
+                <span>ResortPass Silver</span>
               </span>
             </label>
-            <label class="pass-option pass-option-gold group flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-border-light bg-amber-50 px-3 py-2">
+            <label class="pass-option pass-option-gold group flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border-2 border-border-light bg-white px-3 py-2">
               <input
                 type="checkbox"
                 name="gold"
@@ -81,7 +84,7 @@ const clientCopy = {
               />
               <span class="flex items-center gap-2 text-sm font-bold text-text-secondary group-hover:text-text-primary">
                 <Icon name="tabler:crown" class="h-4 w-4 text-gold" aria-hidden="true" />
-                <span>ResortPass Gold · 430 €+</span>
+                <span>ResortPass Gold</span>
               </span>
             </label>
           </fieldset>
@@ -169,7 +172,8 @@ const clientCopy = {
 
   function confettiBurst() {
     if (prefersReduce) return;
-    const colors = ['#7C3AED', '#EC4899', '#FACC15'];
+    const theme = getComputedStyle(document.documentElement);
+    const colors = ['accent','yellow','text-primary'].map(key => theme.getPropertyValue('--color-' + key));
     const canvas = document.createElement('canvas');
     canvas.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:9999';
     canvas.width = window.innerWidth;

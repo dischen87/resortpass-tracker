@@ -1,0 +1,37 @@
+---
+interface Props { type: 'silver' | 'gold' }
+const { type } = Astro.props;
+const gold = type === 'gold';
+const ink = gold ? '#774709' : '#273f5b';
+const colors = gold
+  ? ['#efb138','#ffe799','#ffdc6e','#f0b337','#ffd966']
+  : ['#a5b9ce','#f5faff','#dce8f2','#acbfd2','#deeaf2'];
+---
+<svg class="pass-art" viewBox="0 0 160 100" fill="none" aria-hidden="true">
+  <defs>
+    <linearGradient id={type+'-metal'} x1="0%" y1="10%" x2="85%" y2="90%">
+      {colors.map((c,i) => <stop offset={i/4} stop-color={c}/>)}
+    </linearGradient>
+    <clipPath id={type+'-trim'}><rect x=".5" y=".5" width="159" height="99" rx="10"/></clipPath>
+  </defs>
+  <g clip-path={'url(#'+type+'-trim)'}>
+    <rect width="160" height="100" fill={'url(#'+type+'-metal)'}/>
+    <g stroke={ink} opacity=".12" stroke-width=".6">
+      {Array.from({length:21},(_,i) => <path d="M-28 82 C19 25 61 143 103 58 S151 22 182 -4" transform={'translate(0 '+(i*2.7)+')'}/>)}
+    </g>
+    <g stroke={ink} stroke-linecap="round">
+      <path opacity=".36" d="M-10 80C30 35 51 112 80 64C109 16 129 92 112 92C93 92 107 15 151 39L177 54M-10 84C30 39 51 116 80 68C108 21 124 88 112 88C98 88 110 20 151 43L177 58" stroke-width="1.4"/>
+      <path opacity=".32" d="M10 70v35m11-35v35m11-31v30m12-25v25m11-22v22m11-21v21m11-31v31m10-42v42m12-45v45m29-62v60m12-62v62m11-58v58"/>
+      <path d="M-10 80C30 35 51 112 80 64C109 16 129 92 112 92C93 92 107 15 151 39L177 54" stroke-width="2.2" opacity=".8"/>
+    </g>
+    <path d="M134 11v16m-8-8h16m-13-5 10 10m-10 0 10-10" stroke={ink} stroke-width="1" opacity=".65"/>
+    <g font-family="var(--font-heading)" fill={ink}>
+      <text x="12" y="21" font-weight="700" font-size="12">ResortPass</text>
+      <text x="11" y="45" font-weight="800" font-size="24" letter-spacing="-.9">{gold?'Gold':'Silver'}</text>
+    </g>
+    <rect x=".8" y=".8" width="158.4" height="98.4" rx="10" stroke="white" opacity=".42" stroke-width="1.5"/>
+  </g>
+</svg>
+<style>
+  .pass-art { width:100%; transform:rotate(-7deg); filter:drop-shadow(0 5px 4px #09233f29); }
+</style>

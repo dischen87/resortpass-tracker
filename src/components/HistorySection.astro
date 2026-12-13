@@ -39,7 +39,7 @@ const clientCopy = {
       <!-- The live region used to wrap the whole card, so paging the check
            history re-read all twenty table rows on every click. It now sits on
            the page indicator only. -->
-      <div class="card reveal p-4 sm:p-6 md:p-8" style="--card-shadow:#C4B5FD" id="history-container">
+      <div class="card reveal p-4 sm:p-6 md:p-8" id="history-container">
         <!-- Loading state -->
         <div id="history-loading" class="text-center py-6 px-4 sm:px-0">
           <div class="inline-flex items-center gap-2 text-sm text-muted">
@@ -50,7 +50,7 @@ const clientCopy = {
 
         <!-- No data state -->
         <div id="history-empty" class="hidden text-center py-8 px-4 sm:px-0">
-          <div class="w-14 h-14 rounded-2xl bg-muted/10 border-2 border-border-light flex items-center justify-center mx-auto mb-3">
+          <div class="w-14 h-14 rounded-2xl bg-muted/10 border border-border-light flex items-center justify-center mx-auto mb-3">
             <Icon name="tabler:file-off" class="h-7 w-7 text-muted" aria-hidden="true" />
           </div>
           <p class="text-sm text-muted">{tr('history.no_data')}</p>
@@ -85,7 +85,7 @@ const clientCopy = {
           <div class="mb-6 text-center text-xs text-muted font-mono px-4 sm:px-0" id="tracking-since"></div>
 
           <h3 class="text-sm font-bold mb-3 px-4 sm:px-0 font-heading">{tr('history.recent_title')}</h3>
-          <div class="overflow-hidden rounded-xl border-2 border-border-light sm:rounded-xl">
+          <div class="overflow-hidden rounded-xl border border-border-light sm:rounded-xl">
             <table class="w-full text-sm">
               <caption class="sr-only">{tr('history.recent_title')}</caption>
               <thead>
@@ -104,11 +104,11 @@ const clientCopy = {
           </div>
 
           <div id="pagination-controls" class="hidden flex items-center justify-between gap-3 mt-4 px-4 sm:px-0">
-            <button id="prev-page" class="inline-flex min-h-11 items-center rounded-xl border-2 border-border bg-surface px-4 py-2.5 text-sm font-bold text-muted transition hover:text-text-primary hover:shadow-[2px_2px_0_var(--color-accent)] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer" disabled>
+            <button id="prev-page" class="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-bold text-muted transition hover:text-text-primary hover:shadow-sm disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer" disabled>
               &larr; {tr('history.prev')}
             </button>
             <span id="page-info" class="text-xs text-muted font-mono" aria-live="polite" aria-atomic="true"></span>
-            <button id="next-page" class="inline-flex min-h-11 items-center rounded-xl border-2 border-border bg-surface px-4 py-2.5 text-sm font-bold text-muted transition hover:text-text-primary hover:shadow-[2px_2px_0_var(--color-accent)] disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer" disabled>
+            <button id="next-page" class="inline-flex min-h-11 items-center rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-bold text-muted transition hover:text-text-primary hover:shadow-sm disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer" disabled>
               {tr('history.next')} &rarr;
             </button>
           </div>

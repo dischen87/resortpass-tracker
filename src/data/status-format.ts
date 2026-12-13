@@ -92,6 +92,16 @@ export function formatStatusRequest(snapshot: StatusSnapshot, copy: StatusCopy, 
   return parts.filter(Boolean).join(' · ');
 }
 
+/** Only collapse equal, confirmed checks. Each pass retains its own timestamp. */
+export function formatStatusStamp(snapshot: StatusSnapshot, copy: StatusCopy, localeTag: string): string {
+  const { silver, gold } = snapshot;
+  if (!snapshot.fetchFailed && silver.state !== 'unknown' && gold.state !== 'unknown'
+    && silver.lastCheck && silver.lastCheck === gold.lastCheck) {
+    return formatPassCheck(silver, copy, localeTag);
+  }
+  return formatStatusRequest(snapshot, copy, localeTag);
+}
+
 export function formatStatusDescription(snapshot: StatusSnapshot, copy: StatusCopy): string {
   return `ResortPass Silver: ${formatPassLabel(snapshot.silver, copy)} · ResortPass Gold: ${formatPassLabel(snapshot.gold, copy)} · ${copy.refreshInterval}`;
 }

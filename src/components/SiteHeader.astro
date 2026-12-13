@@ -56,6 +56,7 @@ const languageFallbackCopy = {
 const englishBadge = (fallback: boolean) => fallback ? 'EN' : undefined;
 const withFallbackAria = (label: string, fallback: boolean) => fallback ? `${label} — English` : label;
 
+const newsLabel = lang === 'fr' ? 'Actualités' : lang === 'it' ? 'Novità' : 'News';
 const primaryItems = [
   {
     href: coreRoutes.waitTimes.href,
@@ -79,6 +80,14 @@ const primaryItems = [
     compactLabel: resolvedPlannerLabel,
     icon: 'tabler:map-2',
     active: isPlanningRoute,
+    fallback: false,
+  },
+  {
+    href: coreRoutes.home.href + '#park-news',
+    label: newsLabel,
+    compactLabel: newsLabel,
+    icon: 'tabler:news',
+    active: false,
     fallback: false,
   },
 ];
@@ -116,7 +125,7 @@ const secondaryItems = [
           lang={coreRoutes.home.fallbackToEnglish ? 'en' : undefined}
         >
           <img src="/favicon.svg" alt="" width="44" height="44" />
-          <span class="brand-wordmark">resortpass<span>tracker</span></span>
+          <span class="brand-wordmark">ResortPass<span> Tracker</span></span>
         </a>
 
         <div class="site-header__primary" aria-label={resolvedPlannerLabel}>
@@ -134,7 +143,6 @@ const secondaryItems = [
               aria-label={item.fallback ? navAccessibleName(item.compactLabel, true) : undefined}
               lang={item.fallback ? 'en' : undefined}
             >
-              <Icon name={item.icon} class="h-[1.05rem] w-[1.05rem]" aria-hidden="true" />
               <span>{item.compactLabel}</span>
               {englishBadge(item.fallback) && <span class="site-header__fallback-badge" aria-hidden="true">EN</span>}
             </a>
@@ -151,7 +159,7 @@ const secondaryItems = [
               aria-expanded="false"
               aria-label={resolvedLanguageLabel}
             >
-              <Icon name="tabler:language" class="h-5 w-5" aria-hidden="true" />
+              <Icon name="tabler:world" class="h-5 w-5" aria-hidden="true" />
               <span>{lang.toUpperCase()}</span>
             </button>
           )}
@@ -162,7 +170,7 @@ const secondaryItems = [
             aria-label={withFallbackAria(tr('nav.alert'), coreRoutes.home.fallbackToEnglish)}
             lang={coreRoutes.home.fallbackToEnglish ? 'en' : undefined}
           >
-            <Icon name="tabler:bell-ringing" class="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
+            <Icon name="tabler:bell" class="h-[1.1rem] w-[1.1rem]" aria-hidden="true" />
             <span>{tr('nav.alert')}</span>
             {englishBadge(coreRoutes.home.fallbackToEnglish) && <span class="site-header__fallback-badge" aria-hidden="true">EN</span>}
           </a>
@@ -368,15 +376,15 @@ const secondaryItems = [
 
   .site-header__main {
     border-bottom: 1px solid color-mix(in srgb, var(--color-border-light) 72%, transparent);
-    background: rgb(255 249 240 / 0.96);
-    box-shadow: 0 0.35rem 1.25rem rgb(45 15 99 / 0.055);
+    background: rgb(255 255 255 / .98);
+    box-shadow: 0 0.35rem 1.25rem rgb(9 35 63 / 0.055);
     backdrop-filter: blur(16px);
   }
 
   .site-header__nav {
     position: relative;
     display: flex;
-    min-height: 4.25rem;
+    min-height: 4.9rem;
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
@@ -423,15 +431,16 @@ const secondaryItems = [
     border-radius: 999px;
     padding: 0.55rem 0.85rem;
     color: var(--color-text-secondary);
-    font-size: 0.875rem;
-    font-weight: 800;
+    font-size: .96rem;
+    font-weight: 660;
+    color:var(--color-text-primary);
     white-space: nowrap;
     transition: background-color 160ms ease, color 160ms ease;
   }
 
   .site-header__primary-link:hover,
   .site-header__primary-link.active {
-    background: #f0eafe;
+    background: #eaf2fc;
     color: var(--color-accent-dark);
   }
 
@@ -458,7 +467,7 @@ const secondaryItems = [
     display: inline-flex;
     gap: 0.35rem;
     cursor: pointer;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     background: white;
     padding-inline: 0.8rem;
   }
@@ -466,22 +475,21 @@ const secondaryItems = [
   .site-header__alert {
     display: inline-flex;
     gap: 0.4rem;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     background: var(--color-yellow);
     padding-inline: 0.85rem;
-    box-shadow: 2px 2px 0 var(--color-border);
-    transition: transform 150ms ease, box-shadow 150ms ease;
+    font-size:.92rem; font-weight:750; border:0; padding-inline:1.2rem;
+    transition: background-color 150ms ease-out;
   }
 
   .site-header__alert:hover {
-    transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--color-border);
+    background:#ffdb74;
   }
 
   .site-header__menu-toggle {
     display: inline-flex;
     cursor: pointer;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     background: white;
   }
 
@@ -504,11 +512,11 @@ const secondaryItems = [
     width: min(31rem, calc(100vw - 2rem));
     max-height: min(32rem, calc(100vh - 6rem));
     overflow: auto;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     border-radius: 1rem;
     background: white;
     padding: 0.85rem;
-    box-shadow: 0 0.85rem 2rem rgb(45 15 99 / 0.15);
+    box-shadow: 0 0.85rem 2rem rgb(9 35 63 / 0.15);
   }
 
   .site-header__language-panel > p {
@@ -529,7 +537,7 @@ const secondaryItems = [
     border-top: 1px solid var(--color-border-light);
     border-bottom: 2px solid var(--color-border);
     background: rgb(255 255 255 / 0.985);
-    box-shadow: 0 1rem 2rem rgb(45 15 99 / 0.14);
+    box-shadow: 0 1rem 2rem rgb(9 35 63 / 0.14);
   }
 
   .site-header__mobile-inner {
@@ -560,7 +568,7 @@ const secondaryItems = [
 
   .site-header__mobile-primary a {
     border: 1px solid var(--color-border-light);
-    background: #fffaf5;
+    background: #f4f7fa;
     padding: 0.65rem 0.8rem;
   }
 
@@ -568,7 +576,7 @@ const secondaryItems = [
   .site-header__mobile-primary a.active,
   .site-header__mobile-planning a:hover,
   .site-header__mobile-planning a.active {
-    background: #f0eafe;
+    background: #eaf2fc;
     color: var(--color-accent-dark);
   }
 
@@ -668,7 +676,7 @@ const secondaryItems = [
 
   .site-header__planner-bar a:hover,
   .site-header__planner-bar a.active {
-    background: #f0eafe;
+    background: #eaf2fc;
     color: var(--color-accent-dark);
   }
 
@@ -692,10 +700,28 @@ const secondaryItems = [
     }
   }
 
+  .site-header__language-toggle, .site-header__menu-toggle { border:0; font-size:.88rem; font-weight:650; }
+  .site-header__menu-toggle:hover, .site-header__language-toggle:hover { background:var(--color-bg-light); }
+  .site-header__menu-toggle { order:-1; }
+  .site-header__actions { gap:.15rem; }
+  @media(min-width:64rem) {
+    .site-header__menu-toggle { order:1; margin-inline-start:.45rem; }
+    .site-header__primary-link { white-space:normal; line-height:1.15; text-align:center; padding-inline:clamp(.45rem,1.1vw,1.2rem); }
+  }
   @media (max-width: 38rem) {
-    .site-header__brand .brand-wordmark {
-      display: none;
-    }
+    .site-header__nav { min-height:4rem; gap:.25rem; }
+    .site-header__brand { gap:.42rem; }
+    .site-header__brand img { width:2.25rem; height:2.25rem; }
+    .site-header__brand .brand-wordmark { font-size:1.16rem; }
+    .site-header__language-toggle { padding-inline:.25rem; }
+    .site-header__menu-toggle { order:2; }
+    .site-header__language-toggle svg { display:none; }
+    .site-header__actions { gap:.1rem; }
+  }
+  @media(max-width:23.5rem) {
+    .site-header__brand .brand-wordmark { font-size:1.03rem; }
+    .site-header__brand .brand-wordmark span { display:block; }
+
   }
 
   @media (max-width: 23rem) {
@@ -742,7 +768,7 @@ const secondaryItems = [
       min-height: 2.5rem;
       justify-content: flex-start;
       border: 1px solid var(--color-border-light);
-      background: #fffaf5;
+      background: #f4f7fa;
       padding: 0.5rem 0.7rem;
       text-align: start;
     }
@@ -792,7 +818,7 @@ const secondaryItems = [
       min-height: 2.5rem;
       justify-content: flex-start;
       border: 1px solid var(--color-border-light);
-      background: #fffaf5;
+      background: #f4f7fa;
       padding: 0.5rem 0.7rem;
       text-align: start;
     }

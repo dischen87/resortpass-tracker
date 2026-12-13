@@ -6,6 +6,7 @@ import StatusCard from './StatusCard.astro';
 import SubscribeForm from './SubscribeForm.astro';
 import InfoSection from './InfoSection.astro';
 import HistorySection from './HistorySection.astro';
+import ParkNews from './ParkNews.astro';
 import NewsSection from './NewsSection.astro';
 import CommunitySection from './CommunitySection.astro';
 import PlanningTeaser from './PlanningTeaser.astro';
@@ -16,7 +17,7 @@ import { getTranslation, type Lang } from '../i18n/translations';
 import { getRoutePath } from '../i18n/routes';
 import { getBuildTimeStatus } from '../data/status-snapshot';
 import { getAvailabilityAnswer, getStatusCopy } from '../data/availability-answer';
-import { formatStatusDescription, formatStatusRequest } from '../data/status-format';
+import { formatStatusDescription, formatStatusStamp } from '../data/status-format';
 import { getLocaleDefinition } from '../i18n/locales';
 
 interface Props {
@@ -38,7 +39,7 @@ const socialImageUrl = `${siteUrl}/og-resortpass-v3.png`;
 const statusSnapshot = await getBuildTimeStatus();
 const availabilityAnswer = await getAvailabilityAnswer(lang);
 const statusCopy = getStatusCopy(lang);
-const staticLastCheck = formatStatusRequest(statusSnapshot, statusCopy, localeTag);
+const staticLastCheck = formatStatusStamp(statusSnapshot, statusCopy, localeTag);
 const statusDescription = formatStatusDescription(statusSnapshot, statusCopy);
 /*
  * Only the strings this island actually uses, serialised at build time.
@@ -65,20 +66,22 @@ const clientCopy = {
   <main id="main-content">
     <Hero lang={lang} />
 
-    <section id="status" class="pt-6 pb-10 md:pt-8 md:pb-16" aria-labelledby="status-heading">
+    <section id="status" class="pass-strip" aria-labelledby="status-heading">
       <div class="section-shell">
         <h2 id="status-heading" class="sr-only">Status</h2>
-        <div class="mx-auto grid max-w-[55rem] grid-cols-1 gap-7 md:grid-cols-2">
+        <div class="pass-grid">
           <StatusCard type="silver" lang={lang} />
           <StatusCard type="gold" lang={lang} />
         </div>
 
-        <p class="mt-7 text-center font-mono text-xs text-muted" id="last-check" role="status" aria-live="polite" aria-atomic="true">
+        <a href={getRoutePath('resortPassCompare', lang)} class="mobile-compare">{tr('nav.compare_passes')}</a>
+        <p class="mt-5 text-center text-sm text-muted" id="last-check" role="status" aria-live="polite" aria-atomic="true">
           <span id="last-check-text">{staticLastCheck}</span>
         </p>
       </div>
     </section>
 
+    <ParkNews lang={lang} />
     <SubscribeForm lang={lang} />
     <JourneySection lang={lang} />
     <InfoSection lang={lang} />
@@ -89,17 +92,6 @@ const clientCopy = {
   </main>
 
   <Footer lang={lang} />
-
-  <div id="sticky-cta" class="fixed bottom-0 left-0 right-0 z-50 pointer-events-none opacity-0 translate-y-full transition-[opacity,transform] duration-300 md:hidden" aria-hidden="true" inert>
-    <div class="section-shell pb-4 pt-2">
-      <div class="pointer-events-auto max-w-md mx-auto">
-        <a href="#benachrichtigung" class="btn-primary w-full py-4 text-base">
-          {tr('subscribe.sticky_cta')}
-        </a>
-      </div>
-    </div>
-    <div class="absolute inset-0 -z-10 bg-bg/95 pointer-events-none backdrop-blur-sm"></div>
-  </div>
 
   <script type="application/ld+json" set:html={JSON.stringify({
     '@context': 'https://schema.org',
@@ -184,7 +176,7 @@ const clientCopy = {
     import { getLocaleDefinition } from '../i18n/locales';
     import {
       createUnknownSnapshot, formatPassCheck, formatPassLabel, formatStatusAnswer, formatStatusDescription,
-      formatStatusRequest, snapshotFromPayload, updateAvailabilityFaq,
+      formatStatusStamp, snapshotFromPayload, updateAvailabilityFaq,
       type StatusCopy, type StatusSnapshot,
     } from '../data/status-format';
 
@@ -200,11 +192,12 @@ const clientCopy = {
       const card = document.getElementById(`card-${type}`);
       if (card) {
         card.dataset.passState = pass.state;
-        card.classList.toggle('card-available', pass.state === 'available');
-        card.classList.toggle('card-unavailable', pass.state === 'sold_out');
         const panel = card.querySelector<HTMLElement>('[data-pass-status]');
         const banner = panel?.querySelector<HTMLElement>('[data-state]');
-        if (banner) banner.dataset.state = pass.state;
+        if (banner) {
+          banner.dataset.state = pass.state;
+          banner.dataset.passState = pass.state;
+        }
         const label = card.querySelector<HTMLElement>('[data-pass-label]');
         if (label) label.textContent = formatPassLabel(pass, statusCopy);
         const checked = card.querySelector<HTMLElement>('[data-pass-check]');
@@ -222,13 +215,6 @@ const clientCopy = {
           panel.append(buy);
         }
       }
-      const pill = document.getElementById(`hero-pill-${type}`);
-      const heroValue = document.getElementById(`hero-status-${type}`);
-      if (pill) {
-        pill.dataset.state = pass.state;
-        pill.dataset.passState = pass.state;
-      }
-      if (heroValue) heroValue.textContent = formatPassLabel(pass, statusCopy);
     }
 
     function applyStatus(snapshot: StatusSnapshot) {
@@ -242,11 +228,9 @@ const clientCopy = {
       document.querySelectorAll<HTMLElement>('[data-availability-answer]').forEach((element) => {
         element.textContent = answer;
       });
-      const request = formatStatusRequest(snapshot, statusCopy, locale);
-      for (const id of ['last-check-text', 'hero-status-time']) {
-        const element = document.getElementById(id);
-        if (element) element.textContent = request;
-      }
+      const request = formatStatusStamp(snapshot, statusCopy, locale);
+      const checked = document.getElementById('last-check-text');
+      if (checked) checked.textContent = request;
       const faq = document.getElementById('availability-faq-schema');
       if (faq) {
         try {
@@ -314,61 +298,26 @@ const clientCopy = {
       } catch {}
     }
 
-    // Shared scroll-reveal — reveal-once, then unobserve.
-    // Safety net: if IntersectionObserver never ticks (dead/unsupported), reveal everything
-    // so content is never permanently stuck at opacity:0.
-    const revealEls = document.querySelectorAll<HTMLElement>('.reveal');
-    const revealAll = () => revealEls.forEach((el) => el.classList.add('is-in'));
-    if (prefersReduce || !('IntersectionObserver' in window)) {
-      revealAll();
-    } else {
-      let ioAlive = false;
-      const revealObserver = new IntersectionObserver((entries, obs) => {
-        ioAlive = true;
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-in');
-            obs.unobserve(entry.target);
-          }
-        }
-      }, { threshold: 0.15, rootMargin: '0px 0px -10% 0px' });
-      revealEls.forEach((el) => revealObserver.observe(el));
-      window.setTimeout(() => { if (!ioAlive) revealAll(); }, 1500);
-    }
-
     loadStatus();
     loadFanCount();
     window.setInterval(loadStatus, 5 * 60 * 1000);
 
-    const stickyCta = document.getElementById('sticky-cta');
-    const subscribeSection = document.getElementById('benachrichtigung');
-    const heroCta = document.getElementById('hero-cta');
-    const footer = document.querySelector('footer');
-
-    if (stickyCta && subscribeSection && heroCta) {
-      let heroVisible = true;
-      let subscribeVisible = false;
-      let footerVisible = false;
-      const updateSticky = () => {
-        const hide = heroVisible || subscribeVisible || footerVisible;
-        stickyCta.toggleAttribute('inert', hide);
-        stickyCta.setAttribute('aria-hidden', String(hide));
-        stickyCta.classList.toggle('opacity-0', hide);
-        stickyCta.classList.toggle('translate-y-full', hide);
-        stickyCta.classList.toggle('opacity-100', !hide);
-        stickyCta.classList.toggle('translate-y-0', !hide);
-      };
-      const observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (entry.target === heroCta) heroVisible = entry.isIntersecting;
-          if (entry.target === subscribeSection) subscribeVisible = entry.isIntersecting;
-          if (entry.target === footer) footerVisible = entry.isIntersecting;
-        }
-        updateSticky();
-      }, { threshold: 0.1 });
-      observer.observe(heroCta);
-      observer.observe(subscribeSection);
-      if (footer) observer.observe(footer);
-    }
   </script>
 </Layout>
+
+<style>
+  .pass-strip { position:relative; margin-top:-4.5rem; padding-bottom:1.55rem; }
+  .pass-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem; align-items:start; }
+  #last-check { font-variant-numeric:tabular-nums; }
+  .mobile-compare { display:none; }
+  @media(max-width:30rem) {
+    .mobile-compare { display:flex; justify-content:center; align-items:center; margin-top:.55rem; min-height:2.75rem; color:var(--color-accent); font-weight:700; font-size:.9rem; text-decoration:underline; text-underline-offset:.2em; }
+    #last-check { margin-top:.25rem; }
+  }
+  @media(max-width:64rem) { .pass-grid { gap:1rem; } .pass-strip { margin-top:-3.7rem; } }
+  @media(max-width:46rem) {
+    .pass-strip { margin-top:-2.6rem; }
+    .pass-grid { grid-template-columns:1fr; gap:.75rem; }
+    #last-check { font-size:.77rem; text-wrap:balance; }
+  }
+</style>

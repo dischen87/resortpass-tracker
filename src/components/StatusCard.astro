@@ -1,4 +1,6 @@
 ---
+import PassArt from './PassArt.astro';
+import { centralFacts } from '../data/facts';
 import { Icon } from 'astro-icon/components';
 import { type Lang, defaultLang, getTranslation } from '../i18n/translations';
 import { getBuildTimeStatus } from '../data/status-snapshot';
@@ -30,77 +32,109 @@ const detailsUrl = isGold
   ? 'https://www.europapark.de/de/resortpass/europa-park-resortpass-gold'
   : 'https://www.europapark.de/de/resortpass/europa-park-resortpass-silver';
 const label = `ResortPass ${isGold ? 'Gold' : 'Silver'}`;
-const priceAdult = isGold ? '495' : '325';
-const priceChild = isGold ? '430' : '275';
+const adult = centralFacts.find(fact => fact.id === `resortpass-${type}-adult-price-2026`)!;
+const priceAdult = adult.value;
+const priceChild = centralFacts.find(fact => fact.id === `resortpass-${type}-reduced-price-2026`)!.value;
+const priceDate = new Intl.DateTimeFormat(getLocaleDefinition(lang).bcp47, {dateStyle:'long',timeZone:'UTC'}).format(new Date(adult.checkedAt));
+const priceLabels: Record<Lang, string> = {
+  de: 'Preise und Leistungen', en: 'Prices and benefits', fr: 'Tarifs et avantages', it: 'Prezzi e vantaggi',
+  nl: 'Prijzen en voordelen', es: 'Precios y ventajas', sv: 'Priser och förmåner', ro: 'Prețuri și avantaje',
+  cs: 'Ceny a výhody', pl: 'Ceny i korzyści', tr: 'Fiyatlar ve avantajlar', da: 'Priser og fordele',
+  el: 'Τιμές και προνόμια', pt: 'Preços e vantagens', nb: 'Priser og fordeler', he: 'מחירים והטבות', hu: 'Árak és előnyök',
+};
+const priceLabel = priceLabels[lang];
 const includes = tr(isGold ? 'status.gold_includes' : 'status.silver_includes');
-const tier = isGold ? 'Premium' : 'Classic';
 ---
 
-<article
-  id={`card-${type}`}
-  class:list={['card reveal p-6 md:p-7', isGold ? 'card-gold' : 'card-silver']}
-  style={`--i:${isGold ? 1 : 0}`}
-  data-pass-type={type}
-  data-pass-state={state}
-  aria-labelledby={`${type}-title`}
->
-  <div class="mb-4 flex items-start justify-between gap-3">
-    <div class="min-w-0">
-      <h2 id={`${type}-title`} class="text-[1.35rem] font-extrabold leading-tight">{label}</h2>
-      <p class="mt-1 text-sm leading-snug text-muted">{includes}</p>
+<article id={`card-${type}`} class="pass" data-pass-type={type} data-pass-state={state} aria-labelledby={`${type}-title`}>
+  <div class="pass-main">
+    <div class="pass-face" dir="ltr"><PassArt type={type} /></div>
+    <div class="pass-copy">
+      <h3 id={`${type}-title`} translate="no">{label}</h3>
+      <div data-pass-status role="status" aria-live="polite" aria-atomic="true">
+        <span class="availability" id={`hero-pill-${type}`} data-state={state} data-pass-state={state}>
+          <span data-pass-label>{passLabel}</span>
+        </span>
+        {state === 'available' && <a data-pass-buy href={shopUrl} target="_blank" rel="noopener noreferrer" class="btn-primary mt-3">{tr('status.buy_now')}</a>}
+      </div>
     </div>
-    <span class:list={[
-      'shrink-0 rounded-full border-2 px-3 py-1 font-mono text-[0.65rem] font-bold uppercase tracking-[0.08em]',
-      isGold ? 'border-gold bg-amber-50 text-gold-light' : 'border-accent bg-bg-light text-accent',
-    ]}>{tier}</span>
   </div>
+  <details>
+    <summary>
+      <span class="sr-only">{label} · {priceLabel}</span>
+      <Icon name="tabler:chevron-down" aria-hidden="true" />
+    </summary>
+    <div class="more">
+      <p class="font-semibold">{includes}</p>
+      <p data-pass-check class="mt-2 text-xs leading-relaxed text-muted">{passCheck}</p>
+      <div class="inner-card mt-5 overflow-hidden">
+        <table class="w-full text-sm">
+          <caption class="px-4 pb-1 pt-3 text-start text-xs font-medium text-muted">
+            {priceLabel} · {priceDate}
+          </caption>
+          <tbody>
+            <tr class="border-b border-border-light">
+              <th scope="row" class="px-4 py-2.5 text-start font-normal text-text-secondary">{tr('status.adults')}</th>
+              <td class="px-4 py-2.5 text-end whitespace-nowrap font-bold tabular-nums">{priceAdult}&thinsp;&euro;</td>
+            </tr>
+            <tr>
+              <th scope="row" class="px-4 py-2.5 text-start font-normal text-text-secondary">{tr('status.children')}</th>
+              <td class="px-4 py-2.5 text-end whitespace-nowrap font-bold tabular-nums">{priceChild}&thinsp;&euro;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-  <div data-pass-status role="status" aria-live="polite" aria-atomic="true">
-    <div class="pass-status flex min-h-12 items-center gap-3 rounded-2xl px-4 py-3" data-state={state}>
-      <span class="h-3 w-3 shrink-0 rounded-full bg-current" aria-hidden="true"></span>
-      <span class="font-heading text-lg font-extrabold" data-pass-label>{passLabel}</span>
+      <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
+        <a href={shopUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-2 text-sm font-bold text-accent hover:underline">
+          {tr('status.to_shop')}
+          <Icon name="tabler:external-link" class="h-4 w-4" aria-hidden="true" />
+        </a>
+        <a href={detailsUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-2 text-xs font-bold text-muted hover:text-accent hover:underline">
+          {tr('status.official_details')}
+          <Icon name="tabler:external-link" class="h-3.5 w-3.5" aria-hidden="true" />
+        </a>
+      </div>
     </div>
-    {state === 'available' && (
-      <a data-pass-buy href={shopUrl} target="_blank" rel="noopener noreferrer" class="btn-primary mt-3 w-full bg-available py-3 text-base">
-        {tr('status.buy_now')}
-        <Icon name="tabler:arrow-right" class="h-4 w-4 rtl:-scale-x-100" aria-hidden="true" />
-      </a>
-    )}
-  </div>
-  <p data-pass-check class="mt-3 text-xs leading-relaxed text-muted">{passCheck}</p>
-
-  <div class:list={['inner-card mt-5 overflow-hidden', isGold ? 'bg-amber-50' : 'bg-bg-light']}>
-    <table class="w-full text-sm">
-      <caption class="px-4 pb-1 pt-3 text-start font-mono text-[0.62rem] uppercase tracking-[0.13em] text-muted">
-        {tr('status.price_caption')}
-      </caption>
-      <tbody>
-        <tr class="border-b-2 border-bg">
-          <th scope="row" class="px-4 py-2.5 text-start font-normal text-text-secondary">{tr('status.adults')}</th>
-          <td class="px-4 py-2.5 text-end font-bold tabular-nums">{priceAdult}&thinsp;&euro;</td>
-        </tr>
-        <tr>
-          <th scope="row" class="px-4 py-2.5 text-start font-normal text-text-secondary">{tr('status.children')}</th>
-          <td class="px-4 py-2.5 text-end font-bold tabular-nums">{priceChild}&thinsp;&euro;</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
-    <a href={shopUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-2 text-sm font-bold text-accent hover:underline">
-      {tr('status.to_shop')}
-      <Icon name="tabler:external-link" class="h-4 w-4" aria-hidden="true" />
-    </a>
-    <a href={detailsUrl} target="_blank" rel="noopener noreferrer" class="inline-flex min-h-11 items-center gap-1.5 rounded-lg py-2 text-xs font-bold text-muted hover:text-accent hover:underline">
-      {tr('status.official_details')}
-      <Icon name="tabler:external-link" class="h-3.5 w-3.5" aria-hidden="true" />
-    </a>
-  </div>
+  </details>
 </article>
-
 <style>
-  .pass-status[data-state='available'] { background: #f0fdf4; color: var(--color-available); }
-  .pass-status[data-state='sold_out'] { background: rgb(236 72 153 / 0.1); color: var(--color-unavailable); }
-  .pass-status[data-state='unknown'] { background: var(--color-bg-light); color: var(--color-muted); }
+  .pass { position:relative; border-radius:1.25rem; box-shadow:0 12px 30px -8px rgb(9 35 63 / .13),0 2px 4px #09233f08; background:#fff; --row:clamp(8.2rem,11vw,9.7rem); --end:4.75rem; }
+  .pass-main { position:relative; display:flex; align-items:center; min-height:var(--row); padding:1.3rem var(--end) 1.3rem clamp(1.5rem,2.4vw,2.35rem); gap:clamp(1rem,2.25vw,2rem); }
+  .pass-face { width:clamp(5.7rem,9.5vw,8rem); flex:none; }
+  .pass-copy { min-width:0; }
+  .pass h3 { font-size:clamp(1.25rem,1.94vw,1.65rem); font-weight:780; line-height:1.1; letter-spacing:-.036em; margin-bottom:.65rem; }
+  .availability { color:#50647a; background:#eff4fa; display:inline-flex; align-items:center; gap:.5rem; line-height:1.25; font-size:.92rem; font-weight:700; padding:.33rem .72rem; border-radius:2rem; }
+  .availability::before { content:''; flex:none; width:.49rem; height:.49rem; border-radius:50%; background:currentColor; }
+  .availability[data-state="sold_out"] { background:#ffedeb; color:#af3026; }
+  .availability[data-state="sold_out"]::before { background:#e44e43; }
+  .availability[data-state="available"] { color:#096144; background:#dcf8ed; }
+  .pass [data-pass-status] { display:flex; flex-direction:column; align-items:start; }
+  summary { display:flex; align-items:center; justify-content:flex-end; position:absolute; inset-block-start:0; inset-inline:0; height:var(--row); border-radius:1.25rem; padding-inline-end:1.6rem; cursor:pointer; list-style:none; }
+  .pass[data-pass-state="available"] summary { inset-inline-start:auto; width:var(--end); }
+  summary::-webkit-details-marker { display:none; }
+  summary svg { border-radius:50%; background:#f0f5fa; width:2.35rem; height:2.35rem; padding:.55rem; transition:transform .22s ease-out,background-color .18s ease-out; }
+  summary:hover svg { background:#dae9f8; }
+  details[open] summary svg { transform:rotate(180deg); }
+  .more { border-top:1px solid var(--color-border-light); margin-inline:1.5rem; padding-block:1.25rem 1rem; }
+  @media(max-width:63.99rem) {
+    .pass { --end:3.4rem; --row:7.5rem; }
+    .pass-main { padding-inline:1.2rem var(--end); gap:1rem; }
+    summary { padding-inline-end:1rem; }
+    summary svg { width:2rem; height:2rem; padding:.45rem; }
+    .pass-face { width:5rem; }
+  }
+  @media(max-width:46rem) {
+    .pass { --row:5.875rem; border-radius:1rem; }
+    .pass-main { padding-block:1rem; gap:1.2rem; }
+    .pass h3 { font-size:1.2rem; margin-bottom:.37rem; }
+    .availability { font-size:.8rem; padding:.27rem .55rem; gap:.35rem; }
+    .availability::before { width:.4rem; height:.4rem; }
+  }
+  @media(max-width:23.5rem) {
+    .pass { --row:5.35rem; }
+    .pass-main { gap:.75rem; padding-inline-start:.8rem; }
+    .pass-face { width:4rem; }
+    .pass h3 { font-size:1.05rem; }
+  }
 </style>

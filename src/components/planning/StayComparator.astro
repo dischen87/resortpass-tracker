@@ -280,10 +280,10 @@ const preparedTypes = types.map((entry) => ({
 <style>
   .stay-tool {
     overflow: hidden;
-    border: 3px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     border-radius: 1.5rem;
     background: var(--color-surface);
-    box-shadow: 7px 7px 0 var(--shadow-violet);
+    box-shadow: var(--elev-2);
   }
 
   .stay-tool__intro {
@@ -357,7 +357,7 @@ const preparedTypes = types.map((entry) => ({
   .stay-controls select {
     min-height: 3.25rem;
     width: 100%;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.9rem;
     background: white;
     padding-block: 0.75rem;
@@ -439,7 +439,7 @@ const preparedTypes = types.map((entry) => ({
     align-items: center;
     justify-content: center;
     gap: 0.45rem;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.8rem;
     background: white;
     padding: 0.55rem 0.8rem;
@@ -455,8 +455,8 @@ const preparedTypes = types.map((entry) => ({
   }
 
   .stay-results {
-    border-top: 3px solid var(--color-border);
-    background: #fffdf8;
+    border-top: 1px solid var(--color-border-light);
+    background: var(--color-surface-light);
     padding: clamp(1.25rem, 4vw, 2.25rem);
   }
 
@@ -500,10 +500,10 @@ const preparedTypes = types.map((entry) => ({
   .stay-card {
     height: 100%;
     overflow: hidden;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 1.1rem;
     background: white;
-    box-shadow: 3px 3px 0 var(--color-border);
+    box-shadow: var(--elev-2);
   }
 
   .stay-card__head {
@@ -530,7 +530,7 @@ const preparedTypes = types.map((entry) => ({
   }
 
   .stay-card__operator--resort {
-    background: #ede9fe;
+    background: var(--color-bg-light);
     color: var(--color-accent-dark);
   }
 
@@ -707,7 +707,7 @@ const preparedTypes = types.map((entry) => ({
 
   .stay-trust-note {
     margin-top: 1.25rem;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 1rem;
     background: #f0fdf4;
     padding: 1rem;

@@ -169,9 +169,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
 
   <main id="main-content">
     <section class="planning-hero">
-      <span class="planning-hero__shape planning-hero__shape--one" aria-hidden="true"></span>
-      <span class="planning-hero__shape planning-hero__shape--two" aria-hidden="true"></span>
-      <div class="section-shell relative z-10 py-10 md:py-16">
+      <div class="section-shell relative z-10 py-8 md:py-10">
         {breadcrumbItems.length > 1 && (
           <nav class="planning-breadcrumb" aria-label={copy.onThisPage}>
             {breadcrumbItems.map((item, index) => (
@@ -187,7 +185,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
           </nav>
         )}
 
-        <div class="mt-7 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.72fr)] lg:gap-12">
+        <div class="mt-7 grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.72fr)] lg:gap-12">
           <div>
             <span class="badge">
               <Icon name="tabler:map-pin" class="h-4 w-4 text-pink" aria-hidden="true" />
@@ -204,7 +202,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
 
           <aside class="planning-answer">
             <p class="planning-answer__label">
-              <Icon name="tabler:sparkles" class="h-4 w-4" aria-hidden="true" />
+              <Icon name="tabler:info-circle" class="h-4 w-4" aria-hidden="true" />
               {copy.answerLabel}
             </p>
             <p>{answer}</p>
@@ -429,29 +427,6 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
     overflow: hidden;
   }
 
-  .planning-hero__shape {
-    position: absolute;
-    border-radius: 999px;
-    filter: blur(54px);
-    pointer-events: none;
-  }
-
-  .planning-hero__shape--one {
-    width: 18rem;
-    height: 18rem;
-    inset-inline-start: -8rem;
-    top: 3rem;
-    background: rgb(196 181 253 / 0.36);
-  }
-
-  .planning-hero__shape--two {
-    width: 15rem;
-    height: 15rem;
-    inset-inline-end: -6rem;
-    bottom: -3rem;
-    background: rgb(250 204 21 / 0.24);
-  }
-
   .planning-breadcrumb {
     display: flex;
     flex-wrap: wrap;
@@ -468,22 +443,23 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
 
   .planning-hero__title {
     max-width: 52rem;
-    margin-top: 1.25rem;
-    font-size: clamp(2.35rem, 8vw, 4.65rem);
+    margin-top: .65rem;
+    font-size: clamp(2.15rem, 4.4vw, 3.65rem);
     font-weight: 800;
     letter-spacing: -0.035em;
-    line-height: 0.98;
+    line-height: 1.04;
+    overflow-wrap: anywhere;
     text-wrap: balance;
   }
 
   .planning-answer {
     display: grid;
     gap: 0.85rem;
-    border: 3px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     border-radius: 1.3rem;
     background: white;
     padding: 1.25rem;
-    box-shadow: 6px 6px 0 var(--color-accent);
+    box-shadow: var(--elev-2);
   }
 
   .planning-answer > p:not(.planning-answer__label) {
@@ -507,20 +483,18 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
   .planning-toc {
     display: grid;
     gap: 0.65rem;
-    margin-top: 2rem;
-    border: 2px solid var(--color-border);
-    border-radius: 1rem;
-    background: rgb(255 255 255 / 0.86);
-    padding: 0.8rem;
+    margin-block: 2rem;
+    padding-block: .85rem;
+    border-block: 1px solid var(--color-border-light);
   }
 
   .planning-hero-media {
     overflow: hidden;
     margin-top: 2rem;
-    border: 3px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     border-radius: 1.25rem;
     background: white;
-    box-shadow: 6px 6px 0 var(--color-pink);
+    box-shadow: var(--elev-2);
   }
 
   .planning-hero-media img {
@@ -534,7 +508,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
     display: flex;
     flex-wrap: wrap;
     gap: 0.25rem 0.65rem;
-    border-top: 2px solid var(--color-border);
+    border-top: 1px solid var(--color-border);
     padding: 0.65rem 0.8rem;
     color: var(--color-muted);
     font-size: 0.75rem;
@@ -577,8 +551,10 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
     font-weight: 800;
   }
 
+  .planning-toc a:hover { color:var(--color-accent); border-color:var(--color-accent); }
+
   .planning-faq {
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 1rem;
     background: white;
   }
@@ -634,7 +610,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
     width: 2.8rem;
     height: 2.8rem;
     place-items: center;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.85rem;
     background: var(--color-yellow);
   }
@@ -654,11 +630,11 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
   .planning-sources {
     display: grid;
     gap: 1.25rem;
-    border: 3px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     border-radius: 1.25rem;
     background: white;
     padding: clamp(1.25rem, 4vw, 2rem);
-    box-shadow: 5px 5px 0 var(--shadow-violet);
+    box-shadow: var(--elev-2);
   }
 
   .planning-sources ul {
@@ -687,7 +663,7 @@ const structuredAboutNames = routeKey.startsWith('resortPass')
   }
 
   .planning-footer {
-    border-top: 3px solid var(--color-border);
+    border-top: 1px solid var(--color-border-light);
     background: white;
   }
 

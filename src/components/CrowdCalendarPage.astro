@@ -8,6 +8,7 @@ import { crowdCalendarPaths, type Lang, getTranslation, fillTemplate } from '../
 import { getRoutePath } from '../i18n/routes';
 import { getLocaleDefinition } from '../i18n/locales';
 import '../styles/global.css';
+import '../styles/park-tools.css';
 
 interface Props {
   lang: Lang;
@@ -113,67 +114,48 @@ const clientCopy = {
 
   <Navbar lang={lang} />
 
-  <main id="main-content">
-    <section class="relative overflow-hidden border-b-2 border-border-light bg-bg-light">
-      <div class="blob blob-blue w-72 h-72 -top-32 -right-28" aria-hidden="true"></div>
-      <div class="blob blob-gold w-72 h-72 -bottom-44 -left-28" aria-hidden="true"></div>
-
-      <div class="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-12 md:pt-16 md:pb-16">
-        <div class="grid items-center gap-9 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,0.78fr)] lg:gap-12">
-          <div>
-            <div class="max-w-3xl">
-              <div class="mb-5 animate-fade-in-up">
-                <span class="badge">
-                  <span class="badge-dot" aria-hidden="true"></span>
-                  {tr('crowd.badge')}
-                </span>
-              </div>
-              <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight leading-[1.05] mb-5 animate-fade-in-up-delay-1"><BrandSafeText text={tr('crowd.title')} /></h1>
-              <p class="text-lg md:text-xl text-text-secondary leading-relaxed max-w-2xl animate-fade-in-up-delay-2">{tr('crowd.subtitle')}</p>
-            </div>
-
-            <div class="mt-7 flex flex-col sm:flex-row gap-3">
-              <a href={waitTimesPath} class="btn-primary">{tr('crowd.live_waits')}</a>
-              <a href="#crowd-calendar" class="btn-secondary">{tr('crowd.to_calendar')}</a>
-            </div>
-
-            <div class="mt-7 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 text-sm">
-              <div id="crowd-live-state" class="inline-flex w-fit items-center gap-2 rounded-full border-2 border-border bg-white px-3 py-1.5 font-bold" aria-live="polite">
-                <span class="h-2.5 w-2.5 rounded-full bg-muted" aria-hidden="true"></span>
-                <span>{tr('crowd.loading')}</span>
-              </div>
-              <p class="text-muted">
-                <span id="crowd-updated">{tr('crowd.updated')} —</span>
-                <button id="refresh-crowd-calendar" type="button" class="ms-2 font-bold text-accent hover:underline cursor-pointer">
-                  {tr('crowd.refresh')}
-                </button>
-              </p>
-            </div>
-            <a href="https://parkqueuetimes.com/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-block text-sm font-bold text-text-secondary hover:text-accent hover:underline">
-              Powered by ParkQueueTimes.com
-            </a>
+  <main id="main-content" class="park-tools">
+    <header class="park-tools__masthead">
+      <div class="section-shell park-tools__heading">
+        <div>
+          <p class="park-tools__label">{tr('crowd.badge')}</p>
+          <h1><BrandSafeText text={tr('crowd.title')} /></h1>
+          <p class="park-tools__intro">{tr('crowd.subtitle')}</p>
+          <div class="park-tools__actions">
+            <a href="#crowd-calendar" class="btn-primary">{tr('crowd.to_calendar')}</a>
+            <a href={waitTimesPath} class="btn-secondary">{tr('crowd.live_waits')}</a>
           </div>
-          <LicensedPhoto
-            mediaId="wikimedia-ep-panorama-2023"
-            alt=""
-            lang={lang}
-            class="w-full"
-            eager
-            aspectRatio="4 / 3"
-            sizes="(max-width: 1023px) calc(100vw - 2rem), 28rem"
-          />
         </div>
+        <LicensedPhoto
+          mediaId="wikimedia-ep-panorama-2023"
+          alt=""
+          lang={lang}
+          eager
+          aspectRatio="2 / 1"
+          sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1216px) 40vw, 30rem"
+        />
       </div>
-    </section>
+    </header>
 
-    <div id="crowd-stale-warning" class="hidden max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-7" role="status">
-      <div class="rounded-2xl border-2 border-gold bg-amber-50 p-4 text-sm text-text-secondary">
+    <div class="park-tools__band">
+      <div class="section-shell crowd-status">
+        <div id="crowd-live-state" aria-live="polite">
+          <span aria-hidden="true"></span>
+          <span>{tr('crowd.loading')}</span>
+        </div>
+        <span id="crowd-updated">{tr('crowd.updated')} —</span>
+        <button id="refresh-crowd-calendar" type="button">{tr('crowd.refresh')}</button>
+      </div>
+    </div>
+
+    <div id="crowd-stale-warning" class="hidden section-shell mt-7" role="status">
+      <div class="rounded-2xl border border-gold bg-amber-50 p-4 text-sm text-text-secondary">
         <strong class="text-text-primary">{tr('crowd.stale_title')}</strong>
         <span> {tr('crowd.stale_text')}</span>
       </div>
     </div>
 
-    <section id="crowd-loading" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14" aria-label={tr('crowd.loading')}>
+    <section id="crowd-loading" class="section-shell py-10 md:py-14" aria-label={tr('crowd.loading')}>
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-5">
         {[1, 2, 3, 4].map(() => (
           <div class="crowd-skeleton" aria-hidden="true">
@@ -186,7 +168,7 @@ const clientCopy = {
       </div>
     </section>
 
-    <section id="crowd-error" class="hidden max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16" role="alert">
+    <section id="crowd-error" class="hidden max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-7 md:py-10" role="alert">
       <div class="card p-8 md:p-10 text-center">
         <h2 class="text-2xl font-bold mb-2">{tr('crowd.error_title')}</h2>
         <p class="text-text-secondary mb-5">{tr('crowd.error_text')}</p>
@@ -194,12 +176,12 @@ const clientCopy = {
       </div>
     </section>
 
-    <section id="crowd-empty" class="hidden max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16" role="status">
+    <section id="crowd-empty" class="hidden max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-7 md:py-10" role="status">
       <div class="glass-card p-8 text-center text-text-secondary">{tr('crowd.no_data')}</div>
     </section>
 
     <div id="crowd-content" class="hidden">
-      <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16" aria-labelledby="near-term-title">
+      <section class="section-shell py-7 md:py-10" aria-labelledby="near-term-title">
         <div class="mb-6">
           <h2 id="near-term-title" class="text-2xl md:text-3xl font-bold">{tr('crowd.near_title')}</h2>
           <p class="text-text-secondary mt-1">{tr('crowd.near_desc')}</p>
@@ -207,8 +189,8 @@ const clientCopy = {
         <ol id="near-term-days" class="grid sm:grid-cols-2 gap-4 md:gap-5"></ol>
       </section>
 
-      <section id="best-days-section" class="border-y-2 border-border-light bg-surface-light py-12 md:py-16" aria-labelledby="best-days-title">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="best-days-section" class="border-y border-border-light bg-white py-7 md:py-10" aria-labelledby="best-days-title">
+        <div class="section-shell">
           <div class="mb-6 max-w-3xl">
             <h2 id="best-days-title" class="text-2xl md:text-3xl font-bold">{tr('crowd.best_title')}</h2>
             <p class="text-text-secondary mt-1">{tr('crowd.best_desc')}</p>
@@ -217,7 +199,7 @@ const clientCopy = {
         </div>
       </section>
 
-      <section id="crowd-calendar" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-16" aria-labelledby="calendar-title">
+      <section id="crowd-calendar" class="section-shell py-7 md:py-10" aria-labelledby="calendar-title">
         <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-7">
           <div class="max-w-3xl">
             <h2 id="calendar-title" class="text-2xl md:text-3xl font-bold">{tr('crowd.calendar_title')}</h2>
@@ -256,6 +238,7 @@ const clientCopy = {
             <strong class="day-value"></strong>
             <span class="day-unit"></span>
           </div>
+          <div class="day-scale" aria-hidden="true"></div>
           <p class="day-level text-sm font-bold"></p>
           <p class="day-hours text-sm text-text-secondary"></p>
         </div>
@@ -267,27 +250,27 @@ const clientCopy = {
       <p class="max-w-3xl mx-auto my-10 glass-card p-5 text-text-secondary">{tr('crowd.javascript')}</p>
     </noscript>
 
-    <section class="border-y-2 border-border-light bg-bg-light py-14 md:py-18">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <section class="border-y border-border-light bg-white py-8 md:py-12">
+      <div class="section-shell section-shell--narrow">
         <h2 class="text-2xl md:text-3xl font-bold mb-7">{tr('crowd.method_title')}</h2>
         <div class="grid md:grid-cols-2 gap-5">
-          <article class="glass-card p-6">
+          <article>
             <p class="text-text-secondary leading-relaxed">{tr('crowd.method_text')}</p>
           </article>
-          <article class="glass-card p-6">
+          <article>
             <p class="text-text-secondary leading-relaxed">{tr('crowd.method_scale')}</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 md:py-18" aria-labelledby="crowd-faq-title">
+    <section class="section-shell section-shell--narrow py-8 md:py-12" aria-labelledby="crowd-faq-title">
       <h2 id="crowd-faq-title" class="text-2xl md:text-3xl font-bold mb-7">{tr('crowd.faq_title')}</h2>
-      <div class="grid gap-4">
+      <div class="park-tools__faq">
         {faqItems.map(([question, answer]) => (
-          <article class="glass-card p-6">
-            <h3 class="text-lg font-bold mb-2">{question}</h3>
-            <p class="text-text-secondary leading-relaxed">{answer}</p>
+          <article>
+            <h3>{question}</h3>
+            <p>{answer}</p>
           </article>
         ))}
       </div>
@@ -404,6 +387,7 @@ const clientCopy = {
 
       const index = item.querySelector('.day-index');
       index.dataset.level = level.key;
+      card.dataset.level = level.key;
       const showValue = day && day.isOpen !== false && day.crowdPercent !== null;
       item.querySelector('.day-value').textContent = showValue ? String(day.crowdPercent) : '—';
       item.querySelector('.day-unit').textContent = showValue ? '%' : '';
@@ -415,6 +399,7 @@ const clientCopy = {
         ? clientCopy.hours.replace('{start}', openingTime).replace('{end}', closingTime)
         : clientCopy.hoursUnknown;
       item.querySelector('.day-hours').textContent = day?.isOpen === false ? clientCopy.closed : hours;
+      if (showValue) card.style.setProperty('--crowd-percent', day.crowdPercent + '%');
       card.setAttribute('aria-label', [
         relativeLabel,
         date ? shortDate.format(date) : '',
@@ -517,121 +502,63 @@ const clientCopy = {
 </Layout>
 
 <style>
-  .crowd-skeleton,
-  .crowd-day-card {
-    background: var(--color-surface);
-    border: 2px solid var(--color-border-light);
-    border-radius: 1rem;
-    min-width: 0;
-    padding: 1rem;
-  }
-
-  .crowd-skeleton {
-    animation: crowd-pulse 1.5s ease-in-out infinite;
-    display: grid;
-    gap: 0.9rem;
-    min-height: 12rem;
-  }
-
-  .crowd-day-card {
+  .crowd-status {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.75rem 1rem;
-    height: 100%;
-    border: 3px solid var(--color-border);
-    box-shadow: 3px 3px 0 var(--color-border-light);
-    transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
-  }
-
-  .crowd-day-card:hover {
-    transform: translate(-2px, -2px);
-    box-shadow: 5px 5px 0 var(--shadow-violet);
-  }
-
-  .day-index {
-    align-items: baseline;
-    align-self: start;
-    border: 2px solid;
-    border-radius: 0.85rem;
-    display: flex;
-    justify-content: center;
-    min-width: 4.5rem;
-    padding: 0.65rem 0.55rem;
-  }
-
-  .day-index strong { font-size: 1.6rem; line-height: 1; }
-  .day-index span { font-size: 0.75rem; font-weight: 700; margin-inline-start: 0.15rem; }
-  .day-level, .day-hours { grid-column: 1 / -1; margin: 0; }
-  .day-hours { overflow-wrap: anywhere; }
-
-  .day-index[data-level="low"] { background: #f0fdf4; border-color: #86efac; color: #166534; }
-  .day-index[data-level="medium"] { background: #fffbeb; border-color: #fcd34d; color: #854d0e; }
-  .day-index[data-level="high"] { background: #fff7ed; border-color: #fdba74; color: #9a3412; }
-  .day-index[data-level="very-high"] { background: #fef2f2; border-color: #fca5a5; color: #991b1b; }
-  .day-index[data-level="none"],
-  .day-index[data-level="closed"] { background: var(--color-surface-light); border-color: var(--color-border-light); color: var(--color-muted); }
-
-  .crowd-calendar-grid {
-    display: grid;
-    gap: 0.75rem;
-    grid-template-columns: 1fr;
-  }
-
-  .crowd-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 0.75rem;
-    max-width: 32rem;
-  }
-
-  .crowd-legend li {
     align-items: center;
-    color: var(--color-text-secondary);
-    display: flex;
-    font-size: 0.75rem;
-    font-weight: 700;
-    gap: 0.4rem;
+    gap: .1rem .85rem;
+    padding-block: .65rem;
+  }
+  #crowd-live-state { display: flex; align-items: center; gap: .5rem; font-weight: 700; }
+  #crowd-live-state span:first-child { width: .625rem; height: .625rem; background: #d4e2ef; border-radius: 50%; flex: none; }
+  #crowd-live-state[data-state="fresh"] span:first-child { background: #63e6b3; }
+  #crowd-live-state[data-state="stale"] span:first-child,
+  #crowd-live-state[data-state="error"] span:first-child { background: var(--park-sun); }
+  #crowd-updated { color: #d4e2ef; font-size: .825rem; }
+  #refresh-crowd-calendar { grid-column: 2; grid-row: 1 / 3; padding-inline: .9rem; font-size: .875rem; }
+  #retry-crowd-calendar:disabled { cursor: progress; opacity: .6; }
+  @media (min-width: 56rem) {
+    .crowd-status { grid-template-columns: auto 1fr auto; gap: 1.5rem; }
+    #refresh-crowd-calendar { grid-column: 3; grid-row: 1; }
+    #crowd-updated { text-align: end; }
   }
 
-  .crowd-legend span {
-    border: 1px solid var(--color-border);
-    border-radius: 0.25rem;
-    height: 0.8rem;
-    width: 0.8rem;
+  .crowd-skeleton, .crowd-day-card {
+    display: grid;
+    gap: .75rem;
+    min-width: 0;
+    padding: clamp(1rem, 2vw, 1.4rem);
+    background: white;
+    border: 1px solid var(--park-rule);
+    border-radius: var(--radius-lg);
   }
-
-  .crowd-legend li[data-level="low"] span { background: #86efac; }
-  .crowd-legend li[data-level="medium"] span { background: #fcd34d; }
-  .crowd-legend li[data-level="high"] span { background: #fdba74; }
-  .crowd-legend li[data-level="very-high"] span { background: #fca5a5; }
-
-  #crowd-live-state[data-state="fresh"] span:first-child { background: var(--color-available); }
-  #crowd-live-state[data-state="stale"] span:first-child { background: var(--color-gold); }
-  #crowd-live-state[data-state="error"] span:first-child { background: var(--color-unavailable); }
-
-  #refresh-crowd-calendar:disabled,
-  #retry-crowd-calendar:disabled {
-    cursor: wait;
-    opacity: 0.55;
+  .crowd-skeleton { animation: crowd-pulse 1.5s ease-in-out infinite; min-height: 11rem; }
+  .crowd-day-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    height: 100%;
+    font-variant-numeric: tabular-nums;
   }
-
-  @keyframes crowd-pulse { 50% { opacity: 0.45; } }
-
-  @media (min-width: 480px) {
-    .crowd-calendar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-
-  @media (min-width: 768px) {
-    .crowd-calendar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-
-  @media (min-width: 1024px) {
-    .crowd-calendar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .crowd-skeleton { animation: none; }
-    .crowd-day-card { transition: none; }
-    .crowd-day-card:hover { transform: none; }
-  }
+  .day-relative { margin-bottom: .25rem; }
+  .day-date { font-family: var(--font-heading); font-size: 1.2rem; }
+  .day-index { display: flex; align-items: baseline; gap: .175rem; font-family: var(--font-heading); font-weight: 750; }
+  .day-index strong { font-size: 1.85rem; line-height: 1; letter-spacing: -.025em; }
+  #near-term-days .day-index strong { font-size: 2.5rem; }
+  #near-term-days .day-date { font-size: 1.45rem; }
+  .day-index span { font-size: .95rem; }
+  .day-scale, .day-level, .day-hours { grid-column: 1 / -1; }
+  .day-hours { margin-top: -.55rem; }
+  .day-scale { overflow: clip; border-radius: 1rem; height: .4rem; background: #e9eef3; }
+  .day-scale::before { content: ""; display: block; height: 100%; width: var(--crowd-percent, 0%); background: var(--level); border-radius: inherit; }
+  .day-index[data-level="none"] + .day-scale, .day-index[data-level="closed"] + .day-scale { visibility: hidden; }
+  [data-level="low"] { --level: #137965; }
+  [data-level="medium"] { --level: #e6aa18; }
+  [data-level="high"] { --level: #d56a24; }
+  [data-level="very-high"] { --level: #b73645; }
+  .crowd-calendar-grid { display: grid; gap: .85rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+  .crowd-legend { display: flex; flex-wrap: wrap; gap: .5rem .9rem; max-width: 32rem; }
+  .crowd-legend li { display: flex; align-items: center; gap: .4rem; font-size: .8rem; font-weight: 650; }
+  .crowd-legend span { background: var(--level); border-radius: 50%; width: .625rem; height: .625rem; }
+  @keyframes crowd-pulse { 50% { opacity: .5; } }
+  @media (prefers-reduced-motion: reduce) { .crowd-skeleton { animation: none; } }
 </style>

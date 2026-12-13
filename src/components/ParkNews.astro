@@ -1,0 +1,295 @@
+---
+import { Icon } from 'astro-icon/components';
+import { getParkNews, newsCheckedAt, newsLabels, parkDate } from '../data/park-news';
+import { getLocaleDefinition } from '../i18n/locales';
+import { getRoutePath } from '../i18n/routes';
+import type { Lang } from '../i18n/translations';
+import { archivePhotos } from '../data/news-archive';
+import { licensedMedia } from '../data/media';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const edition = lang === 'de' || lang === 'fr' ? lang : 'en';
+const locale = getLocaleDefinition(edition).bcp47;
+const labels = newsLabels[edition];
+const entrance = licensedMedia.find(photo => photo.id === 'wikimedia-europa-park-entrance-2024')!;
+const credit = {
+  de: ['Archiv', 'Bildnachweis', 'Ausschnitt für die Darstellung', 'Verkleinert und in WebP umgewandelt'],
+  fr: ['Archives', 'Crédit photo', 'Recadrage pour l’affichage', 'Redimensionnée et convertie en WebP'],
+  en: ['Archive', 'Photo credit', 'Cropped for display', 'Resized and converted to WebP'],
+}[edition];
+const stories = getParkNews(parkDate());
+const checkedDate = new Intl.DateTimeFormat(locale, {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+}).format(new Date(newsCheckedAt));
+---
+
+<section id="park-news" lang={locale} dir="ltr" aria-labelledby="park-news-heading">
+  <div class="section-shell">
+    <header class="news-masthead">
+      <h2 class="section-heading" id="park-news-heading">{labels.title}</h2>
+      <p>
+        {lang !== edition && <><Icon name="tabler:language" size={18} aria-hidden="true" /> English · </>}
+        {labels.checked} <time datetime={newsCheckedAt}>{checkedDate}</time>
+      </p>
+    </header>
+
+    <div class="stories">
+      {stories.map(({ id, photo, route, copy, validUntil }) => {
+        const story = copy[edition];
+        const picture = photo === 'entrance' ? {
+          title: entrance.title, creator: entrance.author, source: entrance.filePageUrl,
+          license: 'CC BY-SA 4.0', url: entrance.licenseUrl, path: entrance.localPath,
+          date: undefined,
+        } : archivePhotos[photo];
+        const path = getRoutePath(route, lang) ?? getRoutePath(route, edition);
+        return (
+          <article id={id} aria-labelledby={`${id}-title`} data-valid-until={validUntil}>
+            <figure class="news-photo">
+              <img src={picture.path} alt={story.alt} loading="lazy" decoding="async"
+                width={photo === 'entrance' ? entrance.displayWidth : 960}
+                height={photo === 'entrance' ? entrance.displayHeight : 720} />
+              <figcaption>
+                <details>
+                  <summary>
+                    {picture.date ? credit[0] + ' ' + picture.date.slice(0, 4) : credit[1]}
+                    <Icon name="tabler:info-circle" size={16} aria-hidden="true" />
+                  </summary>
+                  <div>
+                    <a href={picture.source} target="_blank" rel="noopener noreferrer">{picture.title}</a>
+                    {' · '}{picture.creator}{' · '}
+                    <a href={picture.url} rel="license noopener noreferrer" target="_blank">{picture.license}</a>
+                    {' · '}{credit[2]}{photo === 'entrance' && ' · ' + credit[3]}
+                  </div>
+                </details>
+              </figcaption>
+            </figure>
+            <div class="story-heading">
+              <p>{story.topic}</p>
+              <h3 id={`${id}-title`}>{story.headline}</h3>
+            </div>
+            <p class="lead">{story.lead}</p>
+            <details>
+              <summary>
+                {story.question}
+                <Icon name="tabler:chevron-down" size={19} aria-hidden="true" />
+              </summary>
+              <p>{story.answer}</p>
+              <a href={path}>
+                {story.action}
+                <Icon name="tabler:arrow-right" size={17} aria-hidden="true" />
+              </a>
+              <a href={story.source} hreflang={edition}>
+                {labels.source}
+                <Icon name="tabler:arrow-up-right" size={17} aria-hidden="true" />
+              </a>
+            </details>
+          </article>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<script>
+  import { parkDate } from '../data/park-news';
+
+  // Between static builds, keep expired events out of the visible news feed.
+  const today = parkDate();
+  for (const item of document.querySelectorAll<HTMLElement>('#park-news [data-valid-until]')) {
+    if (item.dataset.validUntil && item.dataset.validUntil < today) item.remove();
+  }
+</script>
+
+<style>
+  #park-news,
+  article {
+    scroll-margin-block-start: .25rem;
+  }
+
+  #park-news {
+    padding-block: var(--space-section);
+    color: var(--color-text-primary);
+    background: #fff;
+  }
+
+  .news-masthead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+    margin-bottom: var(--space-block);
+  }
+
+  h2, h3 {
+    color: var(--color-text-primary);
+    text-wrap: balance;
+  }
+
+  .news-masthead p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .3rem;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .stories {
+    display: grid;
+    gap: var(--space-block);
+  }
+
+  article {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  article:target h3 {
+    text-decoration: underline var(--color-yellow) .13em;
+    text-underline-offset: .16em;
+  }
+
+  .news-photo { position:relative; align-self:start; overflow:hidden; border-radius:var(--radius-lg); }
+  .news-photo img { width:100%; aspect-ratio:16/9; object-fit:cover; }
+  figcaption { position:absolute; bottom:.5rem; right:.55rem; left:.55rem; }
+  figcaption details { display:flex; flex-direction:column; margin-inline-start:auto; width:fit-content; }
+  figcaption summary {
+    border-radius:2rem; padding:.44rem .72rem; font-size:.75rem; font-weight:600;
+    color:white; display:flex; align-items:center; gap:.35rem; justify-content:end; background:#061f3dd9;
+    min-height:2rem; cursor:pointer; list-style:none;
+  }
+  figcaption summary:hover { background:#061f3d; }
+  figcaption details[open] { border-radius:.9rem; background:var(--color-text-primary); color:white; }
+  figcaption details[open] summary { background:none; }
+  figcaption details div { padding:0 1rem .8rem; font-size:.78rem; line-height:1.5; }
+  figcaption a { color:white; text-decoration:underline; text-underline-offset:.18em; }
+  figcaption :focus-visible { outline-color:var(--color-yellow); outline-offset:1px; }
+  .story-heading p {
+    display: flex;
+    gap: .6rem;
+    align-items: center;
+    margin-block: 1.25rem .5rem;
+    color: var(--color-accent);
+    font-size: var(--text-xs);
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  .story-heading p::before {
+    content: '';
+    width: 1.5rem;
+    height: 3px;
+    background: var(--color-yellow);
+  }
+
+  h3 {
+    font-family: var(--font-heading);
+    font-weight: 750;
+    font-size: clamp(1.35rem, 2.05vw, 1.6rem);
+    line-height: 1.15;
+    letter-spacing: -.025em;
+  }
+
+  .lead, details p {
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+
+  .lead {
+    margin-block: .7rem 1.1rem;
+  }
+
+  article > details {
+    border-top: 1px solid #d5e0e8;
+  }
+
+  article > details summary,
+  article > details a {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    min-height: 2.75rem;
+    color: var(--color-accent);
+    font-weight: 700;
+    font-size: .9375rem;
+  }
+
+  article > details summary {
+    justify-content: space-between;
+    list-style: none;
+    cursor: pointer;
+    padding-block: .75rem;
+  }
+
+  article > details summary::-webkit-details-marker {
+    display: none;
+  }
+
+  article > details :global(svg) {
+    flex-shrink: 0;
+  }
+
+  article > details[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  article > details p {
+    margin-bottom: .5rem;
+  }
+
+  article > details a {
+    width: fit-content;
+  }
+
+  article > details summary:hover, article > details a:hover {
+    text-decoration: underline;
+    text-underline-offset: .2em;
+  }
+
+  article > details summary:focus-visible, article :global(a:focus-visible) {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+
+  /* A single feature, or a tablet viewport, uses an image beside the copy. */
+  @media (min-width: 36rem) {
+    article {
+      display: grid;
+      grid-template-columns: 40% minmax(0, 1fr);
+      column-gap: var(--space-block);
+      align-content: start;
+    }
+    article .news-photo {
+      grid-row: 1 / 4;
+    }
+    .story-heading p {
+      margin-top: 0;
+    }
+  }
+
+  @media (min-width: 58rem) {
+    .stories {
+      grid-auto-columns: 1fr;
+      grid-auto-flow: column;
+      row-gap: 0;
+    }
+    article:not(:only-child) {
+      grid-template-columns: minmax(0, 1fr);
+      grid-row: span 4;
+      grid-template-rows: subgrid;
+    }
+    article:not(:only-child) .news-photo {
+      grid-row: auto;
+    }
+    article:not(:only-child) .story-heading p {
+      margin-top: 1.25rem;
+    }
+  }
+</style>

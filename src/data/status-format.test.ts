@@ -3,7 +3,7 @@ import { getLocaleDefinition, localeCodes } from '../i18n/locales';
 import { getTranslation } from '../i18n/translations';
 import { formatAvailabilityAnswer, getStatusCopy } from './availability-answer';
 import {
-  createUnknownSnapshot, formatPassLabel, formatStatusAnswer, formatStatusDescription, formatStatusRequest,
+  createUnknownSnapshot, formatPassLabel, formatStatusAnswer, formatStatusDescription, formatStatusRequest, formatStatusStamp,
   normalizePassSnapshot, snapshotFromPayload, updateAvailabilityFaq, type PassState,
 } from './status-format';
 
@@ -104,4 +104,21 @@ describe('current status and historical observations', () => {
     expect(schema.mainEntity[1].acceptedAnswer.text).toBe(previousAnswer);
     expect(formatStatusRequest(current, getStatusCopy('en'), 'en-GB')).toContain('Could not load status');
   });
+});
+
+test('the summary shows a check time only when the two confirmed observations agree', () => {
+  const copy = getStatusCopy('de');
+  const snapshot = snapshotFromPayload({
+    silver: { state: 'sold_out', lastCheck: recent },
+    gold: { state: 'available', lastCheck: recent },
+  }, capturedAt);
+  const time = formatStatusStamp(snapshot, copy, 'de-CH');
+  expect(time).toContain(copy.lastCheck);
+  expect(time).toContain('14:16');
+  snapshot.gold.lastCheck = capturedAt;
+  expect(formatStatusStamp(snapshot, copy, 'de-CH')).toBe(formatStatusRequest(snapshot, copy, 'de-CH'));
+  snapshot.gold.lastCheck = snapshot.silver.lastCheck;
+  snapshot.gold.state = 'unknown';
+  expect(formatStatusStamp(snapshot, copy, 'de-CH')).toContain(copy.fetchedAt);
+  expect(formatStatusStamp(createUnknownSnapshot(capturedAt, true), copy, 'de-CH')).toContain(copy.error);
 });

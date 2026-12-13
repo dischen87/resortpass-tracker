@@ -1,164 +1,186 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { type Lang, defaultLang, crowdCalendarPaths, getTranslation } from '../i18n/translations';
+import { getTranslation, type Lang } from '../i18n/translations';
 import { getRoutePath } from '../i18n/routes';
-import BrandSafeText from './BrandSafeText.astro';
-import LicensedPhoto from './LicensedPhoto.astro';
-import { getLocaleDefinition } from '../i18n/locales';
-import { getBuildTimeStatus } from '../data/status-snapshot';
 import { getStatusCopy } from '../data/availability-answer';
-import { formatPassLabel, formatStatusRequest } from '../data/status-format';
+import { licensedMedia, type LicensedMediaEntry } from '../data/media';
 
-interface Props {
-  lang?: Lang;
-}
-
-const lang = Astro.props.lang || defaultLang;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const tr = (key: string) => getTranslation(lang, key);
-
-/*
- * The answer ships in the HTML. These pills used to read "Wird geprüft…" for
- * anything that does not run JavaScript — which is every answer engine and, on
- * the first paint, every visitor.
- */
-const snapshot = await getBuildTimeStatus();
-const statusCopy = getStatusCopy(lang);
-const lastCheckLabel = formatStatusRequest(snapshot, statusCopy, getLocaleDefinition(lang).bcp47);
-const titleLead = tr('hero.title_lead');
-const titleHighlight = tr('hero.title_highlight');
-const answerLabel = tr('hero.answer_label');
-const howLabel = tr('hero.how_label');
-const exploreLabel = tr('hero.explore_label');
-const planningLabel = tr('nav.plan_visit');
-const compareLabel = tr('nav.compare_passes');
-
-const homePath = getRoutePath('home', lang)!;
-const features = [
-  { href: getRoutePath('waitTimes', lang)!, icon: 'tabler:clock-hour-4', label: tr('nav.wait_times'), tint: 'accent', live: true },
-  { href: crowdCalendarPaths[lang], icon: 'tabler:calendar-stats', label: tr('nav.crowd_forecast'), tint: 'gold', live: true },
-  { href: getRoutePath('parkGuide', lang)!, icon: 'tabler:map-2', label: planningLabel, tint: 'pink', live: false },
-  { href: getRoutePath('resortPassCompare', lang)!, icon: 'tabler:scale', label: compareLabel, tint: 'accent', live: false },
-];
+const annualPass: Record<Lang, string> = {
+  de: 'Jahreskarten', fr: 'Pass annuels', it: 'Pass annuali', en: 'Annual passes', nl: 'Jaarkaarten',
+  es: 'Pases anuales', sv: 'Årskort', ro: 'Abonamente anuale', cs: 'Roční pasy', pl: 'Karnety roczne',
+  tr: 'Yıllık kartlar', da: 'Årskort', el: 'Ετήσιες κάρτες', pt: 'Passes anuais', nb: 'Årskort',
+  he: 'מנויים שנתיים', hu: 'Éves bérletek',
+};
+const intro = ({
+  de: 'Erfahre per E-Mail, sobald der ResortPass Silver oder Gold wieder im Ticketshop erhältlich ist.',
+  fr: 'Reçois un e-mail dès que le ResortPass Silver ou Gold est de nouveau en vente.',
+  it: 'Ricevi un’e-mail appena il ResortPass Silver o Gold torna in vendita.',
+  en: 'Get an email as soon as the ResortPass Silver or Gold goes back on sale.',
+  nl: 'Ontvang een e-mail zodra de ResortPass Silver of Gold weer te koop is.',
+} as Partial<Record<Lang, string>>)[lang] ?? getStatusCopy(lang).heroIntro;
+const pictures = [
+  ['ep-panorama-2023', 'Europa-Park, Rust'],
+  ['ep-voltron-2024', 'Voltron Nevera'],
+  ['kronasar-lakeside-2023', 'Hotel Krønasår'],
+].map(([id, label]) => ({
+  label, photo: licensedMedia.find(item => item.id === 'wikimedia-' + id) as LicensedMediaEntry,
+}));
+const controls = ({
+  de: ['Vorheriges Bild', 'Nächstes Bild', 'Bildnachweise', 'Verkleinert und als WebP zugeschnitten'],
+  it: ['Foto precedente', 'Foto successiva', 'Crediti fotografici', 'Ridimensionata e ritagliata in WebP'],
+  fr: ['Photo précédente', 'Photo suivante', 'Crédits photos', 'Redimensionnée et recadrée en WebP'],
+} as Partial<Record<Lang, string[]>>)[lang] ?? ['Previous photo', 'Next photo', 'Photo credits', 'Resized and cropped for display as WebP'];
 ---
-
-<section class="relative overflow-hidden">
-  <!-- Floating decorative marks -->
-  <span class="deco deco--pink-circle" aria-hidden="true"></span>
-  <span class="deco deco--purple-dot" aria-hidden="true"></span>
-  <span class="deco deco--yellow-square" aria-hidden="true"></span>
-  <span class="deco deco--purple-square" aria-hidden="true"></span>
-
-  <div class="section-shell relative z-10 pb-8 pt-8 text-center md:pb-10 md:pt-12">
-    <div class="hero-layout">
-    <div class="hero-copy">
-      <div class="mb-6 animate-fade-in-up">
-        <span class="badge">
-          <Icon name="tabler:rollercoaster" class="h-4 w-4 text-pink" aria-hidden="true" />
-          {tr('hero.badge')}
-        </span>
-      </div>
-
-      <h1 class="mb-6 text-[2.15rem] font-extrabold leading-[1.02] tracking-[-0.015em] md:text-5xl lg:text-[3.65rem] animate-fade-in-up-delay-1">
-        <span class="block"><BrandSafeText text={titleLead} /></span>
-        <span class="highlight-swipe"><BrandSafeText text={titleHighlight} /></span>
+<section class="panorama" aria-labelledby="main-title">
+  <div class="scenery" aria-hidden="true">
+    {pictures.map(({ photo }, i) => (
+      <img src={photo.localPath} alt="" width={photo.displayWidth} height={photo.displayHeight}
+        srcset={photo.responsiveVariants?.map(v => v.path + ' ' + v.width + 'w').join(', ')}
+        sizes="(max-width: 720px) 145vw, 100vw" class:list={[{current:i === 0}]}
+        decoding="async" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'} />
+    ))}
+  </div>
+  <div class="section-shell stage">
+    <div class="headline">
+      <div class="cadence"><Icon name="tabler:refresh" aria-hidden="true" />{tr('status.updated_3x')}</div>
+      <h1 id="main-title" class:list={[{compact: annualPass[lang].length > 14}]}>
+        <span translate="no" dir="ltr">Europa-Park</span>
+        <span>{annualPass[lang]}</span>
       </h1>
-
-      <div class="hero-status mx-auto mb-7 max-w-2xl animate-fade-in-up-delay-2">
-        <p class="mb-2 font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted">
-          {answerLabel} · <span id="hero-status-time">{lastCheckLabel}</span>
-        </p>
-        <p class="mb-3 text-left text-[0.98rem] leading-relaxed text-text-secondary md:text-[1.05rem]">
-          {statusCopy.heroIntro}
-        </p>
-        <div class="flex flex-wrap gap-2" role="status" aria-live="polite" aria-atomic="true">
-          <span class="hero-pill" id="hero-pill-silver" data-state={snapshot.silver.state} data-pass-state={snapshot.silver.state}>
-            <span class="dot" aria-hidden="true"></span>
-            <span class="hero-status-label">Silver</span>
-            <span class="hero-status-value" id="hero-status-silver">{formatPassLabel(snapshot.silver, statusCopy)}</span>
-          </span>
-          <span class="hero-pill" id="hero-pill-gold" data-state={snapshot.gold.state} data-pass-state={snapshot.gold.state}>
-            <span class="dot" aria-hidden="true"></span>
-            <span class="hero-status-label">Gold</span>
-            <span class="hero-status-value" id="hero-status-gold">{formatPassLabel(snapshot.gold, statusCopy)}</span>
-          </span>
+      <p>{intro}</p>
+      <div id="hero-cta">
+        <a href="#benachrichtigung" class="btn-primary">
+          <Icon name="tabler:bell" aria-hidden="true" />{tr('subscribe.sticky_cta')}
+        </a>
+        <a class="compare" href={getRoutePath('resortPassCompare', lang)}>
+          {tr('nav.compare_passes')}<Icon name="tabler:arrow-narrow-right" aria-hidden="true" class="rtl:-scale-x-100" />
+        </a>
+      </div>
+    </div>
+    <div class="gallery" dir="ltr">
+      <details class="credits">
+        <summary aria-label={controls[2]} title={controls[2]}>
+          <Icon name="tabler:camera" aria-hidden="true"/>
+          <span aria-live="polite" aria-atomic="true">{pictures.map(({ label }, i) => <span hidden={i!==0}>{label}</span>)}</span>
+        </summary>
+        <div>
+          <strong>{controls[2]}</strong>
+          {pictures.map(({ photo }) => <p><a href={photo.filePageUrl} target="_blank" rel="noopener noreferrer">{photo.title}</a> · {photo.author}</p>)}
+          <a href={pictures[0].photo.licenseUrl} target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a> · {controls[3]}
         </div>
-      </div>
-
-      <div id="hero-cta" class="mb-5 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center animate-fade-in-up-delay-3">
-        <a href="#benachrichtigung" class="btn-primary min-h-14 px-8">
-          <Icon name="tabler:bell-ringing" class="icon-bell h-5 w-5" aria-hidden="true" />
-          {tr('subscribe.sticky_cta')}
-        </a>
-        <a href="#info" class="btn-secondary min-h-14 px-7">
-          <Icon name="tabler:info-circle" class="h-5 w-5" aria-hidden="true" />
-          {howLabel}
-        </a>
-      </div>
-
-      <div id="hero-live-count" class="hero-live animate-fade-in-up-delay-3" hidden>
-        <span class="hero-live-badge"><span class="hero-live-dot" aria-hidden="true"></span>Live</span>
-        <span class="hero-live-number" id="fan-count" data-countup>—</span>
-        <span class="hero-live-label">{tr('subscribe.waiting_fans')} <span class="text-muted">· {tr('subscribe.privacy').split('.')[0]}</span></span>
-      </div>
-
-      <nav class="hero-features animate-fade-in-up-delay-4" aria-label={exploreLabel}>
-        {features.map((feature) => (
-          <a href={feature.href} class:list={['hero-feature', `hero-feature-${feature.tint}`]}>
-            <Icon name={feature.icon} class="hero-feature-icon h-4 w-4" aria-hidden="true" />
-            <span>{feature.label}</span>
-            {feature.live && <span class="hero-feature-live" aria-hidden="true"></span>}
-          </a>
-        ))}
-      </nav>
-    </div>
-    <div class="hero-photo">
-      <LicensedPhoto mediaId="wikimedia-ep-voltron-2024" alt="" lang={lang} eager aspectRatio="4 / 3" sizes="(min-width: 1024px) 42vw, calc(100vw - 2rem)" />
-    </div>
+      </details>
+      <button type="button" aria-label={controls[0]} data-step="-1"><Icon name="tabler:chevron-left" aria-hidden="true" /></button>
+      <button type="button" aria-label={controls[1]} data-step="1"><Icon name="tabler:chevron-right" aria-hidden="true" /></button>
     </div>
   </div>
-
-  <!-- Signature dotted rollercoaster track with a little train riding the crest -->
-  <svg class="coaster" viewBox="0 0 1440 150" width="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false">
-    <path id="coaster-track" class="coaster-track" d="M0,120 C200,120 300,58 520,66 C760,74 820,134 1040,106 C1240,82 1320,66 1440,74" />
-    <g class="coaster-cars">
-      <circle class="car-anim" r="11" fill="#FACC15" stroke="#EC4899" stroke-width="3">
-        <animateMotion dur="16s" repeatCount="indefinite" rotate="auto" calcMode="linear"><mpath href="#coaster-track" /></animateMotion>
-      </circle>
-      <circle class="car-anim" r="13" fill="#EC4899" stroke="#2E1065" stroke-width="3">
-        <animateMotion dur="16s" begin="-1.05s" repeatCount="indefinite" rotate="auto" calcMode="linear"><mpath href="#coaster-track" /></animateMotion>
-      </circle>
-      <circle class="car-anim" r="9" fill="#F9A8D4" stroke="#2E1065" stroke-width="2.5">
-        <animateMotion dur="16s" begin="-1.95s" repeatCount="indefinite" rotate="auto" calcMode="linear"><mpath href="#coaster-track" /></animateMotion>
-      </circle>
-    </g>
-    <g class="coaster-cars-static">
-      <circle r="11" fill="#FACC15" stroke="#EC4899" stroke-width="3" cx="1204" cy="92" />
-      <circle r="13" fill="#EC4899" stroke="#2E1065" stroke-width="3" cx="1272" cy="80" />
-      <circle r="9" fill="#F9A8D4" stroke="#2E1065" stroke-width="2.5" cx="1332" cy="73" />
-    </g>
-  </svg>
 </section>
 
+<script>
+  const photos = document.querySelectorAll<HTMLImageElement>('.scenery img');
+  const labels = document.querySelectorAll<HTMLElement>('.credits summary span span');
+  const credits = document.querySelector<HTMLDetailsElement>('.gallery details');
+  let current = 0;
+  document.querySelectorAll<HTMLButtonElement>('.gallery button').forEach(button => {
+    button.addEventListener('click', () => {
+      current = (current + Number(button.dataset.step) + photos.length) % photos.length;
+      photos.forEach((photo, index) => {
+        photo.classList.toggle('current', index === current);
+        labels[index].hidden = index !== current;
+      });
+    });
+  });
+  document.addEventListener('click', (event) => {
+    if (credits?.open && !credits.contains(event.target as Node)) credits.open = false;
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && credits?.open) {
+      credits.open = false;
+      credits.querySelector('summary')?.focus();
+    }
+  });
+</script>
+
 <style>
-  .hero-layout { display: grid; gap: 2rem; align-items: center; }
-  .hero-copy { min-width: 0; }
-  .hero-photo { min-width: 0; }
-  .hero-live { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-block: 1rem; }
-  .hero-live[hidden] { display: none; }
-  .hero-live-number { font-size: 1.1rem; color: var(--color-text-primary); background: none; }
-  .hero-live-badge { font-size: 0.6rem; }
-  .hero-live-label { font-size: 0.75rem; }
-  @media (min-width: 1024px) {
-    .hero-layout { grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr); gap: 3rem; }
-    .hero-copy { text-align: start; }
-    .hero-copy h1 { font-size: clamp(2.5rem, 4.1vw, 3.65rem); }
-    .hero-copy :global(.hero-features) { justify-content: start; }
-    .hero-copy :global(.hero-live) { justify-content: start; }
-    .hero-copy :global(.badge) { font-size: 0.75rem; }
+  .panorama { position:relative; isolation:isolate; color:white; background:#061f3d; }
+  .scenery, .scenery::after { position:absolute; inset:0; }
+  .scenery { overflow:hidden; z-index:-1; }
+  .scenery img { position:absolute; top:0; left:19%; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity 420ms ease-out; }
+  .scenery img.current { opacity:1; }
+  .scenery::after {
+    content:'';
+    background:linear-gradient(90deg,#061f3d 19%,rgb(6 31 61 / .91) 29%,rgb(6 31 61 / .63) 42%,rgb(6 31 61 / .1) 61%,transparent 75%),
+      linear-gradient(0deg, rgb(3 20 39 / .76),transparent 44%);
   }
-  @media (max-width: 767px) {
-    .hero-copy h1 { font-size: clamp(1.9rem, 7.8vw, 2.4rem); }
-    .hero-copy :global(.hero-features) { gap: 0.5rem; }
-    .hero-copy :global(.hero-feature) { min-height: 2.75rem; font-size: 0.8rem; }
+  :global(html[dir="rtl"]) .scenery { transform:scaleX(-1); }
+  :global(html[dir="rtl"]) .scenery img { transform:scaleX(-1); }
+  .stage { position:relative; padding-block:clamp(3.4rem,5.1vw,5.7rem) clamp(7.5rem,9vw,9rem); }
+  .headline { width:54%; }
+  .cadence, #hero-cta, .compare, .gallery, .credits summary { display:flex; align-items:center; }
+  .cadence { gap:.55rem; font-weight:600; font-size:.9rem; color:#edf6ff; }
+  .cadence svg { width:1.12rem; height:1.12rem; color:var(--color-yellow); stroke-width:2.3; }
+  h1 { margin-block:1.15rem 1.25rem; font-size:clamp(3rem,6.32vw,5.6rem); line-height:.95; letter-spacing:-.055em; font-weight:800; }
+  h1 span { display:block; overflow-wrap:anywhere; }
+  h1.compact { font-size:clamp(2.5rem,4.85vw,4.25rem); }
+  .headline p { max-width:27em; font-size:clamp(1rem,1.34vw,1.18rem); text-wrap:pretty; line-height:1.5; color:#f1f6ff; }
+  #hero-cta { margin-top:1.95rem; gap:.65rem 1.8rem; flex-wrap:wrap; }
+  #hero-cta a { font-size:1rem; font-weight:750; }
+  #hero-cta .btn-primary { min-height:3.4rem; padding-inline:1.5rem; }
+  #hero-cta svg { width:1.35rem; height:1.35rem; stroke-width:2; }
+  .compare { min-height:3rem; gap:.5rem; }
+  .compare:hover { color:var(--color-yellow); }
+  .gallery { position:absolute; bottom:7.4rem; inset-inline-end:clamp(1rem,4vw,2rem); gap:.55rem; }
+  .gallery button, summary { cursor:pointer; min-height:2.75rem; }
+  .gallery button { display:grid; place-items:center; width:2.75rem; border-radius:50%; border:1px solid #ffffffad; background:#06203d70; backdrop-filter:blur(8px); transition:background-color 160ms ease-out,transform 150ms ease-out; }
+  .gallery button:hover { background:#06203d; }
+  .gallery button:active { transform:scale(.95); }
+  .gallery svg { width:1.26rem; height:1.26rem; }
+  .credits summary { list-style:none; gap:.5rem; margin-inline-end:.55rem; font-size:.85rem; font-weight:650; text-shadow:0 1px 4px #04152b; }
+  .credits summary::-webkit-details-marker { display:none; }
+  .credits summary:hover { text-decoration:underline; }
+  .credits div { position:absolute; bottom:calc(100% + .6rem); right:0; background:var(--color-text-primary); width:min(20rem,85vw); padding:1rem; border-radius:.8rem; font-size:.8rem; box-shadow:0 8px 40px #071e3f44; z-index:3; }
+  .credits a { text-decoration:underline; text-underline-offset:.18em; }
+  .credits p { margin:.4rem 0; }
+  @media(max-width:64rem) {
+    .headline { width:59%; }
+    .scenery::after { background: linear-gradient(90deg,#061f3d 19%, rgb(6 31 61 / .84) 34%, rgb(6 31 61 / .57) 50%, transparent 73%),linear-gradient(0deg,#031427bf,transparent 54%); }
+    .headline p { max-width:23rem; }
+    .gallery { bottom:6.3rem; }
+    .credits summary > span { display:none; }
+    .credits summary { padding:.5rem; margin:0; }
+  }
+  @media(max-width:46rem) {
+    .scenery { height:clamp(16rem,62vw,22rem); }
+    .scenery img { left:0; object-position:42% center; }
+    .scenery::after { background:linear-gradient(0deg,#061f3d 0%,rgb(6 31 61 / .81) 16%,transparent 61%); }
+    .gallery { top: .7rem; bottom:auto; gap:.35rem; }
+    .gallery button, .credits summary { min-height:2.75rem; width:2.75rem; border:1px solid #ffffff6b; border-radius:50%; background:#06203d80; justify-content:center; }
+    .credits div { bottom:auto; top:calc(100% + .5rem); }
+    .stage { padding-block:clamp(10.7rem,43vw,14rem) 4.3rem; }
+    .headline { width:100%; }
+    h1 { font-size:clamp(2.85rem,13vw,4rem); margin-block:.85rem .9rem; }
+    h1.compact { font-size:clamp(2.2rem,10.2vw,3.65rem); }
+    .headline p { font-size:1rem; max-width:29rem; }
+    .cadence { font-size:.8rem; }
+    #hero-cta { margin-top:1.3rem; gap:.4rem 1.2rem; }
+    #hero-cta a { font-size:.9rem; }
+    #hero-cta .btn-primary { padding-inline:1rem; min-height:3rem; }
+  }
+  @media(max-width:30rem) {
+    .stage { padding-bottom:3.95rem; }
+    #hero-cta { margin-top:1rem; }
+    #hero-cta .btn-primary { width:100%; }
+    #hero-cta .compare { display:none; }
+  }
+  @media(max-width:30rem) and (max-height:740px) {
+    .scenery { height:12.5rem; }
+    .stage { padding-top:8.35rem; }
+    h1 { font-size:clamp(2.35rem,11vw,2.8rem); }
+    .headline p { font-size:.925rem; }
+  }
+  @media(prefers-reduced-motion:reduce) {
+    .scenery img,.gallery button {transition:none;}
   }
 </style>

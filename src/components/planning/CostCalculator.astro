@@ -235,10 +235,10 @@ const euro = (value: number) => `${value.toFixed(value % 1 ? 2 : 0)} €`;
 <style>
   .cost-tool {
     overflow: hidden;
-    border: 3px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     border-radius: 1.5rem;
     background: white;
-    box-shadow: 7px 7px 0 var(--shadow-amber);
+    box-shadow: var(--elev-2);
   }
 
   .cost-tool__intro {
@@ -274,7 +274,7 @@ const euro = (value: number) => `${value.toFixed(value % 1 ? 2 : 0)} €`;
   .cost-form select {
     min-height: 3.25rem;
     width: 100%;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.9rem;
     background: white;
     padding-inline: 0.9rem;
@@ -303,7 +303,7 @@ const euro = (value: number) => `${value.toFixed(value % 1 ? 2 : 0)} €`;
     align-items: center;
     gap: 0.7rem;
     align-self: end;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.9rem;
     background: var(--color-bg-light);
     padding: 0.75rem 0.9rem;
@@ -317,7 +317,7 @@ const euro = (value: number) => `${value.toFixed(value % 1 ? 2 : 0)} €`;
   }
 
   .cost-result {
-    border-top: 3px solid var(--color-border);
+    border-top: 1px solid var(--color-border-light);
     background: #fffbeb;
   }
 
@@ -367,7 +367,7 @@ const euro = (value: number) => `${value.toFixed(value % 1 ? 2 : 0)} €`;
     display: flex;
     gap: 0.5rem;
     margin-top: 1.25rem;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.9rem;
     background: white;
     padding: 0.85rem;
@@ -393,7 +393,7 @@ const euro = (value: number) => `${value.toFixed(value % 1 ? 2 : 0)} €`;
 
     .cost-result {
       border-top: 0;
-      border-inline-start: 3px solid var(--color-border);
+      border-inline-start: 1px solid var(--color-border-light);
     }
   }
 </style>

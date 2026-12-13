@@ -10,6 +10,7 @@ import { getLocaleDefinition } from '../i18n/locales';
 import { rideLands, ridesByLand, rides, rideSearchTerms } from '../data/rides';
 import { landNameMap } from '../i18n/lands';
 import '../styles/global.css';
+import '../styles/park-tools.css';
 
 interface Props {
   lang: Lang;
@@ -151,25 +152,36 @@ const clientCopy = {
 
   <Navbar lang={lang} />
 
-  <main id="main-content">
-    <section class="wait-hero">
-      <div class="blob blob-blue w-72 h-72 -top-32 -right-28" aria-hidden="true"></div>
-      <div class="section-shell wait-hero__inner">
-        <h1 class="wait-hero__title"><BrandSafeText text={tr('wait.title')} /></h1>
-        <p class="wait-hero__sub">{tr('wait.subtitle')}</p>
+  <main id="main-content" class="park-tools">
+    <header class="park-tools__masthead">
+      <div class="section-shell park-tools__heading">
+        <div>
+          <p class="park-tools__label">{tr('wait.summary_title')}</p>
+          <h1><BrandSafeText text={tr('wait.title')} /></h1>
+          <p class="park-tools__intro">{tr('wait.subtitle')}</p>
+        </div>
+        <LicensedPhoto
+          mediaId="wikimedia-ep-voltron-2024"
+          alt=""
+          lang={lang}
+          eager
+          aspectRatio="2 / 1"
+          sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1216px) 40vw, 30rem"
+        />
       </div>
-    </section>
+    </header>
 
     <!-- The state band replaces the old "Live-Daten" pill: it always says
          something true, including at 03:00 and during the season break. -->
-    <div id="park-band" class="park-band" data-state="loading">
+    <div id="park-band" class="park-band park-tools__band" data-state="loading">
       <div class="section-shell park-band__inner">
-        <p class="park-band__state">
+        <p class="park-band__state" role="status">
           <span class="park-band__dot" aria-hidden="true"></span>
           <span id="park-band-text">{tr('wait.loading')}</span>
         </p>
         <p id="park-band-meta" class="park-band__meta"></p>
         <button id="refresh-wait-times" type="button" class="park-band__refresh" aria-label={tr('wait.refresh')}>
+          <span>{tr('wait.refresh')}</span>
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 12a9 9 0 1 1-3.5-7.1" /><path d="M21 3v6h-6" />
           </svg>
@@ -201,7 +213,12 @@ const clientCopy = {
       <div class="wait-toolbar">
         <label class="wait-toolbar__search">
           <span class="wait-toolbar__label">{tr('wait.search_label')}</span>
-          <input id="ride-search" type="search" autocomplete="off" placeholder={tr('wait.search_placeholder')} />
+          <span class="wait-toolbar__input">
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" />
+            </svg>
+            <input id="ride-search" type="search" autocomplete="off" placeholder={tr('wait.search_placeholder')} />
+          </span>
         </label>
         <fieldset class="wait-toolbar__filters">
           <legend class="wait-toolbar__label">{tr('wait.filter_label')}</legend>
@@ -282,13 +299,12 @@ const clientCopy = {
     <section class="wait-explainer">
       <div class="section-shell section-shell--narrow">
         <h2>{tr('wait.explainer_title')}</h2>
-        <LicensedPhoto mediaId="wikimedia-ep-voltron-2024" alt="" lang={lang} aspectRatio="21 / 9" class="my-6" sizes="(max-width: 767px) calc(100vw - 2rem), 52rem" />
         <div class="wait-explainer__grid">
-          <article class="glass-card p-6">
+          <article>
             <h3>{tr('wait.explainer_live_title')}</h3>
             <p>{tr('wait.explainer_live_text')}</p>
           </article>
-          <article class="glass-card p-6">
+          <article>
             <h3>{tr('wait.explainer_use_title')}</h3>
             <p>{tr('wait.explainer_use_text')}</p>
           </article>
@@ -298,9 +314,9 @@ const clientCopy = {
 
     <section class="section-shell section-shell--narrow wait-faq" aria-labelledby="wait-faq-title">
       <h2 id="wait-faq-title">{tr('wait.faq_title')}</h2>
-      <div class="wait-faq__grid">
+      <div class="park-tools__faq">
         {faqItems.map(([question, answer]) => (
-          <article class="glass-card p-6">
+          <article>
             <h3>{question}</h3>
             <p>{answer}</p>
           </article>
@@ -319,8 +335,8 @@ const clientCopy = {
     /** Five bands: the old three made a 35-minute queue look like a 120-minute one. */
     const LEVEL_THRESHOLDS = [10, 25, 45, 70];
 
-    const timeFormat = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' });
-    const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit' });
+    const timeFormat = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
+    const dayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' });
 
     const band = document.querySelector('#park-band');
     const bandText = document.querySelector('#park-band-text');
@@ -818,406 +834,266 @@ const clientCopy = {
 </Layout>
 
 <style is:global>
-  /* ---------------------------------------------------------------- hero */
-  .wait-hero {
-    position: relative;
-    overflow: hidden;
-    border-bottom: 2px solid var(--color-border-light);
-    background: var(--color-bg-light);
-  }
-  .wait-hero__inner { position: relative; padding-block: 2rem 1.5rem; }
-  .wait-hero__title {
-    font-size: clamp(1.65rem, 5vw, 3.25rem);
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.08;
-  }
-  .wait-hero__sub {
-    margin-top: 0.65rem;
-    max-width: 46ch;
-    color: var(--color-text-secondary);
-    font-size: 1rem;
-    line-height: 1.55;
-  }
-
-  /* ------------------------------------------------------------ state band */
   .park-band {
     position: sticky;
-    top: calc(var(--site-header-height, 4.25rem));
+    top: var(--site-header-height, 4.25rem);
     z-index: 30;
-    border-bottom: 2px solid var(--color-border);
-    background: var(--color-surface);
   }
-  /*
-   * Two rows, not a wrapping flex line. Letting the refresh button wrap pushed
-   * the band to ~120px on a phone — far too much for something that stays on
-   * screen the whole time you scroll 36 rides.
-   */
   .park-band__inner {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: 0.75rem;
-    padding-block: 0.45rem;
+    gap: .1rem .75rem;
+    padding-block: .65rem;
   }
-  .park-band__state {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 700;
-  }
-  .park-band__dot {
-    width: 0.6rem;
-    height: 0.6rem;
-    border-radius: var(--radius-pill);
-    background: var(--color-muted);
-    flex: none;
-  }
-  .park-band__meta {
-    grid-column: 1;
-    color: var(--color-text-secondary);
-    font-size: 0.8rem;
-    line-height: 1.35;
-    min-width: 0;
-  }
+  .park-band__state { display: flex; align-items: center; gap: .55rem; font-weight: 700; }
+  .park-band__dot { width: .625rem; height: .625rem; border-radius: 50%; background: #d4e2ef; flex: none; }
+  .park-band__meta { grid-column: 1; color: #d4e2ef; font-size: .825rem; line-height: 1.35; }
   .park-band__meta:empty { display: none; }
   .park-band__refresh {
     grid-column: 2;
-    grid-row: 1 / -1;
-    display: inline-flex;
+    grid-row: 1 / 3;
+    display: flex;
     align-items: center;
     justify-content: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    color: var(--color-text-primary);
-    cursor: pointer;
-    flex: none;
+    gap: .5rem;
+    min-width: 2.75rem;
+    padding-inline: .85rem;
+    font-size: .875rem;
   }
-  .park-band__refresh:disabled { opacity: 0.5; cursor: progress; }
-
-  .park-band[data-state="OPEN"] .park-band__dot { background: var(--color-available); }
-  /* The pulse means live data, and only that. */
-  .park-band[data-state="OPEN"][data-quality="fresh"] .park-band__dot { animation: park-pulse 2s ease-in-out infinite; }
-  .park-band[data-state="OPENING_SOON"] .park-band__dot { background: var(--color-accent); }
+  .park-band[data-state="OPEN"][data-quality="fresh"] .park-band__dot { background: #63e6b3; }
+  .park-band[data-state="OPENING_SOON"] .park-band__dot,
   .park-band[data-state="error"] .park-band__dot,
-  .park-band[data-quality="unreliable"] .park-band__dot { background: var(--color-gold); }
-
-  @keyframes park-pulse { 50% { opacity: 0.35; } }
-  @media (prefers-reduced-motion: reduce) {
-    .park-band[data-state="OPEN"][data-quality="fresh"] .park-band__dot { animation: none; }
+  .park-band[data-quality="unreliable"] .park-band__dot { background: var(--park-sun); }
+  @media (max-width: 30rem) {
+    .park-band__refresh { padding-inline: .5rem; }
+    .park-band__refresh span { display: none; }
   }
 
-  /* ---------------------------------------------------------------- stats */
-  .wait-stats-section { padding-block: 1rem; }
-  .wait-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
-  .stat {
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    padding: 0.7rem 0.85rem;
-  }
-  .stat__label { color: var(--color-muted); font-size: 0.75rem; font-weight: 700; }
-  .stat__value { display: flex; align-items: baseline; gap: 0.35rem; margin-top: 0.15rem; }
-  .stat__value strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
-  .stat__unit { color: var(--color-text-secondary); font-size: 0.8rem; }
-
-  .wait-schedule {
+  .wait-stats-section { padding-top: 1.25rem; }
+  .wait-stats-section:has(.wait-stats[hidden] + .wait-schedule[hidden]) { padding-top: 0; }
+  .wait-stats, .wait-schedule {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(7.5rem, 1fr);
-    gap: 0.6rem;
-    overflow-x: auto;
-    padding-bottom: 0.35rem;
-  }
-  .schedule-day {
-    border: 2px solid var(--color-border-light);
-    border-radius: var(--radius-md);
-    background: var(--color-surface);
-    padding: 0.6rem 0.7rem;
-  }
-  .schedule-day__date { font-weight: 700; font-size: 0.85rem; }
-  .schedule-day__hours { color: var(--color-text-secondary); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-  .schedule-day__crowd { color: var(--color-muted); font-size: 0.78rem; font-weight: 700; }
-
-  /* -------------------------------------------------------------- notices */
-  .wait-list-section { padding-block: 1rem 3rem; }
-  .wait-notice {
-    border: 2px solid var(--color-gold);
+    border: 1px solid var(--park-rule);
     border-radius: var(--radius-lg);
-    background: #fffbeb;
-    padding: 0.85rem 1rem;
-    font-size: 0.9rem;
+    background: white;
+    font-variant-numeric: tabular-nums;
+  }
+  .wait-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wait-stats .stat { display: flex; flex-direction: column; justify-content: space-between; padding: 1rem clamp(.5rem, 2vw, 1.75rem); }
+  .wait-stats .stat + .stat { border-inline-start: 1px solid var(--park-rule); }
+  .wait-stats .stat__label { color: var(--color-text-secondary); font-size: clamp(.75rem, 2.7vw, .95rem); font-weight: 650; line-height: 1.3; hyphens: auto; }
+  .wait-stats .stat__value { margin-top: .4rem; line-height: 1.15; }
+  .wait-stats .stat__value strong { font-family: var(--font-heading); font-size: clamp(1.65rem, 4vw, 2.5rem); }
+  .wait-stats .stat__unit { color: var(--color-text-secondary); font-size: .8rem; }
+  .wait-schedule { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+  .schedule-day { padding: 1rem; }
+  .schedule-day + .schedule-day { border-inline-start: 1px solid var(--park-rule); }
+  .schedule-day__date { font-weight: 700; }
+  .schedule-day__hours { color: var(--color-text-secondary); font-size: .9rem; }
+  .schedule-day__crowd { color: var(--color-muted); font-size: .85rem; font-weight: 700; }
+
+  .wait-list-section { padding-block: 1.25rem 3rem; }
+  .wait-notice {
+    border-inline-start: .25rem solid var(--park-sun);
+    border-radius: var(--radius-md);
+    background: #fffae9;
+    padding: .85rem 1rem;
+    font-size: .95rem;
     color: var(--color-text-secondary);
     margin-bottom: 1rem;
   }
-  .wait-notice[data-tone="info"] { border-color: var(--color-border-light); background: var(--color-surface-light); }
-  .wait-notice strong { color: var(--color-text-primary); }
+  .wait-notice[data-tone="info"] { background: white; }
+  .wait-notice strong { color: var(--park-ink); }
 
-  /* ------------------------------------------------------- shortest right now */
-  .shortest { margin-bottom: 1.1rem; }
-  .shortest__title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-muted); margin-bottom: 0.5rem; }
-  .shortest__list {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(9rem, 1fr);
-    gap: 0.6rem;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    list-style: none;
-    padding: 0 0 0.35rem;
-    margin: 0;
-  }
+  .shortest { margin-bottom: 1.25rem; }
+  .shortest__title { font-size: 1.15rem; font-weight: 700; margin-bottom: .7rem; }
+  .shortest__list { display: grid; gap: .55rem; list-style: none; padding: 0; margin: 0; }
   .shortest__card {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface);
-    padding: 0.6rem 0.75rem;
-    scroll-snap-align: start;
+    gap: .75rem;
+    border: 1px solid var(--park-rule);
+    border-radius: var(--radius-md);
+    background: white;
+    padding: .65rem .85rem;
     text-decoration: none;
     color: inherit;
     height: 100%;
   }
-  .shortest__wait { display: flex; align-items: baseline; gap: 0.15rem; font-variant-numeric: tabular-nums; }
+  .shortest__card:hover { border-color: var(--park-ink); }
+  .shortest__card::after { content: ""; width: .5rem; height: .5rem; border-block-end: 2px solid; border-inline-end: 2px solid; transform: rotate(45deg); margin-inline: auto .35rem; flex: none; }
+  .shortest__card:dir(rtl)::after { transform: rotate(-45deg); }
+  .shortest__wait { display: flex; flex: none; align-items: baseline; gap: .2rem; font-variant-numeric: tabular-nums; }
   .shortest__wait strong { font-size: 1.35rem; }
-  .shortest__wait span { font-size: 0.7rem; }
-  .shortest__name { font-size: 0.85rem; font-weight: 700; line-height: 1.2; }
+  .shortest__wait span { font-size: .8rem; }
+  .shortest__name { font-size: .95rem; font-weight: 650; line-height: 1.25; }
 
-  /* -------------------------------------------------------------- toolbar */
-  /*
-   * Deliberately not sticky. On a phone this is three stacked controls; pinning
-   * it would eat a third of the viewport for something you set once. The state
-   * band and the themed-area headings are what you need while scrolling.
-   */
+  /* Let every filter wrap with its count. A horizontal scroller concealed the last choices. */
   .wait-toolbar {
     display: grid;
-    gap: 0.75rem;
-    background: var(--color-surface);
-    border: 3px solid var(--color-border);
+    gap: .9rem;
+    background: white;
+    border: 1px solid var(--park-rule);
     border-radius: var(--radius-lg);
-    box-shadow: var(--elev-2);
-    padding: 0.85rem;
-    margin-bottom: 1.25rem;
+    padding: clamp(.85rem, 2vw, 1.4rem);
+    margin-bottom: 1.75rem;
   }
-  .wait-toolbar__label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.35rem; }
-  .wait-toolbar input[type="search"],
-  .wait-toolbar select {
+  .wait-toolbar > * { min-width: 0; }
+  .wait-toolbar__label { display: block; font-size: .85rem; font-weight: 700; margin-bottom: .4rem; }
+  .wait-toolbar__input { position: relative; display: block; }
+  .wait-toolbar__input svg { position: absolute; inset-inline-start: .8rem; top: 50%; transform: translateY(-50%); color: var(--color-muted); pointer-events: none; }
+  .wait-toolbar input[type="search"], .wait-toolbar select {
     width: 100%;
-    border: 3px solid var(--color-border);
+    min-height: 2.9rem;
+    border: 1px solid #91a6b9;
     border-radius: var(--radius-md);
-    background: var(--color-bg);
-    padding: 0.6rem 0.85rem;
+    background: white;
     font-size: 1rem;
+    padding: .55rem .75rem;
   }
-  .wait-toolbar input[type="search"]:focus,
-  .wait-toolbar select:focus { border-color: var(--color-accent); outline: none; }
-  .wait-toolbar__filters { border: 0; padding: 0; margin: 0; min-width: 0; }
-
-  /*
-   * The filter group used to clip its own focus ring: rounded corners plus
-   * overflow:hidden on the container removed the 3px ring of the first button
-   * entirely (WCAG 2.4.7). The radii now live on the buttons.
-   */
-  .filter-group {
-    display: flex;
-    gap: 0;
-    overflow-x: auto;
-    overflow-y: visible;
-    scrollbar-width: none;
-  }
-  .filter-group::-webkit-scrollbar { display: none; }
+  .wait-toolbar input[type="search"] { padding-inline-start: 2.55rem; }
+  .wait-toolbar input[type="search"]::placeholder { color: var(--color-muted); }
+  .wait-toolbar__filters { margin: 0; padding: 0; border: 0; }
+  .filter-group { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
   .filter-group button {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    background: var(--color-surface);
-    border: 2px solid var(--color-border-light);
-    color: var(--color-text-secondary);
-    cursor: pointer;
-    font-size: 0.85rem;
-    font-weight: 700;
-    padding: 0.6rem 0.8rem;
-    min-height: 2.75rem;
-    white-space: nowrap;
-  }
-  .filter-group button + button { border-inline-start-width: 0; }
-  .filter-group button:first-child { border-start-start-radius: 0.75rem; border-end-start-radius: 0.75rem; }
-  .filter-group button:last-child { border-start-end-radius: 0.75rem; border-end-end-radius: 0.75rem; }
-  .filter-group button[aria-pressed="true"] { background: var(--color-accent); border-color: var(--color-accent); color: white; }
-  .filter-group button:disabled { opacity: 0.45; cursor: not-allowed; }
-  .filter-count { font-variant-numeric: tabular-nums; opacity: 0.75; }
-
-  .wait-list-head {
     display: flex;
-    flex-wrap: wrap;
-    align-items: end;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-bottom: 0.85rem;
+    justify-content: center;
+    align-items: center;
+    gap: .4rem;
+    border: 1px solid var(--park-rule);
+    border-radius: var(--radius-md);
+    background: var(--park-paper);
+    font-size: .875rem;
+    font-weight: 650;
+    padding: .5rem .55rem;
+    min-height: 2.9rem;
+    cursor: pointer;
+    hyphens: auto;
   }
-  .wait-list-head h2 { font-size: 1.35rem; font-weight: 700; }
-  .wait-list-head__desc { color: var(--color-text-secondary); font-size: 0.9rem; margin-top: 0.15rem; max-width: 52ch; }
-  .wait-list-head__count { font-size: 0.85rem; font-weight: 700; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  .filter-group button:enabled:hover { border-color: var(--park-ink); }
+  .filter-group button[aria-pressed="true"] { background: var(--park-ink); border-color: var(--park-ink); color: white; }
+  .filter-group button:disabled { opacity: .5; cursor: not-allowed; }
+  .filter-count { font-size: .8rem; font-variant-numeric: tabular-nums; }
+  .filter-group button[aria-pressed="true"] .filter-count { color: var(--park-sun); }
 
-  /* ------------------------------------------------------------- the list */
-  /*
-   * One frame around the whole directory rather than 36 heavy frames — the
-   * neo-brutalist signature stays, the zebra of identical boxes goes.
-   */
+  .wait-list-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
+  .wait-list-head h2, .wait-explainer h2, .wait-faq h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.2; font-weight: 750; }
+  .wait-list-head__desc { color: var(--color-text-secondary); margin-top: .35rem; max-width: 62ch; }
+  .wait-list-head__count { font-size: .9rem; font-weight: 700; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+
   .ride-directory {
-    border: 3px solid var(--color-border);
+    border: 1px solid var(--park-rule);
     border-radius: var(--radius-lg);
-    box-shadow: var(--elev-1);
-    background: var(--color-surface);
-    overflow: hidden;
+    background: white;
+    /* Clipping avoids an extra scroll container that would break sticky headings. */
+    overflow: clip;
   }
-  .land-group[hidden] { display: none; }
   .land-group__head {
     position: sticky;
-    /* Both offsets are measured at runtime: the header can grow a planner bar
-       and the band wraps to two lines on narrow screens. Guessing either one
-       puts the heading underneath them. */
     top: calc(var(--site-header-height, 4.25rem) + var(--wait-band-height, 2.9rem));
     z-index: 10;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.75rem;
-    background: var(--color-surface-light);
-    border-block: 1px solid var(--color-border-light);
-    padding: 0.5rem 0.9rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    gap: .75rem;
+    background: #eaf0f6;
+    border-block: 1px solid var(--park-rule);
+    padding: .65rem 1rem;
+    font-size: 1rem;
+    font-weight: 750;
   }
   .land-group:first-child .land-group__head { border-block-start: 0; }
-  .land-group__meta { color: var(--color-muted); font-weight: 700; letter-spacing: 0; text-transform: none; font-variant-numeric: tabular-nums; }
+  .land-group__meta { color: var(--color-text-secondary); font-size: .8rem; text-align: end; font-weight: 600; font-variant-numeric: tabular-nums; }
   .ride-directory[data-flat="true"] .land-group__head { display: none; }
-
   .ride-rows { list-style: none; margin: 0; padding: 0; }
-
   .ride-row {
     display: grid;
-    grid-template-columns: 6px minmax(0, 1fr) auto 2.75rem;
+    grid-template-columns: .25rem minmax(0, 1fr) auto 2.75rem;
     align-items: center;
-    gap: 0 0.7rem;
+    gap: 0 .75rem;
     min-height: 4rem;
-    padding-inline-end: 0.35rem;
-    border-block-end: 1px solid var(--color-border-light);
-    content-visibility: auto;
-    contain-intrinsic-size: 0 4rem;
+    padding-inline-end: .4rem;
+    border-block-end: 1px solid var(--park-rule);
+    scroll-margin-top: calc(var(--wait-band-height, 2.9rem) + 3.25rem);
   }
+  .ride-row:target { background: #fffae9; }
   .ride-rows > .ride-row:last-child { border-block-end: 0; }
-  .ride-row[hidden] { display: none; }
-
-  .ride-row__stripe { align-self: stretch; background: var(--color-border-light); }
-  .ride-row__stripe[data-level="0"] { background: #15803D; }
-  .ride-row__stripe[data-level="1"] { background: #4D7C0F; }
-  .ride-row__stripe[data-level="2"] { background: #B45309; }
-  .ride-row__stripe[data-level="3"] { background: #C2410C; }
-  .ride-row__stripe[data-level="4"] { background: #BE185D; }
-  .ride-row__stripe[data-level="unknown"] { background: #6B5E8C; }
-  .ride-row__stripe[data-level="closed"],
-  .ride-row__stripe[data-level="idle"] { background: var(--color-border-light); }
-
-  .ride-row__body { display: grid; gap: 0.15rem; padding-block: 0.55rem; min-width: 0; }
-  .ride-row__name { font-weight: 700; font-size: 0.98rem; line-height: 1.25; }
-  .ride-row__meta { color: var(--color-muted); font-size: 0.78rem; min-height: 1em; }
-  .ride-row__bar { display: block; height: 5px; border-radius: var(--radius-pill); background: var(--color-border-light); overflow: hidden; }
-  .ride-row__bar-fill {
-    display: block;
-    height: 100%;
-    width: calc(var(--pct, 0) * 1%);
-    background: currentColor;
-    color: var(--color-muted);
-    transition: width var(--dur-2, 200ms) var(--ease-out, ease);
-  }
-  .ride-row:has(.ride-row__stripe[data-level="0"]) .ride-row__bar-fill { color: #15803D; }
-  .ride-row:has(.ride-row__stripe[data-level="1"]) .ride-row__bar-fill { color: #4D7C0F; }
-  .ride-row:has(.ride-row__stripe[data-level="2"]) .ride-row__bar-fill { color: #B45309; }
-  .ride-row:has(.ride-row__stripe[data-level="3"]) .ride-row__bar-fill { color: #C2410C; }
-  .ride-row:has(.ride-row__stripe[data-level="4"]) .ride-row__bar-fill {
-    color: #BE185D;
-    /* A fourth, non-colour cue for the top band; survives forced-colors. */
-    background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 45%) 0 3px, transparent 3px 7px);
-  }
-  .ride-row__bar-fill[style*="--pct:0"] { background: transparent; }
-
-  /*
-   * The wait cell never word-breaks: it holds a number, or nothing. The old
-   * fixed-width badge broke "Geschlossen" into "Geschloss/en" 36 times a page,
-   * in all 17 languages.
-   */
+  .ride-row:has(.ride-row__stripe[data-level="0"]) { --queue-color: #137965; }
+  .ride-row:has(.ride-row__stripe[data-level="1"]) { --queue-color: #52711f; }
+  .ride-row:has(.ride-row__stripe[data-level="2"]) { --queue-color: #946209; }
+  .ride-row:has(.ride-row__stripe[data-level="3"]) { --queue-color: #b44916; }
+  .ride-row:has(.ride-row__stripe[data-level="4"]) { --queue-color: #b73645; }
+  .ride-row__stripe { align-self: stretch; background: var(--queue-color, transparent); }
+  .ride-row__body { display: grid; gap: .2rem; padding-block: .65rem; min-width: 0; }
+  .ride-row__name { font-weight: 700; line-height: 1.3; }
+  .ride-row__meta { color: var(--color-text-secondary); font-size: .8rem; }
+  .ride-row__meta:empty { display: none; }
+  .ride-row__bar { display: block; height: .3rem; border-radius: 1rem; background: #e9eef3; overflow: hidden; }
+  .ride-row:not([data-live="open"]) .ride-row__bar, .ride-row[data-wait=""] .ride-row__bar { display: none; }
+  .ride-row__bar-fill { display: block; height: 100%; width: calc(var(--pct, 0) * 1%); background: var(--queue-color, var(--color-muted)); }
   .ride-row__wait {
     display: flex;
     align-items: baseline;
-    gap: 0.15rem;
+    gap: .2rem;
     justify-content: end;
-    min-width: 3.25rem;
+    color: var(--queue-color, var(--color-text-secondary));
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    font-size: 0.8rem;
+    font-size: .85rem;
     font-weight: 700;
-    color: var(--color-muted);
   }
-  .ride-row__wait strong { font-size: 1.4rem; line-height: 1; }
-  .ride-row__wait[data-level="0"] { color: #15803D; }
-  .ride-row__wait[data-level="1"] { color: #4D7C0F; }
-  .ride-row__wait[data-level="2"] { color: #B45309; }
-  .ride-row__wait[data-level="3"] { color: #C2410C; }
-  .ride-row__wait[data-level="4"] { color: #BE185D; }
+  .ride-row__wait strong { font-size: 1.45rem; line-height: 1; }
   .ride-row__wait[data-level="4"] strong { font-size: 1.65rem; }
-  .ride-row__wait[data-level="0"] strong { font-size: 1.25rem; }
-  .ride-row__wait[data-level="unknown"] { color: #6B5E8C; }
-  .ride-row__wait[data-level="soon"] { color: var(--color-muted); font-weight: 700; }
-
   .ride-row__fav {
     width: 2.75rem;
     height: 2.75rem;
-    display: inline-flex;
+    display: flex;
     align-items: center;
     justify-content: center;
-    border: 0;
-    background: none;
-    color: var(--color-border);
+    color: var(--color-muted);
     cursor: pointer;
     border-radius: var(--radius-sm);
+    scroll-margin-top: calc(var(--wait-band-height, 2.9rem) + 3.25rem);
   }
-  .ride-row__fav[aria-pressed="true"] { color: var(--color-gold); }
-  .ride-row__fav[aria-pressed="true"] svg { fill: currentColor; }
+  .ride-row__fav:hover { background: var(--park-paper); }
+  .ride-row__fav[aria-pressed="true"] { color: #916008; }
+  .ride-row__fav[aria-pressed="true"] svg { fill: var(--park-sun); }
 
   .wait-empty { padding: 2rem 1rem; text-align: center; color: var(--color-text-secondary); }
-  .favorites-note { margin-top: 0.6rem; font-size: 0.8rem; color: var(--color-muted); }
-
-  .wait-source { margin-top: 1.25rem; display: grid; gap: 0.5rem; font-size: 0.85rem; color: var(--color-text-secondary); line-height: 1.6; }
-  .wait-source a { font-weight: 700; color: var(--color-accent); }
-  .wait-source a:hover { text-decoration: underline; }
-  .btn-secondary--inline { display: inline-flex; margin-top: 0.35rem; }
-
-  .wait-explainer { border-block: 2px solid var(--color-border-light); background: var(--color-surface-light); padding-block: 2.5rem; }
-  .wait-explainer h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.1rem; }
-  .wait-explainer__grid { display: grid; gap: 1rem; }
-  .wait-explainer h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .favorites-note { margin-top: .65rem; font-size: .875rem; color: var(--color-muted); }
+  .wait-source { margin-top: 1.25rem; display: grid; gap: .55rem; font-size: .9rem; color: var(--color-text-secondary); line-height: 1.6; }
+  .wait-source a:not(.btn-secondary) { font-weight: 700; color: var(--color-accent); text-decoration: underline; text-underline-offset: .2em; }
+  .wait-source .btn-secondary--inline { display: inline-flex; margin-top: .35rem; white-space: normal; }
+  .wait-explainer { background: white; padding-block: 2.5rem; }
+  .wait-explainer__grid { display: grid; gap: 1.5rem; margin-top: 1.25rem; }
+  .wait-explainer h3 { font-size: 1.125rem; font-weight: 700; margin-bottom: .5rem; }
   .wait-explainer p { color: var(--color-text-secondary); line-height: 1.6; }
-
   .wait-faq { padding-block: 2.5rem 3.5rem; }
-  .wait-faq h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1.1rem; }
-  .wait-faq__grid { display: grid; gap: 0.85rem; }
-  .wait-faq h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 0.4rem; }
-  .wait-faq p { color: var(--color-text-secondary); line-height: 1.6; }
 
-  @media (min-width: 768px) {
-    .wait-hero__inner { padding-block: 3rem 2.25rem; }
-    .wait-toolbar { grid-template-columns: minmax(0, 1fr) auto auto; align-items: end; }
-    .ride-row { grid-template-columns: 6px minmax(0, 1fr) auto 2.75rem; min-height: 4.5rem; contain-intrinsic-size: 0 4.5rem; }
+  @media (max-width: 46rem) {
+    .wait-schedule { display: block; }
+    .schedule-day { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .75rem; padding: .7rem .8rem; }
+    .schedule-day + .schedule-day { border-inline-start: 0; border-top: 1px solid var(--park-rule); }
+    .schedule-day__crowd { margin-inline-start: auto; }
+  }
+  @media (min-width: 40rem) {
+    .wait-toolbar { grid-template-columns: 1.4fr 1fr; }
+    .wait-toolbar__filters { grid-column: 1 / -1; }
+    .wait-toolbar__sort { grid-column: 2; grid-row: 1; }
+    .filter-group { display: flex; flex-wrap: wrap; }
+    .filter-group button { flex: 1 1 auto; }
+    .wait-explainer__grid { grid-template-columns: repeat(2, 1fr); }
+    .shortest__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (min-width: 56rem) {
+    .park-band__inner { grid-template-columns: auto 1fr auto; gap: 1.5rem; }
+    .park-band__meta { grid-column: 2; text-align: end; }
+    .park-band__refresh { grid-column: 3; grid-row: 1; }
+    .ride-row { gap: 1rem; min-height: 4.5rem; padding-inline-end: .85rem; }
     .ride-row__name { font-size: 1.05rem; }
-    .wait-explainer__grid, .wait-faq__grid { grid-template-columns: repeat(2, 1fr); }
-    .stat__value strong { font-size: 2rem; }
+  }
+  @media (min-width: 68rem) {
+    .wait-toolbar { grid-template-columns: minmax(0, 1fr) minmax(25rem, 1.65fr) minmax(12rem, .65fr); align-items: end; }
+    .wait-toolbar__filters, .wait-toolbar__sort { grid-column: auto; grid-row: auto; }
   }
 </style>

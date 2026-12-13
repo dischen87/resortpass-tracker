@@ -42,10 +42,10 @@ export const dePlanning: PlanningLocalePack = {
       title: 'Europa-Park planen: unabhängiger Guide mit Rechnern',
       description:
         'Europa-Park Besuch praktisch planen: 1 oder 2 Tage, Kosten, Familie, Rulantica, Übernachtung und Restaurants in Rust – mit interaktiven Hilfen.',
-      eyebrow: 'Europa-Park Planungszentrale',
-      heading: 'Plane den Europa-Park nach deinen echten Bedürfnissen',
+      eyebrow: 'Besuch planen',
+      heading: 'Dein Tag im Europa-Park',
       answer:
-        'Für einen ersten Besuch ist ein voller Tag das Minimum; zwei Tage sind meist entspannter, besonders mit Kindern, Shows oder hohem Besucherandrang. Nutze Datum, Gruppentyp und Budget statt einer pauschalen Top-10-Liste.',
+        'Plane für den ersten Besuch einen ganzen Tag ein, mit Kindern oder vielen Shows besser zwei. Bevor du eine Top-10-Liste zusammenstellst, leg Datum, Gruppe und Budget fest.',
       sectionTitle: 'Von der Frage zum realistischen Besuchsplan',
       sectionIntro:
         'Die Werkzeuge verbinden deine Ausgangslage mit aktuellen Fakten. Sie ersetzen keine offizielle Buchung, reduzieren aber die wichtigsten Fehlentscheidungen vor der Reise.',
@@ -411,10 +411,10 @@ export const dePlanning: PlanningLocalePack = {
       description:
         'ResortPass Silver und Gold vergleichen: Preis, Besuchstage, Flexibilität, Rulantica und passende Nutzungsszenarien.',
       eyebrow: 'Silver vs. Gold',
-      heading: 'Welcher ResortPass passt zu deinem Besuchsmuster?',
+      heading: 'Welcher ResortPass passt zu dir?',
       answer:
-        'Silver passt eher, wenn die definierten Besuchstage zu dir passen und der niedrigere Preis zählt. Gold lohnt sich eher bei maximaler Flexibilität und echter Nutzung der enthaltenen Rulantica-Tage.',
-      sectionTitle: 'Nicht der teurere Pass ist automatisch besser',
+        'Mit Silver zahlst du weniger, bist aber an bestimmte Besuchstage gebunden. Gold gilt an allen regulären Öffnungstagen und enthält zwei Tagestickets für Rulantica.',
+      sectionTitle: 'Wann sich Gold für dich lohnt',
       sectionIntro:
         'Vergleiche deine realen Besuchstage und Zusatzleistungen. Unbenutzte Flexibilität oder Rulantica-Tickets erzeugen keinen Gegenwert.',
       points: [

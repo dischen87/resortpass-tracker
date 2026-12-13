@@ -1,6 +1,8 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Navbar from './Navbar.astro';
+import LicensedPhoto from './LicensedPhoto.astro';
+import BrandSafeText from './BrandSafeText.astro';
 import Footer from './Footer.astro';
 import { getRoutePath } from '../i18n/routes';
 import { getLocaleDefinition } from '../i18n/locales';
@@ -8,6 +10,7 @@ import { crowdCalendarPaths, getTranslation } from '../i18n/translations';
 import { getOpeningHoursPack, type OpeningHoursLocale } from '../content/opening-hours';
 import { ENTITY_IDS, SITE_URL } from '../data/entity-graph';
 import '../styles/global.css';
+import '../styles/park-tools.css';
 
 interface Props {
   lang: OpeningHoursLocale;
@@ -78,27 +81,39 @@ const clientCopy = {
 
   <Navbar lang={lang} />
 
-  <main id="main-content" class="hours">
-    <div class="section-shell section-shell--narrow">
-      <header class="hours__header">
-        <p class="hours__eyebrow">{pack.eyebrow}</p>
-        <h1>{pack.title}</h1>
-        <p class="hours__intro">{pack.intro}</p>
-      </header>
+  <main id="main-content" class="park-tools">
+    <header class="park-tools__masthead">
+      <div class="section-shell park-tools__heading">
+        <div>
+          <p class="park-tools__label">{pack.eyebrow}</p>
+          <h1><BrandSafeText text={pack.title} /></h1>
+          <p class="park-tools__intro">{pack.intro}</p>
+        </div>
+        <LicensedPhoto
+          mediaId="wikimedia-europa-park-entrance-2024"
+          alt=""
+          lang={lang}
+          eager
+          aspectRatio="2 / 1"
+          sizes="(max-width: 767px) calc(100vw - 2rem), (max-width: 1216px) 40vw, 30rem"
+        />
+      </div>
+    </header>
 
+    <div class="section-shell section-shell--narrow hours">
       <section aria-labelledby="hours-upcoming">
         <h2 id="hours-upcoming" class="hours__h2">{pack.upcomingTitle}</h2>
         <p class="hours__desc">{pack.upcomingDesc}</p>
 
-        <p id="hours-loading" class="hours__loading">{pack.loadingLabel}</p>
+        <p id="hours-loading" class="hours__loading" role="status">{pack.loadingLabel}</p>
 
-        <div id="hours-empty" class="hours__empty" hidden>
+        <div id="hours-empty" class="hours__empty" role="status" hidden>
           <strong>{pack.noDataTitle}</strong>
           <span>{pack.noDataText}</span>
         </div>
 
         <div id="hours-table-wrap" class="hours__tablewrap" hidden>
-          <table class="hours__table">
+          <table class="hours__table" aria-labelledby="hours-upcoming">
             <thead>
               <tr>
                 <th scope="col">{pack.eyebrow}</th>
@@ -115,7 +130,7 @@ const clientCopy = {
 
       <section class="hours__section" aria-labelledby="hours-faq">
         <h2 id="hours-faq" class="hours__h2">FAQ</h2>
-        <div class="hours__faq">
+        <div class="park-tools__faq">
           {pack.faq.map((item) => (
             <article>
               <h3>{item.question}</h3>
@@ -136,9 +151,9 @@ const clientCopy = {
 
       <section class="hours__section" aria-labelledby="hours-related">
         <h2 id="hours-related" class="hours__h2">{pack.relatedTitle}</h2>
-        <div class="hours__related">
-          <a href={waitTimesPath}>{pack.relatedWait}</a>
-          <a href={crowdPath}>{pack.relatedCrowd}</a>
+        <div class="park-tools__actions">
+          <a href={waitTimesPath} class="btn-primary">{pack.relatedWait}</a>
+          <a href={crowdPath} class="btn-secondary">{pack.relatedCrowd}</a>
         </div>
       </section>
     </div>
@@ -147,8 +162,8 @@ const clientCopy = {
   <Footer lang={lang} />
 
   <script define:vars={{ localeTag, clientCopy }}>
-    const dayFormat = new Intl.DateTimeFormat(localeTag, { weekday: 'long', day: '2-digit', month: 'long' });
-    const timeFormat = new Intl.DateTimeFormat(localeTag, { hour: '2-digit', minute: '2-digit' });
+    const dayFormat = new Intl.DateTimeFormat(localeTag, { weekday: 'long', day: '2-digit', month: 'long', timeZone: 'Europe/Berlin' });
+    const timeFormat = new Intl.DateTimeFormat(localeTag, { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Berlin' });
 
     const loading = document.querySelector('#hours-loading');
     const empty = document.querySelector('#hours-empty');
@@ -185,8 +200,17 @@ const clientCopy = {
 
           const th = document.createElement('th');
           th.scope = 'row';
-          th.textContent = isToday ? `${clientCopy.today} · ${label}` : label;
-          if (isToday) th.className = 'is-today';
+          if (isToday) {
+            const marker = document.createElement('span');
+            marker.className = 'hours__today';
+            marker.textContent = clientCopy.today;
+            th.append(marker, ' ');
+            tr.className = 'is-today';
+          }
+          const date = document.createElement('time');
+          date.dateTime = day.date;
+          date.textContent = label;
+          th.append(date);
           tr.append(th);
 
           tr.append(cell(
@@ -216,92 +240,49 @@ const clientCopy = {
 </Layout>
 
 <style is:global>
-  .hours { padding-block: 2.5rem 4rem; }
-  .hours__header { margin-bottom: 2rem; }
-  .hours__eyebrow {
-    font-family: var(--font-mono, monospace);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--color-accent);
-    margin-bottom: 0.75rem;
-  }
-  .hours h1 {
-    font-family: var(--font-heading);
-    font-size: var(--text-3xl);
-    font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -0.02em;
-  }
-  .hours__intro {
-    margin-top: 1rem;
-    line-height: 1.65;
-    color: var(--color-text-secondary);
-    max-width: 66ch;
-  }
-  .hours__h2 { font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 0.5rem; }
-  .hours__desc { color: var(--color-text-secondary); font-size: var(--text-sm); margin-bottom: 1rem; }
-  .hours__section { margin-top: var(--space-block); }
-
-  .hours__loading, .hours__stamp { color: var(--color-muted); font-size: var(--text-sm); }
-  .hours__stamp { margin-top: 0.6rem; font-variant-numeric: tabular-nums; }
-  .hours__empty {
+  .hours { padding-block: clamp(1.75rem, 4vw, 3rem) 4rem; }
+  .hours__h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.2; font-weight: 750; margin-bottom: .5rem; }
+  .hours__desc { color: var(--color-text-secondary); margin-bottom: 1.25rem; }
+  .hours__section { margin-top: 2.5rem; }
+  .hours__stamp { margin-top: .75rem; color: var(--color-muted); font-size: .875rem; font-variant-numeric: tabular-nums; }
+  .hours__loading, .hours__empty {
     display: grid;
-    gap: 0.35rem;
-    border: 2px solid var(--color-border-light);
+    gap: .35rem;
+    border: 1px solid var(--park-rule);
     border-radius: var(--radius-lg);
-    background: var(--color-surface-light);
-    padding: 1rem 1.15rem;
+    background: white;
+    padding: 1.25rem;
     color: var(--color-text-secondary);
-    font-size: var(--text-sm);
   }
-  .hours__empty strong { color: var(--color-text-primary); }
-
+  .hours__empty strong { color: var(--park-ink); }
   .hours__tablewrap {
-    overflow-x: auto;
-    border: 3px solid var(--color-border);
+    overflow: clip;
+    border: 1px solid var(--park-rule);
     border-radius: var(--radius-lg);
-    box-shadow: var(--elev-1);
-    background: var(--color-surface);
+    background: white;
   }
-  .hours__table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); min-width: 22rem; }
-  .hours__table th, .hours__table td { text-align: start; padding: 0.7rem 0.95rem; border-block-end: 1px solid var(--color-border-light); }
-  .hours__table thead th {
-    font-family: var(--font-mono, monospace);
-    font-size: var(--text-xs);
-    font-weight: 400;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-    background: var(--color-surface-light);
+  .hours__table { width: 100%; border-collapse: collapse; font-size: clamp(.825rem, 2.8vw, 1rem); }
+  .hours__table th, .hours__table td {
+    text-align: start;
+    padding: 1rem clamp(.45rem, 2.25vw, 1.35rem);
+    border-block-end: 1px solid var(--park-rule);
+    hyphens: auto;
   }
-  .hours__table tbody tr:last-child th, .hours__table tbody tr:last-child td { border-block-end: 0; }
-  .hours__table tbody th { font-weight: 700; }
-  .hours__table th.is-today { color: var(--color-accent); }
-  .hours__time, .hours__crowd { font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .hours__crowd { text-align: end; }
-
-  .hours__faq { display: grid; gap: 0.85rem; }
-  .hours__faq h3 { font-size: var(--text-lg); font-weight: 700; margin-bottom: 0.35rem; }
-  .hours__faq p { color: var(--color-text-secondary); line-height: 1.65; max-width: 68ch; }
-  .hours__source { color: var(--color-text-secondary); font-size: var(--text-sm); line-height: 1.6; max-width: 68ch; }
-  .hours__link { font-weight: 700; color: var(--color-accent); }
-  .hours__link:hover { text-decoration: underline; }
-
-  .hours__related { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-  .hours__related a {
-    display: inline-flex;
-    border: 2px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: 0.55rem 0.9rem;
-    font-weight: 700;
-    font-size: var(--text-sm);
-    color: var(--color-text-primary);
-  }
-  .hours__related a:hover { border-color: var(--color-accent); color: var(--color-accent); }
-
-  @media (min-width: 768px) {
-    .hours__faq { grid-template-columns: repeat(2, 1fr); }
+  .hours__table thead th { font-size: .875em; font-weight: 700; color: white; background: var(--park-ink); }
+  .hours__table :is(th, td):last-child { text-align: end; }
+  .hours__table tbody tr:last-child > * { border-block-end: 0; }
+  .hours__table tbody th { font-weight: 600; }
+  .hours__table .is-today { background: #fffae9; }
+  .hours__today { display: inline-block; padding: .1rem .5rem; border-radius: .375rem; background: var(--park-sun); font-weight: 750; }
+  .hours__time, .hours__crowd { font-variant-numeric: tabular-nums; }
+  .hours__time { font-weight: 750; text-wrap: balance; }
+  .hours__crowd { white-space: nowrap; }
+  .hours__source { color: var(--color-text-secondary); font-size: .9rem; line-height: 1.6; max-width: 68ch; }
+  .hours__link { display: inline-block; padding-block: .6rem; font-weight: 700; color: var(--color-accent); text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 34rem) {
+    .hours__table { table-layout: fixed; }
+    .hours__table thead th:first-child { width: 40%; }
+    .hours__table thead th:last-child { width: 24%; }
+    .hours__today { display: block; width: fit-content; margin-bottom: .3rem; }
   }
 </style>

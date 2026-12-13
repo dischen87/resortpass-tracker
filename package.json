@@ -18,7 +18,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.3",
-    "@fontsource-variable/baloo-2": "^5.2.7",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/dm-sans": "^5.3.0",
     "@iconify-json/tabler": "^1.2.36",
     "@modelcontextprotocol/sdk": "1.31.0",

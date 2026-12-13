@@ -23,11 +23,11 @@ const meta = {
 const canonical = `https://www.resortpass-europapark.ch${imprintPath}`;
 const breadcrumbId = `${canonical}#breadcrumb`;
 const cards = [
-  { icon: 'tabler:user', title: tr('imprint.info_title'), shadow: '#C4B5FD', kind: 'contact' },
-  { icon: 'tabler:alert-triangle', title: tr('imprint.disclaimer_title'), shadow: '#FDE68A', kind: 'disclaimer' },
-  { icon: 'tabler:lock', title: tr('imprint.privacy_title'), shadow: '#F9A8D4', kind: 'privacy' },
-  { icon: 'tabler:copyright', title: tr('imprint.copyright_title'), shadow: '#C4B5FD', kind: 'copyright' },
-  { icon: 'tabler:scale', title: tr('imprint.legal_title'), shadow: '#FDE68A', kind: 'legal' },
+  { icon: 'tabler:user', title: tr('imprint.info_title'), kind: 'contact' },
+  { icon: 'tabler:alert-triangle', title: tr('imprint.disclaimer_title'), kind: 'disclaimer' },
+  { icon: 'tabler:lock', title: tr('imprint.privacy_title'), kind: 'privacy' },
+  { icon: 'tabler:copyright', title: tr('imprint.copyright_title'), kind: 'copyright' },
+  { icon: 'tabler:scale', title: tr('imprint.legal_title'), kind: 'legal' },
 ] as const;
 ---
 
@@ -71,7 +71,7 @@ const cards = [
 
     <div class="space-y-7">
       {cards.map((card) => (
-        <section class="glass-card p-6 md:p-7" style={`box-shadow: 5px 5px 0 ${card.shadow}`}>
+        <section class="glass-card p-6 md:p-7">
           <h2 class="mb-4 flex items-start gap-2.5 text-xl font-extrabold">
             <Icon name={card.icon} class="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
             {card.title}

@@ -56,7 +56,7 @@ const clientCopy = {
       {incidents.map((incident, index) => (
         <details
           open={index === 0}
-          class="mt-6 rounded-2xl border-[3px] border-border bg-surface p-5 shadow-[4px_4px_0_#F9A8D4]"
+          class="mt-6 rounded-2xl border border-border-light bg-surface p-5 shadow-sm"
         >
           <summary class="min-h-11 cursor-pointer py-2 font-bold text-sm">
             {tr(incident.titleKey)} · {tr(incident.badgeKey)}
@@ -85,7 +85,7 @@ const clientCopy = {
   type NewsItem = {
     title: string;
     summary: string;
-    updatedAt: string;
+    date: string;
     status: {
       silver: { state: 'available' | 'sold_out' | 'unknown' };
       gold: { state: 'available' | 'sold_out' | 'unknown' };
@@ -96,23 +96,21 @@ const clientCopy = {
     return state === 'available' ? tr('status.available') : state === 'sold_out' ? tr('status.sold_out') : tr('status.error');
   }
 
-  const cardShadows = ['#C4B5FD', '#FDE68A', '#F9A8D4'];
   const prefersReduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   function makeItem(item: NewsItem, index: number) {
     const article = document.createElement('article');
     article.className = 'card p-5 md:p-6';
-    article.style.setProperty('--card-shadow', cardShadows[index % cardShadows.length]);
     if (!prefersReduce) {
       article.style.animation = 'fade-in-up var(--dur-4) var(--ease-out) both';
       article.style.animationDelay = `${index * 70}ms`;
     }
 
-    const date = new Date(item.updatedAt);
+    const date = new Date(item.date + 'T12:00:00Z');
     const time = document.createElement('time');
     time.className = 'text-xs font-mono text-muted';
-    time.dateTime = item.updatedAt;
-    time.textContent = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(locale, { dateStyle: 'long' });
+    time.dateTime = item.date;
+    time.textContent = Number.isNaN(date.getTime()) ? '' : date.toLocaleDateString(locale, { dateStyle: 'long', timeZone: 'UTC' });
 
     const title = document.createElement('h3');
     title.className = 'text-lg font-bold mt-2 mb-2';

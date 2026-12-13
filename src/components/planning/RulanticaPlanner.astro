@@ -149,10 +149,10 @@ const { copy, officialUrl, toolId = 'rulantica-planner' } = Astro.props;
 <style>
   .rulantica-tool {
     overflow: hidden;
-    border: 3px solid var(--color-border);
+    border: 1px solid var(--color-border-light);
     border-radius: 1.5rem;
     background: white;
-    box-shadow: 7px 7px 0 #93c5fd;
+    box-shadow: var(--elev-2);
   }
 
   .rulantica-tool__head {
@@ -188,7 +188,7 @@ const { copy, officialUrl, toolId = 'rulantica-planner' } = Astro.props;
   .rulantica-form select {
     min-height: 3.25rem;
     width: 100%;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 0.9rem;
     background: white;
     padding-inline: 0.9rem;
@@ -200,7 +200,7 @@ const { copy, officialUrl, toolId = 'rulantica-planner' } = Astro.props;
   .rulantica-result {
     display: flex;
     gap: 1rem;
-    border-top: 3px solid var(--color-border);
+    border-top: 1px solid var(--color-border-light);
     background: #eff6ff;
   }
 
@@ -210,16 +210,16 @@ const { copy, officialUrl, toolId = 'rulantica-planner' } = Astro.props;
     height: 3.5rem;
     flex: 0 0 auto;
     place-items: center;
-    border: 2px solid var(--color-border);
+    border: 1px solid var(--color-border);
     border-radius: 1rem;
     background: #bfdbfe;
     color: #1d4ed8;
-    box-shadow: 3px 3px 0 var(--color-border);
+    box-shadow: var(--elev-2);
   }
 
   .rulantica-checklist {
-    border-top: 3px solid var(--color-border);
-    background: #fffdf8;
+    border-top: 1px solid var(--color-border-light);
+    background: var(--color-surface-light);
   }
 
   .rulantica-checklist ul {
@@ -279,7 +279,7 @@ const { copy, officialUrl, toolId = 'rulantica-planner' } = Astro.props;
 
     .rulantica-result {
       border-top: 0;
-      border-inline-start: 3px solid var(--color-border);
+      border-inline-start: 1px solid var(--color-border-light);
     }
   }
 </style>
