@@ -28,7 +28,7 @@ www.resortpass-europapark.ch {
 
 	root * /srv/www
 
-	@private path /confirm* /unsubscribe* /community/neu* /*/confirm* /*/unsubscribe* /*/community/neu*
+	@private path_regexp private ^/([a-z]{2}/)?(confirm|unsubscribe|community/neu)(/|$)
 	header @private Cache-Control "no-store"
 	header @private >Referrer-Policy "no-referrer"
 	handle /api/* {
