@@ -59,7 +59,7 @@ const fallbackActionLabel = Astro.props.fallbackActionLabel || 'Europa-Park guid
               },
             ]}
             aria-current={isCurrentPage ? 'page' : undefined}
-            aria-label={ariaLabel}
+            aria-label={locale.toUpperCase() + ' ' + ariaLabel}
             data-language-locale={locale}
             data-language-equivalent={String(equivalent)}
           >

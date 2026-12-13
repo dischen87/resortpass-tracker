@@ -134,13 +134,13 @@ const clientCopy = {
   const clientCopy = (window as any).__historyLangCopy as Record<string, string>;
   const tr = (key: string) => clientCopy?.[key] ?? key;
 
-  const SHOP = 'https://tickets.mackinternational.de/de/resortpass/uebersicht';
+  import { passTarget } from '../data/pass-target';
 
   function statusBadge(available: boolean, shopUrl: string): string {
     if (available) {
       return `<a href="${shopUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-green-50 text-green-700 text-xs font-bold border-2 border-green-300 hover:bg-green-100 transition cursor-pointer">&#9679; ${tr('history.available_label')} &rarr;</a>`;
     }
-    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-600 text-xs font-bold border-2 border-red-300">&#9679; ${tr('history.sold_out_label')}</span>`;
+    return `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-50 text-red-700 text-xs font-bold border-2 border-red-300">&#9679; ${tr('history.sold_out_label')}</span>`;
   }
 
   async function loadHistory() {
@@ -226,8 +226,8 @@ const clientCopy = {
         tbody.innerHTML = pageItems.map((row, idx) => {
           const date = new Date(row.time + 'Z');
           const timeStr = date.toLocaleDateString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-          const silverHtml = row.silver !== undefined ? statusBadge(row.silver, SHOP) : '<span class="text-muted text-xs">—</span>';
-          const goldHtml = row.gold !== undefined ? statusBadge(row.gold, SHOP) : '<span class="text-muted text-xs">—</span>';
+          const silverHtml = row.silver !== undefined ? statusBadge(row.silver, passTarget(histLang,'silver').shopUrl) : '<span class="text-muted text-xs">—</span>';
+          const goldHtml = row.gold !== undefined ? statusBadge(row.gold, passTarget(histLang,'gold').shopUrl) : '<span class="text-muted text-xs">—</span>';
           const zebra = idx % 2 ? 'bg-surface-light' : '';
           return `<tr class="border-t-2 border-border-light ${zebra} transition-colors hover:bg-bg-light"><td class="px-4 py-3 font-mono text-xs text-text-secondary whitespace-nowrap">${timeStr}</td><td class="px-4 py-3 text-center">${silverHtml}</td><td class="px-4 py-3 text-center">${goldHtml}</td></tr>`;
         }).join('');

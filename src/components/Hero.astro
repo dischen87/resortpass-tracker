@@ -50,11 +50,16 @@ const controls = ({
 ---
 <section class="panorama" aria-labelledby="main-title">
   <div class="scenery" aria-hidden="true">
-    {pictures.map(({ photo }, i) => (
+    {pictures.map(({ photo }, i) => i === 0 ? (
       <img src={photo.localPath} alt="" width={photo.displayWidth} height={photo.displayHeight}
         srcset={photo.responsiveVariants?.map(v => v.path + ' ' + v.width + 'w').join(', ')}
-        sizes="(max-width: 720px) 145vw, 100vw" class:list={[{current:i === 0}]}
-        decoding="async" loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'low'} />
+        sizes="(max-width: 720px) 145vw, 100vw" class="current" decoding="async" loading="eager" fetchpriority="high" />
+    ) : (
+      <template>
+        <img src={photo.localPath} alt="" width={photo.displayWidth} height={photo.displayHeight}
+          srcset={photo.responsiveVariants?.map(v => v.path + ' ' + v.width + 'w').join(', ')}
+          sizes="(max-width: 720px) 145vw, 100vw" decoding="async" />
+      </template>
     ))}
   </div>
   <div class="section-shell stage">
@@ -93,13 +98,24 @@ const controls = ({
 </section>
 
 <script>
-  const photos = document.querySelectorAll<HTMLImageElement>('.scenery img');
+  // Off-screen opacity alone still downloads the entire gallery on mobile.
+  const photos = Array.from(document.querySelectorAll<HTMLImageElement | HTMLTemplateElement>('.scenery > img, .scenery > template'));
   const labels = document.querySelectorAll<HTMLElement>('.credits summary span span');
   const credits = document.querySelector<HTMLDetailsElement>('.gallery details');
   let current = 0;
   document.querySelectorAll<HTMLButtonElement>('.gallery button').forEach(button => {
-    button.addEventListener('click', () => {
-      current = (current + Number(button.dataset.step) + photos.length) % photos.length;
+    button.addEventListener('click', async () => {
+      const next = (current + Number(button.dataset.step) + photos.length) % photos.length;
+      current = next;
+      const slide = photos[next];
+      if (slide instanceof HTMLTemplateElement) {
+        const image = slide.content.querySelector('img')!;
+        slide.replaceWith(image);
+        photos[next] = image;
+      }
+      try { await (photos[next] as HTMLImageElement).decode(); }
+      catch { return; }
+      if (next !== current) return;
       photos.forEach((photo, index) => {
         photo.classList.toggle('current', index === current);
         labels[index].hidden = index !== current;

@@ -160,7 +160,7 @@ const secondaryItems = [
               type="button"
               aria-controls="site-language-panel"
               aria-expanded="false"
-              aria-label={resolvedLanguageLabel}
+              aria-label={lang.toUpperCase() + ' · ' + resolvedLanguageLabel}
             >
               <Icon name="tabler:world" class="h-5 w-5" aria-hidden="true" />
               <span>{lang.toUpperCase()}</span>
